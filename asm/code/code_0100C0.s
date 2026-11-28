@@ -7139,7 +7139,7 @@ _08014BC6:
 	adds r3, r7, r4
 	movs r1, #1
 	movs r2, #1
-	bl sub_0801A8BC
+	bl CreateTask1A8BC
 	ldr r0, _08014C34
 
 	.thumb_func

@@ -1136,3 +1136,46 @@ AT("0006FA94") u8 *CreateEncounterSetupTask(s32 value, s32 *result)
     *(s32 *)(state + 336) = savedValue;
     return task;
 }
+
+extern void sub_0801A91C(void *task);
+extern void sub_0800AEB4(s32 value);
+extern void sub_0801C870(void *task);
+extern void RuntimeSetFieldEB7(s32 value);
+
+#define TASK_1A8BC_STATE_SIZE 0x6DC
+#define TASK_1A8BC_VALUES_OFFSET 0x6C4
+#define TASK_1C820_STATE_SIZE 0xD48
+#define TASK_1C820_COUNT_OFFSET 0xD44
+#define TASK_1C820_MIN_COUNT 3
+
+/** Create the large task handled by sub_0801A91C(), store three halfwords
+ * at +0x6C4, call sub_0800AEB4() for @p first and for (@p first == 0), and
+ * hold the script. */
+AT("0001A8BC") u8 *CreateTask1A8BC(s32 first, s32 second, s32 third, s32 *result)
+{
+    u8 *task = CreateTask(&gMainTaskManager, sub_0801A91C, 0, result,
+                          TASK_1A8BC_STATE_SIZE);
+
+    *(u16 *)(task + TASK_1A8BC_VALUES_OFFSET) = first;
+    *(u16 *)(task + TASK_1A8BC_VALUES_OFFSET + 2) = second;
+    *(u16 *)(task + TASK_1A8BC_VALUES_OFFSET + 4) = third;
+    sub_0800AEB4(first);
+    sub_0800AEB4(first == 0);
+    ScriptAddPendingTasks(1);
+    return task;
+}
+
+/** Create the task handled by sub_0801C870(), seeding its +0xD44 count from
+ * the secondary runtime's +0xE50 word (at least 3), and hold the script. */
+AT("0001C820") u8 *CreateTask1C820(s32 *result)
+{
+    u8 *task = CreateTask(&gMainTaskManager, sub_0801C870, 0, result,
+                          TASK_1C820_STATE_SIZE);
+
+    *(s32 *)(task + TASK_1C820_COUNT_OFFSET) = *(s32 *)RuntimeGetBufferE50();
+    if (*(s32 *)(task + TASK_1C820_COUNT_OFFSET) < TASK_1C820_MIN_COUNT)
+        *(s32 *)(task + TASK_1C820_COUNT_OFFSET) = TASK_1C820_MIN_COUNT;
+    RuntimeSetFieldEB7(1);
+    ScriptAddPendingTasks(1);
+    return task;
+}

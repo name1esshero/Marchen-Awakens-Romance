@@ -3595,58 +3595,12 @@ _08019B70:
 	.byte 0x00
 	.byte 0x00
 
-	.thumb_func
+@ 019B7C..019BD4 is decompiled as SpriteUiSetupForActorArm(); see src/decompiled.json
+
+	.section .rom.00019BD4, "ax"
+	.syntax unified
 	.thumb
-	.global sub_08019B7C
-sub_08019B7C:
-	push {r4, r5, r6, r7, lr}
-	adds r5, r0, #0
-	adds r6, r1, #0
-	adds r4, r2, #0
-	.2byte 0xF7F0
-	.byte 0x1E
-	.byte 0xFB
-	adds r7, r0, #0
-	adds r7, #100
-	ldr r0, _08019BC8
-	strh r0, [r7, #4]
-	adds r0, r4, #0
-	.2byte 0xF7F0
-	.4byte 0x0400F971
-	asrs r4, r0, #16
-	cmp r4, #0
-	ble _08019BCC
-	movs r0, #131
-	lsls r0, r0, #1
-	cmp r4, r0
-	beq _08019BCC
-	adds r0, r5, #0
-	adds r1, r6, #0
-	.2byte 0xF7F0
-	.4byte 0x1C01FBED
-	lsls r1, r1, #16
-	asrs r1, r1, #16
-	adds r0, r4, #0
-	bl sub_08056774
-	lsls r0, r0, #16
-	cmp r0, #0
-	beq _08019BCC
-	strh r4, [r7, #4]
-	movs r0, #1
-	b _08019BCE
-	.byte 0x00
-	.byte 0x00
-	.global _08019BC8
-_08019BC8:
-	.4byte 0x0000FFFF
-	.global _08019BCC
-_08019BCC:
-	movs r0, #0
-	.global _08019BCE
-_08019BCE:
-	pop {r4, r5, r6, r7}
-	pop {r1}
-	bx r1
+
 
 	.thumb_func
 	.thumb
@@ -5450,65 +5404,12 @@ _0801A8AA:
 	.byte 0x00
 	.byte 0x00
 
-	.thumb_func
+@ 01A8BC..01A91C is decompiled as CreateTask1A8BC(); see src/decompiled.json
+
+	.section .rom.0001A91C, "ax"
+	.syntax unified
 	.thumb
-	.global sub_0801A8BC
-sub_0801A8BC:
-	push {r4, r5, r6, r7, lr}
-	sub sp, #4
-	adds r4, r0, #0
-	adds r5, r1, #0
-	adds r6, r2, #0
-	ldr r0, _0801A90C
-	ldr r1, _0801A910
-	ldr r2, _0801A914
-	str r2, [sp, #0]
-	movs r2, #0
-	.2byte 0xF05F
-	.byte 0x54
-	.byte 0xFF
-	adds r7, r0, #0
-	ldr r1, _0801A918
-	adds r0, r7, r1
-	strh r4, [r0, #0]
-	adds r1, #2
-	adds r0, r7, r1
-	strh r5, [r0, #0]
-	adds r1, #2
-	adds r0, r7, r1
-	strh r6, [r0, #0]
-	adds r0, r4, #0
-	bl sub_0800AEB4
-	movs r0, #0
-	cmp r4, #0
-	bne _0801A8F6
-	movs r0, #1
-	.global _0801A8F6
-_0801A8F6:
-	bl sub_0800AEB4
-	movs r0, #1
-	.2byte 0xF063
-	.byte 0x90
-	.byte 0xFD
-	adds r0, r7, #0
-	add sp, #4
-	pop {r4, r5, r6, r7}
-	pop {r1}
-	bx r1
-	.byte 0x00
-	.byte 0x00
-	.global _0801A90C
-_0801A90C:
-	.4byte 0x030032C4  @ IWRAM+0x32C4
-	.global _0801A910
-_0801A910:
-	.4byte 0x0801A91D  @ ROM+0x1A91D
-	.global _0801A914
-_0801A914:
-	.4byte 0x000006DC
-	.global _0801A918
-_0801A918:
-	.4byte 0x000006C4
+
 
 	.thumb_func
 	.thumb
@@ -9708,61 +9609,12 @@ _0801C814:
 	.byte 0x00
 	.byte 0x00
 
-	.thumb_func
-	.thumb
-	.global sub_0801C820
-sub_0801C820:
-	push {r4, lr}
-	sub sp, #4
-	adds r3, r0, #0
-	ldr r0, _0801C860
-	ldr r1, _0801C864
-	ldr r2, _0801C868
-	str r2, [sp, #0]
-	movs r2, #0
-	.2byte 0xF05D
-	.byte 0xA4
-	.byte 0xFF
-	adds r4, r0, #0
-	.2byte 0xF7EB
-	.4byte 0x4A0CFF0F
-	adds r1, r4, r2
-	ldr r0, [r0, #0]
-	str r0, [r1, #0]
-	cmp r0, #2
-	bgt _0801C84A
-	movs r0, #3
-	str r0, [r1, #0]
-	.global _0801C84A
-_0801C84A:
-	movs r0, #1
-	.2byte 0xF7ED
-	.byte 0x7C
-	.byte 0xFA
+@ 01C820..01C870 is decompiled as CreateTask1C820(); see src/decompiled.json
 
-	.thumb_func
+	.section .rom.0001C870, "ax"
+	.syntax unified
 	.thumb
-	.global sub_0801C850
-sub_0801C850:
-	movs r0, #1
-	.2byte 0xF061
-	.4byte 0x1C20FDE5
-	add sp, #4
-	pop {r4}
-	pop {r1}
-	bx r1
-	.global _0801C860
-_0801C860:
-	.4byte 0x030032C4  @ IWRAM+0x32C4
-	.global _0801C864
-_0801C864:
-	.4byte 0x0801C871  @ ROM+0x1C871
-	.global _0801C868
-_0801C868:
-	.4byte 0x00000D48
-	.global _0801C86C
-_0801C86C:
-	.4byte 0x00000D44
+
 
 	.thumb_func
 	.thumb

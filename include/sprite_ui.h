@@ -21,6 +21,7 @@ void SpriteUiInitialize(struct SpriteUiInit *state, u32 unused,
                         const char *resourceName, u32 kind, u32 variant,
                         u32 unusedLast);
 s32 SpriteUiSetupForItem(u32 actor, u32 part, s32 item, const char *resourceName);
+s32 SpriteUiSetupForActorArm(u32 actor, u32 part, u32 slot);
 void SpriteUiSetupDefault(u32 actor, u32 part);
 
 #endif /* SPRITE_UI_H */

@@ -182,7 +182,6 @@ int main(void)
     }
 
     {
-        static int spriteResets, heapFrees;
         u32 busy = 7;
         s32 completion = 0;
         struct FieldObjectRecord *record = &fieldObjects[2];
@@ -222,7 +221,44 @@ int main(void)
         assert(busyWaitRuns == 10 && lastManager == secondary.bytes + 96);
         CreateRecord0B90BusyWaitTask(3, 3, 1, &busy, 0);
         assert(busyWaitRuns == 110 && lastManager == secondary.bytes + 64);
-        (void)spriteResets; (void)heapFrees;
+    }
+
+    {
+        u8 *task;
+        static s32 e50;
+        eb7 = -1;
+        aeb4Count = 0;
+        pending = 0;
+        task = CreateTask1A8BC(0, 7, -1, 0);
+        assert(lastSize == TASK_1A8BC_STATE_SIZE && lastCallback == (void *)sub_0801A91C);
+        assert(*(u16 *)(task + 0x6C4) == 0 && *(u16 *)(task + 0x6C6) == 7 && *(u16 *)(task + 0x6C8) == 0xFFFF);
+        assert(aeb4Count == 2 && aeb4Values[0] == 0 && aeb4Values[1] == 1 && pending == 1);
+        CreateTask1A8BC(5, 0, 0, 0);
+        assert(aeb4Values[2] == 5 && aeb4Values[3] == 0);
+        bufferE50 = &e50;
+        e50 = 1;
+        task = CreateTask1C820(0);
+        assert(*(s32 *)(task + 0xD44) == 3 && eb7 == 1 && pending == 3);
+        e50 = 9;
+        task = CreateTask1C820(0);
+        assert(*(s32 *)(task + 0xD44) == 9);
+    }
+
+    {
+        static u8 actorRecord[0x80];
+        struct SpriteUiInit *ui = (struct SpriteUiInit *)(actorRecord + 100);
+        actorRecordResult = actorRecord;
+        field352 = 0;
+        assert(SpriteUiSetupForActorArm(1, 2, 3) == 0 && ui->unknown04 == 0xFFFF);
+        field352 = 262;
+        assert(SpriteUiSetupForActorArm(1, 2, 3) == 0);
+        field352 = 40;
+        armAccepted = 0;
+        assert(SpriteUiSetupForActorArm(1, 2, 3) == 0 && lastArm == 40 && lastArmValue == 48);
+        armAccepted = 0x10000;  /* only the low halfword counts */
+        assert(SpriteUiSetupForActorArm(1, 2, 3) == 0);
+        armAccepted = 1;
+        assert(SpriteUiSetupForActorArm(1, 2, 3) == 1 && ui->unknown04 == 40);
     }
     return 0;
 }
@@ -240,7 +276,7 @@ class RecoveredLeafHelperTests(unittest.TestCase):
             'u8 *gSecondaryRuntime;',
             'static int flag425A, pending, callbackRuns, failCreate;',
             's32 GameStateGetField425A(void) { return flag425A; }',
-            'static union { u32 align; u8 bytes[128]; } taskStorage;',
+            'static union { u32 align; u8 bytes[0x1000]; } taskStorage;',
             'static void *lastManager, *lastCallback; static s32 *lastResult; static u32 lastSize;',
             'u8 *CreateTask(void *m, void *cb, u32 q, s32 *r, u32 size) {'
             ' lastManager = m; lastCallback = cb; lastResult = r; lastSize = size; (void)q;'
@@ -281,6 +317,25 @@ class RecoveredLeafHelperTests(unittest.TestCase):
             'const struct BattleCharacterDefinition *RuntimeGetBattleCharacterDefinition(u32 index)'
             ' { lastDefinition = index; return &definition; }',
             extract_function('src/hit_region.c', 'BattleCharacterGetTranslatedBounds'),
+            'static int aeb4Count, aeb4Values[8]; static s32 eb7, *bufferE50;',
+            'void sub_0801A91C(void *task) { (void)task; }',
+            'void sub_0801C870(void *task) { (void)task; }',
+            'void sub_0800AEB4(s32 value) { aeb4Values[aeb4Count++] = value; }',
+            'void *RuntimeGetBufferE50(void) { return bufferE50; }',
+            'void RuntimeSetFieldEB7(s32 value) { eb7 = value; }',
+            extract_defines('src/task_constructors.c', [
+                'TASK_1A8BC_STATE_SIZE', 'TASK_1A8BC_VALUES_OFFSET', 'TASK_1C820_STATE_SIZE',
+                'TASK_1C820_COUNT_OFFSET', 'TASK_1C820_MIN_COUNT']),
+            extract_function('src/task_constructors.c', 'CreateTask1A8BC'),
+            extract_function('src/task_constructors.c', 'CreateTask1C820'),
+            '#include "sprite_ui.h"',
+            'static u8 *actorRecordResult; static s32 field352, armAccepted, lastArm, lastArmValue;',
+            'void *RuntimeGetActorRecord(u32 actor, u32 part) { assert(actor == 1 && part == 2); return actorRecordResult; }',
+            's32 RuntimeActorGetField352(u32 actor) { assert(actor == 3); return field352; }',
+            's32 RuntimeObjectGetField48(u32 actor, u32 part) { (void)actor; (void)part; return 48; }',
+            's32 sub_08056774(s32 arm, s32 value) { lastArm = arm; lastArmValue = value; return armAccepted; }',
+            extract_defines('src/sprite_ui.c', ['SPRITE_UI_RECORD_OFFSET', 'SPRITE_UI_NO_ARM', 'SPRITE_UI_EXCLUDED_ARM']),
+            extract_function('src/sprite_ui.c', 'SpriteUiSetupForActorArm'),
             extract_struct('src/task_constructors.c', 'FieldObjectRecord'),
             '#define FIELD_OBJECT_SCALE_ONE 0x100',
             '#define FIELD_OBJECT_VISIBILITY_DEFAULT 3',

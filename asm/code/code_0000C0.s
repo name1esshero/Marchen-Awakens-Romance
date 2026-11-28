@@ -11984,7 +11984,7 @@ _08007AD8:
 	movs r0, #0
 	movs r1, #1
 	movs r2, #0
-	bl sub_0801A8BC
+	bl CreateTask1A8BC
 	b _08007B06
 	.global _08007AF8
 _08007AF8:
@@ -11993,7 +11993,7 @@ _08007AF8:
 	movs r0, #0
 	movs r1, #0
 	movs r2, #0
-	bl sub_0801A8BC
+	bl CreateTask1A8BC
 	.global _08007B06
 _08007B06:
 	movs r0, #192

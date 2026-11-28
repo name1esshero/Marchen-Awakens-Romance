@@ -8196,7 +8196,7 @@ sub_0800C4F4:
 	adds r3, r7, r6
 	movs r1, #2
 	movs r2, #0
-	bl sub_0801A8BC
+	bl CreateTask1A8BC
 	b _0800C520
 	.global _0800C510
 _0800C510:
@@ -8207,7 +8207,7 @@ _0800C510:
 	adds r3, #224
 	movs r1, #2
 	movs r2, #1
-	bl sub_0801A8BC
+	bl CreateTask1A8BC
 	.global _0800C520
 _0800C520:
 	ldr r0, _0800C5BC
@@ -8789,7 +8789,7 @@ sub_0800C8A4:
 	adds r3, r7, r1
 	movs r1, #2
 	movs r2, #1
-	bl sub_0801A8BC
+	bl CreateTask1A8BC
 	strh r4, [r7, #14]
 
 	.thumb_func

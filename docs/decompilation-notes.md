@@ -4730,3 +4730,18 @@ locals and declaration order did not change it.
 0x080105FC is a fourth busy-wait callback (effect slots, busy bits at +24)
 with the same zero-reuse blocker; its constructor at 0x08010570 has an
 extra leading test and was not attempted.
+
+## Actor ARM UI and two task constructors (0x08019B7C, 0x0801A8BC, 0x0801C820)
+
+- `SpriteUiSetupForActorArm` (0x08019B7C, `sprite_ui.c`) clears the ARM
+  field of an actor part's default UI sprite (+0x64) to 0xFFFF and, when the
+  ARM in another runtime actor's +0x352 field is positive, is not 262, and
+  is accepted by `sub_08056774` for the part's +0x48 value, shows it.
+  `sub_08056774`'s halfword result is tested as `(u16) != 0` (the ROM
+  shifts it left 16 and compares with zero).
+- `CreateTask1A8BC` and `CreateTask1C820` (`task_constructors.c`) create the
+  large main-manager tasks handled by `sub_0801A91C` (0x6DC bytes, three
+  halfwords at +0x6C4) and `sub_0801C870` (0xD48 bytes, a count at +0xD44
+  seeded from the secondary runtime's +0xE50 word and clamped to at least
+  3). The latter must write and re-test the task field directly; a count
+  local swaps the literal load and the address add.

@@ -1487,7 +1487,7 @@ _08030AC4:
 	.thumb
 	.global sub_08030ADE
 sub_08030ADE:
-	bl sub_08019B7C
+	bl SpriteUiSetupForActorArm
 	cmp r0, #0
 	beq _08030B30
 	movs r0, #121

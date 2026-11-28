@@ -150,7 +150,6 @@ AT("000720D0") s32 MapGenerationGetVectorValue6(u32 i) { return MapGenerationGet
 extern void sub_08075984(s32 value);
 extern void sub_08009F44(s32 value);
 extern void RuntimeActorSetField340(s32 actor, s32 value);
-extern void sub_0801C820(s32 value);
 extern void *GameStateGetBuffer38C0(void);
 extern void sub_080700A8(void *state, u32 a, u32 b, u32 c);
 extern void MapGenerationRelease(void *state);
@@ -337,7 +336,7 @@ AT("000124E0") s32 ScriptNativeMapResetActor(u32 count, const s32 *args, s32 *re
 {
     sub_08009F44(0);
     RuntimeActorSetField340(0, 0);
-    sub_0801C820(0);
+    CreateTask1C820(0);
     return 1;
 }
 

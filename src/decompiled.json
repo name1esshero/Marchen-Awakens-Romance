@@ -3366,6 +3366,12 @@
     "file": "src/sprite_ui.c"
   },
   {
+    "addr": "08019B7C",
+    "size": 88,
+    "name": "SpriteUiSetupForActorArm",
+    "file": "src/sprite_ui.c"
+  },
+  {
     "addr": "08019C08",
     "size": 44,
     "name": "SpriteUiInitialize",
@@ -3400,6 +3406,12 @@
     "size": 16,
     "name": "RuntimeActorGetByte66",
     "file": "src/runtime_buffers.c"
+  },
+  {
+    "addr": "0801A8BC",
+    "size": 96,
+    "name": "CreateTask1A8BC",
+    "file": "src/task_constructors.c"
   },
   {
     "addr": "0801B654",
@@ -3454,6 +3466,12 @@
     "size": 52,
     "name": "CreateTask1BAD8",
     "file": "src/task_adapters.c"
+  },
+  {
+    "addr": "0801C820",
+    "size": 80,
+    "name": "CreateTask1C820",
+    "file": "src/task_constructors.c"
   },
   {
     "addr": "0801D930",

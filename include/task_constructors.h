@@ -16,6 +16,8 @@ struct EngineTask *CreatePaletteSequenceTask(
     void *target, s32 colorCount, s32 *completion);
 s32 CreateInputWaitTask(s32 inputSlot, s32 keyMask, s32 *result);
 s32 CreateTimedInputWaitTask(s32 frames, s32 inputSlot, s32 keyMask, s32 *result);
+u8 *CreateTask1A8BC(s32 first, s32 second, s32 third, s32 *result);
+u8 *CreateTask1C820(s32 *result);
 void StartBitWait(u32 bit, const u8 *bits, s32 *out, s32 wait, s32 *result);
 void ScheduleVramFillTask(void *destination, u32 size, u32 value);
 u8 *CreateRuntimeTask69DB4(union RuntimeTask69DB4State *owner,
