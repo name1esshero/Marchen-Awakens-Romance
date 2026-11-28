@@ -48,6 +48,7 @@ void *RuntimeGetCurrentRecord14C(void);
 void RuntimeAdvanceWord4(void);
 void RuntimeBuildInactiveRecordPacket(void);
 void *RuntimeGetRecord17C(s16 index);
+void RuntimeCopyPeerRecord(s32 enabled);
 void *RuntimeGetSelectedGroupRecord(s32 group);
 void RuntimeSetModeE4B(s32 value);
 s32 RuntimeGetSignedByteE4B(void);

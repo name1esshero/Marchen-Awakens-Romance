@@ -5055,7 +5055,7 @@ _0800B0F0:
 	.4byte 0x03004020  @ IWRAM+0x4020
 	.global _0800B0F4
 _0800B0F4:
-	.4byte 0x0800B17D  @ ROM+0xB17D
+	.4byte ObjectTaskB17C
 	.global _0800B0F8
 _0800B0F8:
 	adds r4, r5, #0
@@ -5148,56 +5148,7 @@ _0800B168:
 _0800B178:
 	.4byte 0x081AD460  @ ROM+0x1AD460
 
-	.thumb_func
-	.thumb
-	.global sub_0800B17C
-sub_0800B17C:
-	push {r4, lr}
-	adds r4, r0, #0
-	adds r2, r4, #0
-	adds r2, #32
-	ldrh r1, [r2, #40]
-	movs r0, #16
-	ands r0, r1
-	cmp r0, #0
-	beq _0800B1A8
-	adds r0, r2, #0
-	bl sub_0802824C
-	ldr r1, [r4, #24]
-	cmp r1, #0
-	beq _0800B1A0
-	movs r0, #1
-	negs r0, r0
-
-	.thumb_func
-	.thumb
-	.global sub_0800B19E
-sub_0800B19E:
-	str r0, [r1, #0]
-	.global _0800B1A0
-_0800B1A0:
-	adds r0, r4, #0
-	.2byte 0xF06F
-	.byte 0x03
-	.byte 0xFB
-
-	.thumb_func
-	.thumb
-	.global sub_0800B1A6
-sub_0800B1A6:
-	b _0800B1B0
-	.global _0800B1A8
-_0800B1A8:
-	ldr r1, [r2, #80]
-	adds r0, r2, #0
-	bl sub_080285E4
-	.global _0800B1B0
-_0800B1B0:
-	pop {r4}
-	pop {r0}
-	bx r0
-	.byte 0x00
-	.byte 0x00
+@ 00B17C..00B1B8 is decompiled as ObjectTaskB17C(); see src/decompiled.json
 
 @ 00B1B8..00B1EC is decompiled as CreateCoordinateTask(); see src/decompiled.json
 
@@ -10035,7 +9986,7 @@ _0800CFE2:
 	.global _0800D034
 _0800D034:
 	movs r0, #1
-	bl sub_0800D1B4
+	bl RuntimeCopyPeerRecord
 	bl sub_0800D130
 	.global _0800D03E
 _0800D03E:
@@ -10260,50 +10211,12 @@ sub_0800D130:
 _0800D1B0:
 	.4byte 0xFFFFFE1F
 
-	.thumb_func
-	.thumb
-	.global sub_0800D1B4
-sub_0800D1B4:
-	push {r4, lr}
-	adds r4, r0, #0
-	.2byte 0xF7F7
-	.byte 0x40
-	.byte 0xFF
-	lsls r0, r0, #24
-	cmp r0, #0
-	bne _0800D1E8
-	cmp r4, #0
-	beq _0800D1E8
-	.2byte 0xF7F7
+@ 00D1B4..00D1F0 is decompiled as RuntimeCopyPeerRecord(); see src/decompiled.json
 
-	.thumb_func
+	.section .rom.0000D1F0, "ax"
+	.syntax unified
 	.thumb
-	.global sub_0800D1C8
-sub_0800D1C8:
-	.2byte 0xFD7B
-	movs r1, #0
-	lsls r0, r0, #24
-	cmp r0, #0
-	bne _0800D1D4
-	movs r1, #1
-	.global _0800D1D4
-_0800D1D4:
-	adds r0, r1, #0
-	bl RuntimeGetRecord17C
-	adds r4, r0, #0
-	.2byte 0xF7FA
-	.byte 0x00
-	.byte 0xFA
-	adds r1, r4, #0
-	movs r2, #24
-	bl CpuCopy
-	.global _0800D1E8
-_0800D1E8:
-	pop {r4}
-	pop {r0}
-	bx r0
-	.byte 0x00
-	.byte 0x00
+
 
 	.thumb_func
 	.thumb

@@ -3,12 +3,14 @@
  * are fully represented here. */
 #include "task_adapters.h"
 #include "ncd.h"
+#include "object.h"
 
 #include "runtime_accessors.h"
 #include "runtime_state.h"
 #include "rom_section.h"
 
 extern void sub_08007908(struct EngineTask *);
+extern void sub_080285E4(struct Object *object, u32 value);
 extern void sub_0806C918(struct EngineTask *);
 extern void sub_0806E76C(struct EngineTask *);
 extern void sub_0806EF18(struct EngineTask *);
@@ -299,6 +301,37 @@ AT("00003784") void CreateCopyTask(void *destination,void *source,u32 size)
  *(void **)(payload+4)=source;
  *(u32 *)(payload+8)=size;
 }
+/* Payload of the object task created at 0x0800B0B0: an Object followed by
+ * task-specific words. */
+struct ObjectTaskState
+{
+    struct Object object;
+    u8 unknown40[16];
+    u32 value50;
+};
+
+#define OBJECT_TASK_DONE 0x10   /* Object.flags bit ending the task */
+
+/** Run the object task until its flags report done, then release the
+ * object's auxiliary resources and finish. */
+AT("0000B17C") void ObjectTaskB17C(struct EngineTask *task)
+{
+    struct ObjectTaskState *state = (struct ObjectTaskState *)(task + 1);
+
+    if (state->object.flags & OBJECT_TASK_DONE)
+    {
+        ObjectFreeAuxiliaryResources(&state->object);
+        if (task->completion)
+            *task->completion = -1;
+        FinishTask(task);
+    }
+    else
+    {
+        sub_080285E4(&state->object, state->value50);
+    }
+}
+AT("0000B17C") const u8 ObjectTaskB17CTail[2] = {0, 0};
+
 /** Create a 40-byte main-manager task running sub_0800B1EC(), storing three
  * u16 values at payload +0/+2/+4. */
 AT("0000B1B8") struct EngineTask *CreateCoordinateTask(u32 first,u32 second,u32 third,u32 *completion)

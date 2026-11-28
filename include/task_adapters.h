@@ -33,4 +33,6 @@ struct EngineTask *CreateSpriteTaskF9B4(u32 value,u32 *completion);
 struct EngineTask *CreateIndexedPendingTask(u32 index,u32 value,u32 *completion);
 void CopyThenFinishTask(struct EngineTask *task);
 
+void ObjectTaskB17C(struct EngineTask *task);
+
 #endif

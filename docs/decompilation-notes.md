@@ -4658,3 +4658,24 @@ for direct, reversed, pointer, level-local, table-local, and struct-member
 spellings. 0x08006E88 classifies a name as SYSTEM/EFFECT/CHR.NCD, but its
 three strings are a second copy at 0x08086C34 inside the still-raw
 0x08086B58 data region, which has to be carved into named strings first.
+
+## Object task callback and peer record copy (0x0800B17C, 0x0800D1B4)
+
+- `ObjectTaskB17C` (0x0800B17C, `task_adapters.c`) is the callback of the
+  object task created at 0x0800B0B0 (still assembly): the payload is an
+  `Object` followed by task words, and the callback steps it with
+  `sub_080285E4(object, payload +0x50)` until `Object.flags` bit 0x10 is
+  set, then calls `ObjectFreeAuxiliaryResources` and finishes. The
+  constructor's literal now names it.
+- `RuntimeCopyPeerRecord` (0x0800D1B4, `runtime_core.c`) copies the other
+  player's 24-byte receive record (`RuntimeGetRecord17C(playerId == 0)`)
+  into the buffer at secondary-runtime +0xED0 when enabled and
+  `RuntimeReturnZero()` is zero.
+
+Both matched on the first spelling and end with a two-byte zero tail.
+`tests/test_runtime_small_tasks.py` covers them. The neighboring culling
+check at 0x0800E518 (already documented in sprite-rendering.md) was
+retried: separate `if` statements are required (an `||` pair folds into one
+unsigned range compare), but no combination of `s16` parameters, shared
+`iwram + offset` locals, and Y as `offset + 4` beat the existing candidate's
+32-byte difference.

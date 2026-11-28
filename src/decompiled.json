@@ -2166,6 +2166,12 @@
     "file": "src/table_accessors.c"
   },
   {
+    "addr": "0800B17C",
+    "size": 60,
+    "name": "ObjectTaskB17C",
+    "file": "src/task_adapters.c"
+  },
+  {
     "addr": "0800B1B8",
     "size": 52,
     "name": "CreateCoordinateTask",
@@ -2176,6 +2182,12 @@
     "size": 36,
     "name": "CreateTaskB478",
     "file": "src/task_adapters.c"
+  },
+  {
+    "addr": "0800D1B4",
+    "size": 60,
+    "name": "RuntimeCopyPeerRecord",
+    "file": "src/runtime_core.c"
   },
   {
     "addr": "0800D4E8",

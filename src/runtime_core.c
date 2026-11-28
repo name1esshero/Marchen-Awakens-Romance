@@ -2,6 +2,7 @@
 #include "gba/types.h"
 #include "runtime_accessors.h"
 #include "runtime_state.h"
+#include "runtime_buffers.h"
 
 #include "rom_section.h"
 #define RUNTIME_ROOT gRuntimeState
@@ -300,3 +301,21 @@ AT("0006C6F8") void RuntimeStoreCurrentRecord14C(const void *source)
     if ((u8)RuntimeReturnZero() == 0)
         CpuCopy(record, source, RUNTIME_RECORD_14C_HEADER_SIZE);
 }
+
+/**
+ * @brief Copy the other player's received 24-byte record into the buffer at
+ * the secondary runtime's +0xED0.
+ * @param enabled Nothing is copied when zero, or while RuntimeReturnZero()
+ *                reports nonzero.
+ */
+AT("0000D1B4") void RuntimeCopyPeerRecord(s32 enabled)
+{
+    void *record;
+
+    if ((u8)RuntimeReturnZero() == 0 && enabled != 0)
+    {
+        record = RuntimeGetRecord17C((u8)SioGetPlayerId() == 0);
+        CpuCopy(RuntimeGetBufferED0(), record, sizeof(struct RuntimeHistoryEntry));
+    }
+}
+AT("0000D1B4") const u8 RuntimeCopyPeerRecordTail[2] = {0, 0};
