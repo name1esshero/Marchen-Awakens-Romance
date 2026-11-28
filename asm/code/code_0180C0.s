@@ -3496,23 +3496,13 @@ _08019A90:
 	bx r1
 	.byte 0x00
 	.byte 0x00
-	.4byte 0xB082B570
-	.4byte 0x1C1E1C14
-	.4byte 0xFB8CF7F0
-	.4byte 0x35701C05
-	.4byte 0x14240424
-	.4byte 0xF03C1C20
-	.4byte 0x0400FD47
-	.4byte 0x01011400
-	.4byte 0x00891A09
-	.4byte 0x80A92200
-	.4byte 0x90002001
-	.4byte 0x1C289201
-	.4byte 0x1C322101
-	.4byte 0xF0002301
-	.4byte 0x2001F897
-	.4byte 0xBC70B002
-	.4byte 0x4708BC02
+
+@ 019AA0..019AE4 is decompiled as SpriteUiSetupForItem(); see src/decompiled.json
+
+	.section .rom.00019AE4, "ax"
+	.syntax unified
+	.thumb
+
 
 	.thumb_func
 	.thumb

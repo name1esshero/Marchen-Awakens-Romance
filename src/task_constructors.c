@@ -57,6 +57,12 @@ extern void sub_08077584(void *task);
 extern void sub_0800D924(void *task);
 extern void sub_0800E6D8(void *task);
 extern void sub_0800ED5C(void *task);
+extern void sub_0800DD6C(void *task);
+extern void sub_0800E1BC(void *task);
+extern void sub_0800EA10(void *task);
+extern void sub_0800F350(void *task);
+extern void sub_0800F6AC(void *task);
+extern void sub_0801001C(void *task);
 extern void sub_0800FCC8(void *task);
 extern void sub_0801B83C(void *task);
 extern void sub_0801B8EC(void *task);
@@ -642,6 +648,107 @@ AT("0000ECF8") u8 *CreateFieldCommandTask(s32 owner, s32 a, s32 b, s32 c,
     *(s32 *)(state + 4) = a;
     *(s32 *)(state + 8) = b;
     *(s32 *)(state + 12) = c;
+    ScriptAddPendingTasks(1);
+    callback(task);
+    return task;
+}
+
+/* Secondary-runtime task managers used by the field command tasks below. */
+#define SECONDARY_TASK_MANAGER_2 (gSecondaryRuntime + 2 * 32)
+#define SECONDARY_TASK_MANAGER_3 (gSecondaryRuntime + 3 * 32)
+
+/*
+ * Field command tasks that start running immediately: each creates a task on
+ * a secondary-runtime manager, stores its arguments in the task state, adds
+ * the script's pending-task count, and calls its own callback once before
+ * returning. The meanings of the stored values are not yet recovered.
+ */
+#define CREATE_RUNNING_TASK_3(address, name, taskManager, taskCallback)       \
+AT(address) u8 *name(s32 value, s32 a, s32 b, s32 *result)                     \
+{                                                                              \
+    void *manager;                                                             \
+    void (*callback)(void *);                                                  \
+    u8 *task;                                                                  \
+    u8 *state;                                                                 \
+                                                                               \
+    manager = (taskManager);                                                   \
+    callback = (taskCallback);                                                 \
+    task = CreateTask(manager, (void *)callback, 0, result, 12);               \
+    state = task + 32;                                                         \
+    *(s32 *)(task + 32) = value;                                               \
+    *(s32 *)(state + 4) = a;                                                   \
+    *(s32 *)(state + 8) = b;                                                   \
+    ScriptAddPendingTasks(1);                                                  \
+    callback(task);                                                            \
+    return task;                                                               \
+}
+
+/* As above, with two byte flags; a nonzero second flag adds a second pending
+ * task for the script to wait on. */
+#define CREATE_RUNNING_TASK_7(address, name, taskManager, taskCallback)       \
+AT(address) u8 *name(s32 a, s32 b, s32 value, s32 flag16, s32 c,               \
+                     s32 waitFlag, s32 *result)                                \
+{                                                                              \
+    void *manager;                                                             \
+    void (*callback)(void *);                                                  \
+    u8 *task;                                                                  \
+    u8 *state;                                                                 \
+                                                                               \
+    manager = (taskManager);                                                   \
+    callback = (taskCallback);                                                 \
+    task = CreateTask(manager, (void *)callback, 0, result, 32);               \
+    state = task + 32;                                                         \
+    *(s32 *)(task + 32) = value;                                               \
+    *(s32 *)(state + 4) = a;                                                   \
+    *(s32 *)(state + 12) = b;                                                  \
+    *(s32 *)(state + 8) = c;                                                   \
+    state[16] = flag16;                                                        \
+    state[17] = waitFlag;                                                      \
+    if (waitFlag)                                                              \
+        ScriptAddPendingTasks(1);                                              \
+    ScriptAddPendingTasks(1);                                                  \
+    callback(task);                                                            \
+    return task;                                                               \
+}
+
+CREATE_RUNNING_TASK_7("0000DCF8", CreateTaskDCF8, SECONDARY_TASK_MANAGER_2,
+                      sub_0800DD6C)
+CREATE_RUNNING_TASK_3("0000E164", CreateTaskE164, SECONDARY_TASK_MANAGER_2,
+                      sub_0800E1BC)
+CREATE_RUNNING_TASK_7("0000F2DC", CreateTaskF2DC, SECONDARY_TASK_MANAGER_3,
+                      sub_0800F350)
+CREATE_RUNNING_TASK_3("0000F654", CreateTaskF654, SECONDARY_TASK_MANAGER_3,
+                      sub_0800F6AC)
+CREATE_RUNNING_TASK_7("0000FFA8", CreateTaskFFA8, SECONDARY_TASK_MANAGER_2,
+                      sub_0801001C)
+
+/** Create a 36-byte field-command task on the owner's task manager, add
+ * the script's pending tasks, and run its callback once immediately.
+ * @param owner Field object slot; selects the task manager and is stored at +4.
+ * @param waitFlag Stored at +21; nonzero adds a second pending task.
+ * @param result Optional task completion word.
+ * @return The new task. */
+AT("0000E994") u8 *CreateTaskE994(s32 owner, s32 a, s32 b, s32 value,
+                                   s32 flag20, s32 c, s32 waitFlag, s32 *result)
+{
+    void *manager;
+    void (*callback)(void *);
+    u8 *task;
+    u8 *state;
+
+    manager = gSecondaryRuntime + owner * 32;
+    callback = sub_0800EA10;
+    task = CreateTask(manager, (void *)callback, 0, result, 36);
+    state = task + 32;
+    *(s32 *)(task + 32) = value;
+    *(s32 *)(state + 4) = owner;
+    *(s32 *)(state + 8) = a;
+    *(s32 *)(state + 16) = b;
+    *(s32 *)(state + 12) = c;
+    state[20] = flag20;
+    state[21] = waitFlag;
+    if (waitFlag)
+        ScriptAddPendingTasks(1);
     ScriptAddPendingTasks(1);
     callback(task);
     return task;

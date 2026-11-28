@@ -21,6 +21,18 @@ def extract_function(path, name):
     return source[match.start():end]
 
 
+def extract_struct(path, name):
+    source = (ROOT / path).read_text()
+    start = source.index('struct ' + name + '\n{')
+    return source[start:source.index('};', start) + 2] + '\n'
+
+
+def extract_invocations(path, macro):
+    source = (ROOT / path).read_text()
+    return '\n'.join(m.group(0) for m in
+                     re.finditer(r'^' + macro + r'\(.*?\)\s*$', source, re.M | re.S)) + '\n'
+
+
 def extract_defines(path, names):
     source = (ROOT / path).read_text()
     lines = []
@@ -73,6 +85,41 @@ int main(void)
         RuntimeActorPartGetFixed20And24(1, 2, &first, &second);
         assert(first == -321 && second == 1234);
     }
+    {
+        static struct FieldActorPairFlags a, b;
+        a.pairA = 3; a.pairB = 3; a.low = 5; a.high = 1;
+        b.pairA = 1; b.pairB = 0;
+        flag425A = 0;
+        assert(FieldActorClearFlagPair(&a, &b, 0) == 0 && a.pairB == 3);
+        flag425A = 1;
+        assert(FieldActorClearFlagPair(&a, &b, 0) == 1 && a.pairB == 0 && a.pairA == 3);
+        assert(FieldActorClearFlagPair(&a, &b, 1) == 0 && a.pairA == 3);
+        b.pairB = 2;
+        assert(FieldActorClearFlagPair(&a, &b, 1) == 1 && a.pairA == 0);
+        assert(a.low == 5 && a.high == 1);
+    }
+
+    {
+        s32 completion;
+        u8 *task;
+        gSecondaryRuntime = secondary.bytes;
+        task = CreateTaskDCF8(11, 12, 13, 0x1FF, 14, 0x100, &completion);
+        assert(task == taskStorage.bytes && lastManager == secondary.bytes + 64);
+        assert(lastCallback == (void *)sub_0800DD6C && lastSize == 32 && lastResult == &completion);
+        assert(*(s32 *)(task + 32) == 13 && *(s32 *)(task + 36) == 11 && *(s32 *)(task + 44) == 12);
+        assert(*(s32 *)(task + 40) == 14 && task[48] == 0xFF && task[49] == 0);
+        /* A waitFlag whose low byte is zero still adds the second pending task. */
+        assert(pending == 2 && callbackRuns == 1);
+        task = CreateTaskF654(21, 22, 23, 0);
+        assert(lastManager == secondary.bytes + 96 && lastSize == 12);
+        assert(*(s32 *)(task + 32) == 21 && *(s32 *)(task + 36) == 22 && *(s32 *)(task + 40) == 23);
+        assert(pending == 3 && callbackRuns == 2);
+        task = CreateTaskE994(5, 31, 32, 33, 0x1234, 34, 0, &completion);
+        assert(lastManager == secondary.bytes + 5 * 32 && lastSize == 36);
+        assert(*(s32 *)(task + 36) == 5 && *(s32 *)(task + 40) == 31 && *(s32 *)(task + 48) == 32);
+        assert(*(s32 *)(task + 44) == 34 && task[52] == 0x34 && task[53] == 0);
+        assert(pending == 4 && callbackRuns == 3);
+    }
     return 0;
 }
 '''
@@ -82,9 +129,30 @@ class RecoveredLeafHelperTests(unittest.TestCase):
     def test_helpers_match_reference_behavior(self):
         body = '\n'.join([
             '#include "gba/types.h"',
+            '#include <assert.h>',
+            '#include <string.h>',
             '#include "gba/io_reg.h"',
             '#include "map_generation.h"',
             'u8 *gSecondaryRuntime;',
+            'static int flag425A, pending, callbackRuns;',
+            's32 GameStateGetField425A(void) { return flag425A; }',
+            'static union { u32 align; u8 bytes[128]; } taskStorage;',
+            'static void *lastManager, *lastCallback; static s32 *lastResult; static u32 lastSize;',
+            'u8 *CreateTask(void *m, void *cb, u32 q, s32 *r, u32 size) {'
+            ' lastManager = m; lastCallback = cb; lastResult = r; lastSize = size; (void)q;'
+            ' memset(taskStorage.bytes, 0, sizeof(taskStorage.bytes)); return taskStorage.bytes; }',
+            'void ScriptAddPendingTasks(s32 count) { pending += count; }',
+            'static void Run(void *task) { assert(task == taskStorage.bytes); callbackRuns++; }',
+            'void sub_0800DD6C(void *t) { Run(t); } void sub_0800E1BC(void *t) { Run(t); }',
+            'void sub_0800F350(void *t) { Run(t); } void sub_0800F6AC(void *t) { Run(t); }',
+            'void sub_0801001C(void *t) { Run(t); } void sub_0800EA10(void *t) { Run(t); }',
+            extract_struct('src/map_field.c', 'FieldActorPairFlags'),
+            extract_function('src/map_field.c', 'FieldActorClearFlagPair'),
+            extract_defines('src/task_constructors.c', [
+                'SECONDARY_TASK_MANAGER_2', 'SECONDARY_TASK_MANAGER_3',
+                'CREATE_RUNNING_TASK_3', 'CREATE_RUNNING_TASK_7']),
+            extract_invocations('src/task_constructors.c', 'CREATE_RUNNING_TASK_[37]'),
+            extract_function('src/task_constructors.c', 'CreateTaskE994'),
             extract_defines('src/runtime_objects.c', [
                 'ACTOR_RECORD_SIZE', 'ACTOR_RECORD_HEADER_OFFSET',
                 'ACTOR_PART_RECORD_SIZE', 'ACTOR_PART_RECORDS_OFFSET',

@@ -4494,3 +4494,25 @@ preceding `+0x2872` byte store. `u32`/`s8`/`u16` byte parameters, pointer
 casts instead of indexing, and a zero local (88 bytes) did not reproduce
 it; swapping the two stores fixes the zero but reverses the store order
 (6 bytes off).
+
+Second batch from the same scan, all matching:
+
+- Six field-command task constructors with the `CreateFieldCommandTask`
+  shape (create on a secondary-runtime manager, store arguments, add the
+  script's pending-task count, run the callback once through
+  `_call_via_rX`): `CreateTaskDCF8`, `CreateTaskE164`, `CreateTaskF2DC`,
+  `CreateTaskF654`, `CreateTaskFFA8` (two macros in `task_constructors.c`
+  for the seven- and four-argument shapes), and `CreateTaskE994`, whose
+  manager is selected by its owner argument. The manager must be computed
+  before the callback is assigned (otherwise the two literal loads swap).
+  Byte fields come from full-width parameters truncated at the store: a
+  `u8` parameter narrows on entry, while the ROM reads only the low byte
+  of the stack slot (`add r1, sp, #36; ldrb`).
+- `FieldActorClearFlagPair` (0x08017A74): byte +9 of a field actor holds
+  two 2-bit fields (0x18, 0x60). The ROM loads the clear mask as `-97`/`-25`
+  (QImode constants, the signature of a bitfield store); an
+  `&= ~0x60` on a `u8` loads `159` instead. One failure exit at the end
+  needs the nested-`if` form.
+- `SpriteUiSetupForItem` (0x08019AA0): the only caller of
+  `SpriteUiInitialize`, and it passes six arguments, so that prototype now
+  has a trailing unused parameter (the callee's code is unchanged).

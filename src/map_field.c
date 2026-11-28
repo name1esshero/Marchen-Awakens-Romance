@@ -128,6 +128,52 @@ done:
 }
 AT("00017D48") const u8 FieldActorUpdateDirectionFromInputTail[2] = {0, 0};
 
+/* Byte +9 of a field actor: two 2-bit fields whose meaning is not yet
+ * recovered. */
+struct FieldActorPairFlags
+{
+    u8 unknown00[9];
+    u8 low:3;
+    u8 pairA:2;   /* 0x18 */
+    u8 pairB:2;   /* 0x60 */
+    u8 high:1;
+};
+
+/**
+ * @brief Clear one of the actor's flag pairs when the other actor has the
+ * opposite pair set.
+ * @param actor Actor whose pair is cleared.
+ * @param other Actor whose opposite pair is tested.
+ * @param useSecondPair Zero tests other->pairA and clears pairB; nonzero
+ *                      tests pairB and clears pairA.
+ * @return 1 when a pair was cleared; 0 when nothing changed, including while
+ * GameStateGetField425A() is zero.
+ */
+AT("00017A74")
+s32 FieldActorClearFlagPair(struct FieldActorPairFlags *actor,
+                            const struct FieldActorPairFlags *other,
+                            s32 useSecondPair)
+{
+    if (GameStateGetField425A() != 0)
+    {
+        if (useSecondPair == 0)
+        {
+            if (other->pairA)
+            {
+                actor->pairB = 0;
+                return 1;
+            }
+        }
+        else if (other->pairB)
+        {
+            actor->pairA = 0;
+            return 1;
+        }
+    }
+    return 0;
+}
+AT("00017A74") const u8 FieldActorClearFlagPairTail[2] = {0, 0};
+
 /**
  * Run the field actor's state update when neither side blocks the action.
  *

@@ -35,6 +35,16 @@ u8 *CreateSpriteResetTask(s32 sprite, s32 mode, s32 *result);
 u8 *CreateMapGenerationTask(s32 state, s32 mode, s32 field644, s32 cell,
                             s32 arg5, s32 arg6, s32 *result);
 u8 *CreateFieldCommandTask(s32 owner, s32 a, s32 b, s32 c, s32 *result);
+u8 *CreateTaskDCF8(s32 a, s32 b, s32 value, s32 flag16, s32 c, s32 waitFlag,
+                   s32 *result);
+u8 *CreateTaskE164(s32 value, s32 a, s32 b, s32 *result);
+u8 *CreateTaskE994(s32 owner, s32 a, s32 b, s32 value, s32 flag20, s32 c,
+                   s32 waitFlag, s32 *result);
+u8 *CreateTaskF2DC(s32 a, s32 b, s32 value, s32 flag16, s32 c, s32 waitFlag,
+                   s32 *result);
+u8 *CreateTaskF654(s32 value, s32 a, s32 b, s32 *result);
+u8 *CreateTaskFFA8(s32 a, s32 b, s32 value, s32 flag16, s32 c, s32 waitFlag,
+                   s32 *result);
 u8 *CreateSpriteWaitTask(s32 mode, s32 *result);
 
 #endif /* TASK_CONSTRUCTORS_H */

@@ -11868,35 +11868,13 @@ _0800DCEC:
 	pop {r4, r5, r6, r7}
 	pop {r0}
 	bx r0
-	.4byte 0x4657B5F0
-	.4byte 0x4645464E
-	.4byte 0xB081B4E0
-	.4byte 0x46894680
-	.4byte 0x469A1C15
-	.4byte 0x9B0B9C0A
-	.4byte 0x68004814
-	.4byte 0x4E143040
-	.4byte 0x91002120
-	.4byte 0x22001C31
-	.4byte 0xFD2CF06C
-	.4byte 0x30201C07
-	.4byte 0x4641623D
-	.4byte 0x46496041
-	.4byte 0x990960C1
-	.4byte 0x46516081
-	.4byte 0x74447401
-	.4byte 0xD0022C00
-	.4byte 0xF0702001
-	.4byte 0x2001FB6D
-	.4byte 0xFB6AF070
-	.4byte 0xF0721C38
-	.4byte 0x1C38FF43
-	.4byte 0xBC38B001
-	.4byte 0x46A14698
-	.4byte 0xBCF046AA
-	.4byte 0x4708BC02
-	.4byte 0x03004020
-	.4byte 0x0800DD6D
+
+@ 00DCF8..00DD6C is decompiled as CreateTaskDCF8(); see src/decompiled.json
+
+	.section .rom.0000DD6C, "ax"
+	.syntax unified
+	.thumb
+
 
 	.thumb_func
 	.thumb
@@ -12308,28 +12286,13 @@ _0800E14E:
 	.global _0800E160
 _0800E160:
 	.4byte 0x00007FFF
-	.4byte 0x464EB570
-	.4byte 0xB4604645
-	.4byte 0x1C06B081
-	.4byte 0x46914688
-	.4byte 0x6800480F
-	.4byte 0x4D0F3040
-	.4byte 0x9100210C
-	.4byte 0x22001C29
-	.4byte 0xFAFAF06C
-	.4byte 0x30201C04
-	.4byte 0x46416226
-	.4byte 0x46496041
-	.4byte 0x20016081
-	.4byte 0xF942F070
-	.4byte 0xF0721C20
-	.4byte 0x1C20FD19
-	.4byte 0xBC18B001
-	.4byte 0x46A14698
-	.4byte 0xBC02BC70
-	.4byte 0x00004708
-	.4byte 0x03004020
-	.4byte 0x0800E1BD
+
+@ 00E164..00E1BC is decompiled as CreateTaskE164(); see src/decompiled.json
+
+	.section .rom.0000E1BC, "ax"
+	.syntax unified
+	.thumb
+
 
 	.thumb_func
 	.thumb
@@ -13241,37 +13204,13 @@ _0800E986:
 	bx r0
 	.byte 0x00
 	.byte 0x00
-	.4byte 0x4657B5F0
-	.4byte 0x4645464E
-	.4byte 0xB081B4E0
-	.4byte 0x46881C04
-	.4byte 0x1C1E4691
-	.4byte 0x9B0C9D0B
-	.4byte 0x01614816
-	.4byte 0x18406800
-	.4byte 0x468A4915
-	.4byte 0x91002124
-	.4byte 0x22004651
-	.4byte 0xFEDCF06B
-	.4byte 0x30201C07
-	.4byte 0x6044623E
-	.4byte 0x60824642
-	.4byte 0x61014649
-	.4byte 0x60C29A0A
-	.4byte 0x7809A909
-	.4byte 0x75457501
-	.4byte 0xD0022D00
-	.4byte 0xF06F2001
-	.4byte 0x2001FD1B
-	.4byte 0xFD18F06F
-	.4byte 0xF0721C38
-	.4byte 0x1C38F8F9
-	.4byte 0xBC38B001
-	.4byte 0x46A14698
-	.4byte 0xBCF046AA
-	.4byte 0x4708BC02
-	.4byte 0x03004020
-	.4byte 0x0800EA11
+
+@ 00E994..00EA10 is decompiled as CreateTaskE994(); see src/decompiled.json
+
+	.section .rom.0000EA10, "ax"
+	.syntax unified
+	.thumb
+
 
 	.thumb_func
 	.thumb
@@ -14294,35 +14233,13 @@ _0800F2D4:
 	.global _0800F2D8
 _0800F2D8:
 	.4byte 0x00003BD8
-	.4byte 0x4657B5F0
-	.4byte 0x4645464E
-	.4byte 0xB081B4E0
-	.4byte 0x46894680
-	.4byte 0x469A1C15
-	.4byte 0x9B0B9C0A
-	.4byte 0x68004814
-	.4byte 0x4E143060
-	.4byte 0x91002120
-	.4byte 0x22001C31
-	.4byte 0xFA3AF06B
-	.4byte 0x30201C07
-	.4byte 0x4641623D
-	.4byte 0x46496041
-	.4byte 0x990960C1
-	.4byte 0x46516081
-	.4byte 0x74447401
-	.4byte 0xD0022C00
-	.4byte 0xF06F2001
-	.4byte 0x2001F87B
-	.4byte 0xF878F06F
-	.4byte 0xF0711C38
-	.4byte 0x1C38FC51
-	.4byte 0xBC38B001
-	.4byte 0x46A14698
-	.4byte 0xBCF046AA
-	.4byte 0x4708BC02
-	.4byte 0x03004020
-	.4byte 0x0800F351
+
+@ 00F2DC..00F350 is decompiled as CreateTaskF2DC(); see src/decompiled.json
+
+	.section .rom.0000F350, "ax"
+	.syntax unified
+	.thumb
+
 
 	.thumb_func
 	.thumb
@@ -14664,28 +14581,13 @@ sub_0800F644:
 	.global _0800F650
 _0800F650:
 	.4byte 0x00007FFF
-	.4byte 0x464EB570
-	.4byte 0xB4604645
-	.4byte 0x1C06B081
-	.4byte 0x46914688
-	.4byte 0x6800480F
-	.4byte 0x4D0F3060
-	.4byte 0x9100210C
-	.4byte 0x22001C29
-	.4byte 0xF882F06B
-	.4byte 0x30201C04
-	.4byte 0x46416226
-	.4byte 0x46496041
-	.4byte 0x20016081
-	.4byte 0xFECAF06E
-	.4byte 0xF0711C20
-	.4byte 0x1C20FAA1
-	.4byte 0xBC18B001
-	.4byte 0x46A14698
-	.4byte 0xBC02BC70
-	.4byte 0x00004708
-	.4byte 0x03004020
-	.4byte 0x0800F6AD
+
+@ 00F654..00F6AC is decompiled as CreateTaskF654(); see src/decompiled.json
+
+	.section .rom.0000F6AC, "ax"
+	.syntax unified
+	.thumb
+
 
 	.thumb_func
 	.thumb
@@ -15812,35 +15714,13 @@ _0800FF9E:
 	bx r0
 	.byte 0x00
 	.byte 0x00
-	.4byte 0x4657B5F0
-	.4byte 0x4645464E
-	.4byte 0xB081B4E0
-	.4byte 0x46894680
-	.4byte 0x469A1C15
-	.4byte 0x9B0B9C0A
-	.4byte 0x68004814
-	.4byte 0x4E143040
-	.4byte 0x91002120
-	.4byte 0x22001C31
-	.4byte 0xFBD4F06A
-	.4byte 0x30201C07
-	.4byte 0x4641623D
-	.4byte 0x46496041
-	.4byte 0x990960C1
-	.4byte 0x46516081
-	.4byte 0x74447401
-	.4byte 0xD0022C00
-	.4byte 0xF06E2001
-	.4byte 0x2001FA15
-	.4byte 0xFA12F06E
-	.4byte 0xF0701C38
-	.4byte 0x1C38FDEB
-	.4byte 0xBC38B001
-	.4byte 0x46A14698
-	.4byte 0xBCF046AA
-	.4byte 0x4708BC02
-	.4byte 0x03004020
-	.4byte 0x0801001D
+
+@ 00FFA8..01001C is decompiled as CreateTaskFFA8(); see src/decompiled.json
+
+	.section .rom.0001001C, "ax"
+	.syntax unified
+	.thumb
+
 
 	.thumb_func
 	.thumb

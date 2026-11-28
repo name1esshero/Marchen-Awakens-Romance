@@ -8274,7 +8274,6 @@ sub_08015230:
 	pop {r0}
 	bx r0
 
-
 @ 015268..01527C is decompiled as BattleActionUnavailable();
 @ see src/decompiled.json
 
@@ -13814,24 +13813,13 @@ _08017A66:
 	pop {r4, r5, r6, r7}
 	pop {r1}
 	bx r1
-	.4byte 0x1C05B570
-	.4byte 0x1C141C0E
-	.4byte 0xFA5AF7EF
-	.4byte 0xD0162800
-	.4byte 0xD1082C00
-	.4byte 0x20187A71
-	.4byte 0x28004008
-	.4byte 0x7A69D00F
-	.4byte 0x42402061
-	.4byte 0x7A71E007
-	.4byte 0x40082060
-	.4byte 0xD0062800
-	.4byte 0x20197A69
-	.4byte 0x40084240
-	.4byte 0x20017268
-	.4byte 0x2000E000
-	.4byte 0xBC02BC70
-	.4byte 0x00004708
+
+@ 017A74..017ABC is decompiled as FieldActorClearFlagPair(); see src/decompiled.json
+
+	.section .rom.00017ABC, "ax"
+	.syntax unified
+	.thumb
+
 
 	.thumb_func
 	.thumb
