@@ -63,6 +63,10 @@ void GameStateSetField425C(u32 index,s32 value);
 s32 GameStateGetField4269(void);
 void GameStateSetField4269(s32 value);
 s32 BattlePartyFindDefaultIndex(s32 id);
+/* Low halfword of BattlePartyFindDefaultIndex()'s -1 "not in the party". */
+#define BATTLE_PARTY_NONE 0xFFFF
+u8 *GameStateFindRecord35E0(s32 id);
+void GameStateCopyRecord(s32 actor, s32 part, const s16 *values);
 s32 BattlePartyGetDefaultId(s32 index);
 bool32 GameStateHasField3880Value22(void);
 void GameStateRecordSetField2(s32 id, s32 value);
@@ -72,5 +76,31 @@ u32 GameStateGetResourceCounter(void);
 void GameStateAddResourceCounter(u32 value);
 void GameStateShuffleActorPartValues(s16 *values);
 s32 GameStateCountActorPartValue(s32 actor, s32 part, s32 value);
+
+/*
+ * One of the eight 84-byte party-member records at game state +0x35E0,
+ * found by GameStateFindRecord35E0(). +0x0E holds the member's twenty
+ * actor/part values (see GameStateCopyRecord()).
+ */
+struct PartyMemberRecord
+{
+    u8 value00;
+    u8 unknown01;
+    s16 value02;     /* current value; GameStateRecordSetField2() caps it */
+    s16 value04;     /* ...at this limit */
+    s16 value06;
+    s16 value08;
+    s16 value0A;
+    s16 value0C;
+    s16 values0E[20];
+    s16 value36;
+    u8 unknown38[5];
+    u8 values3D[6];
+    u8 unknown43[0x50 - 0x43];
+    s16 definition;  /* gBattleCharacterDefinitions index */
+    u8 unknown52[2];
+};
+
+void PartyMemberLoadDefinition(s32 id, s32 index);
 
 #endif

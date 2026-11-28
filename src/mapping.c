@@ -595,7 +595,6 @@ AT("000127A8") const u8 ScriptNativeSetField4258Tail[2] = {0};
 extern void sub_080728A0(void *state, s32 value);
 extern void *GameStateGetBuffer38C0(void);
 extern char *strcpy(char *, const char *);
-extern void GameStateCopyRecord(s32, s32, const s16 *);
 extern void sub_08056D4C(s32, s32, s32);
 extern s16 *sub_08056E3C(s32, s32, s32);
 extern void ScriptAddPendingTasks(s32);
@@ -785,7 +784,6 @@ AT("000127B8") s32 ScriptNativeWriteMapValues(u32 count, const s32 *args,
     return 1;
 }
 
-extern u8 *GameStateFindRecord35E0(s32 id);
 extern void sub_08001EB4(void *dest, const void *src, u32 size);
 extern void BitSet(u8 *bits, u32 index, s32 enabled);
 extern void sub_080083E0(s32 first, s32 second);
@@ -883,7 +881,7 @@ AT("000127F8") s32 ScriptNativeDeckMake(u32 count, const s32 *args,
     return 1;
 }
 
-extern void sub_080087EC(s32 a, s32 b, s32 value);
+extern void RuntimeActorLoadPartyMember(s32 actor, s32 part, s32 id);
 
 /** ShuffleDeckCopy: args[2] selects a deck/shuffle mode. Most values are
  * silent no-ops; only a handful actually forward to the shared handler. */
@@ -899,7 +897,7 @@ AT("000128C8") s32 ScriptNativeShuffleDeckCopy(u32 count, const s32 *args,
     case 8:
     case 9:
     case 22:
-        sub_080087EC(args[0], args[1], args[2]);
+        RuntimeActorLoadPartyMember(args[0], args[1], args[2]);
     }
     return 1;
 }

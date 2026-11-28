@@ -520,7 +520,7 @@ _08008548:
 	mov r0, r8
 	movs r1, #0
 	adds r2, r5, #0
-	bl sub_080087EC
+	bl RuntimeActorLoadPartyMember
 	.global _08008552
 _08008552:
 	mov r0, r8
@@ -608,67 +608,7 @@ _080085E0:
 _080085E4:
 	.4byte 0x000038B8
 
-	.thumb_func
-	.thumb
-	.global sub_080085E8
-sub_080085E8:
-	push {r4, r5, r6, lr}
-	adds r4, r0, #0
-	adds r5, r1, #0
-	bl RuntimeGetActorPartRecord
-	adds r6, r0, #0
-	adds r0, r4, #0
-	adds r1, r5, #0
-	.2byte 0xF001
-	.byte 0xE4
-	.byte 0xFD
-	adds r4, r0, #0
-	ldr r0, [r6, #8]
-	adds r1, r4, #0
-	adds r1, #74
-	strh r0, [r1, #0]
-	ldr r1, [r6, #12]
-	adds r0, r4, #0
-	adds r0, #76
-	strh r1, [r0, #0]
-	ldr r0, [r6, #16]
-	adds r1, r4, #0
-	adds r1, #82
-	strh r0, [r1, #0]
-	ldr r1, [r6, #20]
-	adds r0, r4, #0
-	adds r0, #84
-	strh r1, [r0, #0]
-	ldr r0, [r6, #4]
-	adds r1, r4, #0
-	adds r1, #86
-	strh r0, [r1, #0]
-	ldr r1, [r6, #24]
-	adds r0, r4, #0
-	adds r0, #88
-	strh r1, [r0, #0]
-	subs r0, #21
-	adds r1, r6, #0
-	adds r1, #28
-	.2byte 0xF07A
-	.byte 0x18
-	.byte 0xF9
-	adds r0, r4, #0
-	adds r0, #69
-	adds r1, r6, #0
-	adds r1, #30
-	.2byte 0xF07A
-	.byte 0x12
-	.byte 0xF9
-	adds r0, r4, #0
-	adds r0, #92
-	adds r1, r6, #0
-	adds r1, #32
-	movs r2, #8
-	bl CpuCopy
-	pop {r4, r5, r6}
-	pop {r0}
-	bx r0
+@ 0085E8..008658 is decompiled as RuntimeActorLoadPartRecord(); see src/decompiled.json
 
 @ 008658..008668 is decompiled as RuntimeGetBufferE50(); see src/decompiled.json
 
@@ -763,312 +703,16 @@ _08008738:
 _0800873C:
 	.4byte 0x00000E58
 
-	.thumb_func
-	.thumb
-	.global sub_08008740
-sub_08008740:
-	push {r4, r5, r6, lr}
-	adds r5, r0, #0
-	adds r6, r1, #0
-	lsls r0, r5, #16
-	asrs r4, r0, #16
-	adds r0, r4, #0
-	bl BattlePartyFindDefaultIndex
-	lsls r0, r0, #16
-	ldr r1, _080087CC
-	cmp r0, r1
-	beq _080087E6
-	adds r0, r4, #0
-	bl GameStateFindRecord35E0
-	adds r4, r0, #0
-	ldr r1, _080087D0
-	lsls r0, r6, #4
-	subs r0, r0, r6
-	lsls r0, r0, #3
-	adds r0, r0, r1
-	ldrh r1, [r0, #0]
-	strh r1, [r4, #2]
-	ldrh r1, [r0, #0]
-	strh r1, [r4, #4]
-	ldrh r1, [r0, #2]
-	strh r1, [r4, #6]
-	ldrh r1, [r0, #2]
-	strh r1, [r4, #8]
-	ldrh r1, [r0, #4]
-	strh r1, [r4, #10]
-	ldrh r1, [r0, #6]
-	strh r1, [r4, #12]
-	ldrh r1, [r0, #32]
-	strb r1, [r4, #0]
-	adds r1, r4, #0
-	adds r1, #80
-	strh r6, [r1, #0]
-	ldrh r1, [r0, #8]
-	adds r2, r4, #0
-	adds r2, #61
-	strb r1, [r2, #0]
-	ldrh r1, [r0, #10]
-	adds r2, #1
-	strb r1, [r2, #0]
-	ldrh r1, [r0, #12]
-	adds r2, #1
-	strb r1, [r2, #0]
-	ldrh r2, [r0, #14]
-	adds r1, r4, #0
-	adds r1, #64
-	strb r2, [r1, #0]
-	ldrh r1, [r0, #16]
-	adds r2, r4, #0
-	adds r2, #65
-	strb r1, [r2, #0]
-	ldrh r0, [r0, #18]
-	adds r1, r4, #0
-	adds r1, #66
-	strb r0, [r1, #0]
-	adds r0, r5, #0
-	bl sub_080069B0
-	cmp r5, #3
-	beq _080087DE
-	cmp r5, #3
-	bgt _080087D4
-	cmp r5, #1
-	beq _080087DA
-	b _080087E6
-	.global _080087CC
-_080087CC:
-	.4byte 0xFFFF0000
-	.global _080087D0
-_080087D0:
-	.4byte 0x081AD634  @ ROM+0x1AD634
-	.global _080087D4
-_080087D4:
-	cmp r5, #9
-	beq _080087E2
-	b _080087E6
-	.global _080087DA
-_080087DA:
-	strh r5, [r4, #54]
-	b _080087E6
-	.global _080087DE
-_080087DE:
-	movs r0, #2
-	b _080087E4
-	.global _080087E2
-_080087E2:
-	movs r0, #23
-	.global _080087E4
-_080087E4:
-	strh r0, [r4, #54]
-	.global _080087E6
-_080087E6:
-	pop {r4, r5, r6}
-	pop {r0}
-	bx r0
+@ 008740..0087EC is decompiled as PartyMemberLoadDefinition(); see src/decompiled.json
 
-	.thumb_func
-	.thumb
-	.global sub_080087EC
-sub_080087EC:
-	push {r4, r5, r6, r7, lr}
-	mov r7, r8
-	push {r7}
-	adds r7, r0, #0
-	mov r8, r1
-	lsls r2, r2, #16
-	asrs r4, r2, #16
-	adds r0, r4, #0
-	bl BattlePartyFindDefaultIndex
-	lsls r0, r0, #16
-	ldr r1, _080088DC
-	cmp r0, r1
-	beq _080088D0
-	adds r0, r4, #0
-	bl GameStateFindRecord35E0
-	adds r6, r0, #0
-	lsls r5, r7, #16
-	asrs r5, r5, #16
-	mov r0, r8
-	lsls r4, r0, #16
-	asrs r4, r4, #16
-	adds r2, r6, #0
-	adds r2, #14
-	adds r0, r5, #0
-	adds r1, r4, #0
-	bl GameStateCopyRecord
-	movs r0, #0
-	adds r1, r5, #0
-	adds r2, r4, #0
-	bl sub_08056D4C
-	movs r0, #0
-	adds r1, r5, #0
-	adds r2, r4, #0
-	bl sub_08056E3C
-	bl GameStateShuffleActorPartValues
-	adds r0, r7, #0
-	mov r1, r8
-	.2byte 0xF001
-	.4byte 0x1C03FCBF
-	ldrh r0, [r6, #2]
-	adds r1, r3, #0
-	adds r1, #74
-	strh r0, [r1, #0]
-	ldrh r1, [r6, #4]
-	adds r0, r3, #0
-	adds r0, #76
-	strh r1, [r0, #0]
-	ldrh r0, [r6, #6]
-	adds r1, r3, #0
-	adds r1, #78
-	strh r0, [r1, #0]
-	ldrh r1, [r6, #8]
-	adds r0, r3, #0
-	adds r0, #80
-	strh r1, [r0, #0]
-	ldrh r0, [r6, #10]
-	adds r1, r3, #0
-	adds r1, #82
-	strh r0, [r1, #0]
-	ldrh r1, [r6, #12]
-	adds r0, r3, #0
-	adds r0, #84
-	strh r1, [r0, #0]
-	ldrb r0, [r6, #0]
-	adds r1, r3, #0
-	adds r1, #86
-	strh r0, [r1, #0]
-	adds r0, r6, #0
-	adds r0, #80
-	ldrh r1, [r0, #0]
-	adds r0, r3, #0
-	adds r0, #88
-	strh r1, [r0, #0]
-	adds r0, r6, #0
-	adds r0, #61
-	ldrb r0, [r0, #0]
-	adds r1, r3, #0
-	adds r1, #93
-	strb r0, [r1, #0]
-	adds r0, r6, #0
-	adds r0, #62
-	ldrb r0, [r0, #0]
-	adds r1, #1
-	strb r0, [r1, #0]
-	adds r0, r6, #0
-	adds r0, #63
-	ldrb r0, [r0, #0]
-	adds r1, #1
-	strb r0, [r1, #0]
-	adds r0, r6, #0
-	adds r0, #64
+@ 0087EC..0088E0 is decompiled as RuntimeActorLoadPartyMember(); see src/decompiled.json
 
-	.thumb_func
-	.thumb
-	.global sub_080088B0
-sub_080088B0:
-	ldrb r1, [r0, #0]
-	adds r0, r3, #0
-	adds r0, #96
-	strb r1, [r0, #0]
-	adds r0, r6, #0
-	adds r0, #65
-	ldrb r0, [r0, #0]
-	adds r1, r3, #0
-	adds r1, #97
-	strb r0, [r1, #0]
-	adds r0, r6, #0
-	adds r0, #66
-	ldrb r1, [r0, #0]
-	adds r0, r3, #0
-	adds r0, #98
-	strb r1, [r0, #0]
-	.global _080088D0
-_080088D0:
-	pop {r3}
-	mov r8, r3
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.byte 0x00
-	.byte 0x00
-	.global _080088DC
-_080088DC:
-	.4byte 0xFFFF0000
+@ 0088E0..008968 is decompiled as RuntimeActorLoadDefinition(); see src/decompiled.json
 
-	.thumb_func
+	.section .rom.00008968, "ax"
+	.syntax unified
 	.thumb
-	.global sub_080088E0
-sub_080088E0:
-	push {r4, lr}
-	adds r4, r2, #0
-	.2byte 0xF001
-	.byte 0x6E
-	.byte 0xFC
-	adds r3, r0, #0
-	ldr r0, _08008964
-	lsls r1, r4, #4
-	subs r1, r1, r4
-	lsls r1, r1, #3
-	adds r1, r1, r0
-	ldrh r0, [r1, #0]
-	adds r2, r3, #0
-	adds r2, #74
-	strh r0, [r2, #0]
-	ldrh r2, [r1, #0]
-	adds r0, r3, #0
-	adds r0, #76
-	strh r2, [r0, #0]
-	ldrh r0, [r1, #2]
-	adds r2, r3, #0
-	adds r2, #78
-	strh r0, [r2, #0]
-	ldrh r2, [r1, #2]
-	adds r0, r3, #0
-	adds r0, #80
-	strh r2, [r0, #0]
-	ldrh r0, [r1, #4]
-	adds r2, r3, #0
-	adds r2, #82
-	strh r0, [r2, #0]
-	ldrh r2, [r1, #6]
-	adds r0, r3, #0
-	adds r0, #84
-	strh r2, [r0, #0]
-	ldrh r0, [r1, #32]
-	adds r2, r3, #0
-	adds r2, #86
-	strh r0, [r2, #0]
-	adds r0, r3, #0
-	adds r0, #88
-	strh r4, [r0, #0]
-	ldrh r0, [r1, #8]
-	adds r2, #7
-	strb r0, [r2, #0]
-	ldrh r0, [r1, #10]
-	adds r2, #1
-	strb r0, [r2, #0]
-	ldrh r0, [r1, #12]
-	adds r2, #1
-	strb r0, [r2, #0]
-	ldrh r2, [r1, #14]
-	adds r0, r3, #0
-	adds r0, #96
-	strb r2, [r0, #0]
-	ldrh r0, [r1, #16]
-	adds r2, r3, #0
-	adds r2, #97
-	strb r0, [r2, #0]
-	ldrh r1, [r1, #18]
-	adds r0, r3, #0
-	adds r0, #98
-	strb r1, [r0, #0]
-	pop {r4}
-	pop {r0}
-	bx r0
-	.byte 0x00
-	.byte 0x00
-	.global _08008964
-_08008964:
-	.4byte 0x081AD634  @ ROM+0x1AD634
+
 
 	.thumb_func
 	.thumb
@@ -6474,7 +6118,7 @@ _0800B902:
 _0800B972:
 	adds r0, r4, #0
 	movs r1, #0
-	bl sub_080085E8
+	bl RuntimeActorLoadPartRecord
 	adds r0, r4, #0
 	movs r1, #0
 	.2byte 0xF7FE
@@ -8575,7 +8219,7 @@ _0800C762:
 _0800C778:
 	adds r0, r1, #0
 	movs r1, #0
-	bl sub_080085E8
+	bl RuntimeActorLoadPartRecord
 	.2byte 0xF7F8
 	.byte 0x9E
 	.byte 0xFA
@@ -9073,7 +8717,7 @@ sub_0800CA80:
 _0800CA94:
 	adds r0, r1, #0
 	movs r1, #0
-	bl sub_080085E8
+	bl RuntimeActorLoadPartRecord
 	.2byte 0xF7F8
 	.byte 0x10
 	.byte 0xF9
@@ -12847,7 +12491,7 @@ _0800E874:
 	ldr r0, [r6, #0]
 	ldr r1, [r6, #4]
 	ldr r2, [r6, #8]
-	bl sub_080087EC
+	bl RuntimeActorLoadPartyMember
 	b _0800E8C6
 	.byte 0x00
 	.byte 0x00
@@ -12859,7 +12503,7 @@ _0800E8BC:
 	ldr r0, [r6, #0]
 	ldr r1, [r6, #4]
 	ldr r2, [r6, #24]
-	bl sub_080088E0
+	bl RuntimeActorLoadDefinition
 	.global _0800E8C6
 _0800E8C6:
 	movs r0, #1
@@ -12963,7 +12607,7 @@ _0800E956:
 	adds r0, r7, #0
 	mov r1, r8
 	adds r2, r6, #0
-	bl sub_080087EC
+	bl RuntimeActorLoadPartyMember
 	b _0800E986
 	.global _0800E978
 _0800E978:
@@ -12973,7 +12617,7 @@ _0800E97C:
 	adds r0, r7, #0
 	mov r1, r8
 	ldr r2, [sp, #32]
-	bl sub_080088E0
+	bl RuntimeActorLoadDefinition
 	.global _0800E986
 _0800E986:
 	pop {r3, r4}

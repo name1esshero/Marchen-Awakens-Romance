@@ -13884,7 +13884,7 @@ _080563CC:
 	asrs r2, r2, #16
 	movs r0, #0
 	movs r1, #0
-	bl sub_080087EC
+	bl RuntimeActorLoadPartyMember
 	movs r0, #0
 	movs r1, #0
 	bl sub_080083E0

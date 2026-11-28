@@ -4917,3 +4917,39 @@ scene mode at payload +0x54, and `CreateSceneModeTask` for that mode. Both
 children report through the payload word at +0x48. Every pass increments
 the game-state counter at +0x4240. It matched on the first attempt.
 `tests/test_scene_task.py` walks the stage sequence.
+
+## Actor and party-member record loaders (0x080085E8..0x08008968)
+
+Four loaders now share real record types:
+
+- `struct ActorRecord`: the 168-byte record from `RuntimeGetActorRecord`.
+- `struct ActorPartRecord`: the 104-byte per-part slot from
+  `RuntimeGetActorPartRecord`.
+- `struct PartyMemberRecord`: the 84-byte game-state record at +0x35E0,
+  in `game_state.h`.
+
+Only the fields these functions touch are named.
+
+- `RuntimeActorLoadPartRecord` (0x080085E8) copies six values, two
+  two-byte names, and an 8-byte block from the part slot.
+- `PartyMemberLoadDefinition` (0x08008740) resets a member from a
+  `gBattleCharacterDefinitions` entry. The current/limit pairs both start
+  at the base value, and members 1, 3 and 9 get +0x36 = 1, 2 and 23.
+- `RuntimeActorLoadPartyMember` (0x080087EC, 13 callers) copies a member's
+  twenty values into its actor/part slot, resets and shuffles them, and
+  mirrors the member into the actor record.
+- `RuntimeActorLoadDefinition` (0x080088E0) does the same straight from a
+  definition.
+
+See AGBCC_CODEGEN.md for the halfword "not found" test and why typed
+members were needed.
+
+`CpuCopy` is `(destination, source, size)`: it loads through r1 and
+stores through r0. `game_state_records.c` had declared the parameters the
+other way round, so `GameStateCopyRecord` was documented as copying *out
+of* the actor/part table. It copies the caller's 40 bytes *into* the
+entry. The prototype, the parameter name, and the doc comment are fixed,
+with no code change, and the function now has one prototype in
+`game_state.h` instead of a local one in `mapping.c`.
+`tests/test_actor_records.py` checks the record sizes and offsets and all
+four loaders.

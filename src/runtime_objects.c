@@ -1,6 +1,7 @@
 /* Views of the secondary runtime's actor records and its 4-by-4 object table. */
 #include "runtime_objects.h"
 #include "battle_character.h"
+#include "game_state.h"
 #include "list.h"
 #include "ncd.h"
 #include "runtime_misc.h"
@@ -24,6 +25,11 @@ extern u8 *gRuntimeObjectTable[];
 #define ACTOR_RECORD_HEADER_ACTIVE_OFFSET 18
 
 extern void sub_08016BA4(void *state);
+extern char *strcpy(char *, const char *);
+extern void CpuCopy(void *destination, const void *source, u32 size);
+extern void sub_080069B0(s32 id);
+extern void sub_08056D4C(s32, s32, s32);
+extern u8 *sub_08056E3C(s32 a, s32 b, s32 c);
 
 /** Initialize an actor state, then clear the live record's header flags. */
 AT("00016B6C") void ResetBattleActorRuntimeHeader(u8 *state)
@@ -249,6 +255,133 @@ AT("000083B8") void *RuntimeGetActorPartRecord(u32 actor,u32 part)
  partOffset=part*104;
  partOffset+=0x4DC;
  return base+partOffset;
+}
+
+/** Load an actor record's values, two short names, and an 8-byte block from
+ * the matching per-part record. */
+AT("000085E8") void RuntimeActorLoadPartRecord(u32 actor, u32 part)
+{
+    struct ActorPartRecord *partRecord = RuntimeGetActorPartRecord(actor, part);
+    struct ActorRecord *record = RuntimeGetActorRecord(actor, part);
+
+    record->value4A = partRecord->value08;
+    record->value4C = partRecord->value0C;
+    record->value52 = partRecord->value10;
+    record->value54 = partRecord->value14;
+    record->value56 = partRecord->value04;
+    record->value58 = partRecord->value18;
+    strcpy(record->name43, partRecord->name1C);
+    strcpy(record->name45, partRecord->name1E);
+    CpuCopy(record->data5C, partRecord->data20, sizeof(record->data5C));
+}
+
+/**
+ * @brief Reset a party member's values from a character definition.
+ *
+ * Both halves of each current/limit pair start at the definition's value.
+ * Members 1, 3 and 9 also get a fixed value at +0x36.
+ * @param id Party member id; ignored when it is not in the default party.
+ * @param index gBattleCharacterDefinitions index.
+ */
+AT("00008740") void PartyMemberLoadDefinition(s32 id, s32 index)
+{
+    struct PartyMemberRecord *record;
+    const struct BattleCharacterDefinition *table;
+    const struct BattleCharacterDefinition *definition;
+    s16 memberId = id;
+
+    if ((u16)BattlePartyFindDefaultIndex(memberId) == BATTLE_PARTY_NONE)
+        return;
+    record = (struct PartyMemberRecord *)GameStateFindRecord35E0(memberId);
+    table = gBattleCharacterDefinitions;
+    definition = &table[index];
+    record->value02 = definition->baseStats[0];
+    record->value04 = definition->baseStats[0];
+    record->value06 = definition->baseStats[1];
+    record->value08 = definition->baseStats[1];
+    record->value0A = definition->baseStats[2];
+    record->value0C = definition->baseStats[3];
+    record->value00 = definition->identity[6];
+    record->definition = index;
+    record->values3D[0] = definition->baseStats[4];
+    record->values3D[1] = definition->baseStats[5];
+    record->values3D[2] = definition->baseStats[6];
+    record->values3D[3] = definition->baseStats[7];
+    record->values3D[4] = definition->baseStats[8];
+    record->values3D[5] = definition->baseStats[9];
+    sub_080069B0(id);
+    switch (id)
+    {
+    case 1:
+        record->value36 = 1;
+        break;
+    case 3:
+        record->value36 = 2;
+        break;
+    case 9:
+        record->value36 = 23;
+        break;
+    }
+}
+
+/**
+ * @brief Put a party member into an actor slot.
+ *
+ * Copies the member's twenty values into the slot's value array, resets the
+ * slot (sub_08056D4C), shuffles the copy, then loads the actor record's
+ * values from the member.
+ */
+AT("000087EC") void RuntimeActorLoadPartyMember(s32 actor, s32 part, s32 id)
+{
+    struct PartyMemberRecord *member;
+    struct ActorRecord *record;
+    s16 memberId = id;
+
+    if ((u16)BattlePartyFindDefaultIndex(memberId) == BATTLE_PARTY_NONE)
+        return;
+    member = (struct PartyMemberRecord *)GameStateFindRecord35E0(memberId);
+    GameStateCopyRecord((s16)actor, (s16)part, member->values0E);
+    sub_08056D4C(0, (s16)actor, (s16)part);
+    GameStateShuffleActorPartValues((s16 *)sub_08056E3C(0, (s16)actor, (s16)part));
+    record = RuntimeGetActorRecord(actor, part);
+    record->value4A = member->value02;
+    record->value4C = member->value04;
+    record->value4E = member->value06;
+    record->value50 = member->value08;
+    record->value52 = member->value0A;
+    record->value54 = member->value0C;
+    record->value56 = member->value00;
+    record->value58 = member->definition;
+    record->data5C[1] = member->values3D[0];
+    record->data5C[2] = member->values3D[1];
+    record->data5C[3] = member->values3D[2];
+    record->data5C[4] = member->values3D[3];
+    record->data5C[5] = member->values3D[4];
+    record->data5C[6] = member->values3D[5];
+}
+
+/** Load an actor record's values straight from a character definition, as
+ * PartyMemberLoadDefinition() and RuntimeActorLoadPartyMember() would. */
+AT("000088E0") void RuntimeActorLoadDefinition(u32 actor, u32 part, s32 index)
+{
+    struct ActorRecord *record = RuntimeGetActorRecord(actor, part);
+    const struct BattleCharacterDefinition *table = gBattleCharacterDefinitions;
+    const struct BattleCharacterDefinition *definition = &table[index];
+
+    record->value4A = definition->baseStats[0];
+    record->value4C = definition->baseStats[0];
+    record->value4E = definition->baseStats[1];
+    record->value50 = definition->baseStats[1];
+    record->value52 = definition->baseStats[2];
+    record->value54 = definition->baseStats[3];
+    record->value56 = definition->identity[6];
+    record->value58 = index;
+    record->data5C[1] = definition->baseStats[4];
+    record->data5C[2] = definition->baseStats[5];
+    record->data5C[3] = definition->baseStats[6];
+    record->data5C[4] = definition->baseStats[7];
+    record->data5C[5] = definition->baseStats[8];
+    record->data5C[6] = definition->baseStats[9];
 }
 
 #define GET_S8(address,name,field) \

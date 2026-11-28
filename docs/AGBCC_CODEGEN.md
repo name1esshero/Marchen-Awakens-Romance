@@ -1088,3 +1088,27 @@ iteration. When the ROM loads the bound once and counts down (`subs r3, #1;
 bne`), copy it first: `count = state->count; for (i = 0; i < count - 1;
 i++)`. A down-counting source loop (`i = count - 1; i > 0; i--`) gives
 `bgt` instead of the reversed loop's `bne`.
+
+### `lsls r0, #16; cmp r0, =0xFFFF0000` is a halfword test of an `s32` result
+
+`BattlePartyFindDefaultIndex` returns `s32` (declaring it `s16` adds a
+sign extension to the callee). Callers that only test it against "not
+found", such as `PartyMemberLoadDefinition` (0x08008740) and
+`RuntimeActorLoadPartyMember` (0x080087EC), shift it left and compare
+with 0xFFFF0000. That is the code for
+`(u16)BattlePartyFindDefaultIndex(id) == 0xFFFF`
+(`BATTLE_PARTY_NONE`). The signed `(s16)... == -1` form emits
+`asrs; movs #1; negs; cmp`. That form is still right for callers that go
+on to use the index, such as `GameStateFindRecord35E0`.
+
+### Struct members, not byte offsets, for stores beyond the immediate range
+
+A run of halfword stores at +0x4A, +0x4C, ... through `*(s16 *)(p + 0x4A)`
+casts makes agbcc chain the addresses (`adds r1, #2`). Typed members
+(`record->value4A`) give the ROM's fresh `adds rX, rBase, #imm` per store,
+with the value loaded first. `RuntimeActorLoadPartRecord` (0x080085E8)
+went from 81 bytes off to an exact match just by introducing
+`struct ActorRecord`/`struct ActorPartRecord`. With the table in a local
+(`table = gBattleCharacterDefinitions; definition = &table[index];`), its
+literal is loaded before the multiply, as the ROM does. `&gBattle...[i]`
+puts it after.

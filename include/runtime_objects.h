@@ -22,6 +22,7 @@ s32 RuntimeGetFieldE49(void);
 void RuntimeSetFieldE4A(s32 value);
 s32 RuntimeGetFieldE4A(void);
 void *RuntimeGetActorRecord(u32 actor,u32 part);
+void *RuntimeGetActorPartRecord(u32 actor, u32 part);
 void RuntimeActorPartSetFixed18And1C(u32 actor, u32 part, s32 first, s32 second);
 void RuntimeActorPartSetFixed20And24(u32 actor, u32 part, s32 first, s32 second);
 void RuntimeActorPartGetFixed20And24(u32 actor, u32 part, s16 *first, s16 *second);
@@ -80,4 +81,51 @@ void RuntimeObjectSetField4A(u32 group,u32 slot,s32 value);
 s32 RuntimeObjectGetField4A(u32 group,u32 slot);
 void RuntimeObjectSetField4C(u32 group,u32 slot,s32 value);
 s32 RuntimeObjectGetField4C(u32 group,u32 slot);
+/*
+ * One 168-byte actor/part record from RuntimeGetActorRecord(). Only the
+ * span that the record loaders write is laid out; +0x4A..+0x58 mirror the
+ * first six values of a party member, its id, and its definition index.
+ */
+struct ActorRecord
+{
+    u8 unknown00[0x43];
+    char name43[2];
+    char name45[2];
+    u8 unknown47[3];
+    s16 value4A;
+    s16 value4C;
+    s16 value4E;
+    s16 value50;
+    s16 value52;
+    s16 value54;
+    s16 value56;
+    s16 value58;
+    u8 unknown5A[2];
+    u8 data5C[8];
+    u8 unknown64[168 - 0x64];
+};
+
+/*
+ * One 104-byte per-part record from RuntimeGetActorPartRecord(), used as a
+ * battle-party slot by the script commands.
+ */
+struct ActorPartRecord
+{
+    s32 id;
+    s32 value04;
+    s32 value08;
+    s32 value0C;
+    s32 value10;
+    s32 value14;
+    s32 value18;
+    char name1C[2];
+    char name1E[2];
+    u8 data20[8];
+    u8 unknown28[104 - 0x28];
+};
+
+void RuntimeActorLoadPartRecord(u32 actor, u32 part);
+void RuntimeActorLoadPartyMember(s32 actor, s32 part, s32 id);
+void RuntimeActorLoadDefinition(u32 actor, u32 part, s32 index);
+
 #endif

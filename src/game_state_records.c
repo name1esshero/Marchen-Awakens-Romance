@@ -14,7 +14,7 @@
 extern u8 gIwramBase[];
 extern u8 gMapGenerationRootOffset[];
 extern u8 *sub_08056E3C(s32 a,s32 b,s32 c);
-extern void CpuCopy(const void *source,void *destination,u32 size);
+extern void CpuCopy(void *destination, const void *source, u32 size);
 extern s32 sub_08056918(s32 id);
 extern s32 GameStateGetEntry2768(s32 id);
 extern s32 sub_080568D8(s32 entry, s32 deckId);
@@ -316,18 +316,19 @@ AT("000560F8") s32 GameStateGetEntry3894(s32 row,s32 group,s32 slot)
  return *(s16 *)base;
 }
 
-/** Copies one 40-byte entry out of the record table reached by sub_08056E3C. */
-AT("00056CD0") void GameStateCopyRecord(s32 a,s32 b,void *destination)
+/** Copy twenty values into an actor/part entry of the record table reached
+ * by sub_08056E3C. */
+AT("00056CD0") void GameStateCopyRecord(s32 a,s32 b,const s16 *values)
 {
- u8 *source;
+ u8 *entry;
  s32 x;
  s32 y;
  x=a;
  y=b;
  x=(s16)x;
  y=(s16)y;
- source=sub_08056E3C(0,x,y);
- CpuCopy(source,destination,40);
+ entry=sub_08056E3C(0,x,y);
+ CpuCopy(entry,values,40);
 }
 
 /** Sums the two per-id contributions and saturates at 99. */

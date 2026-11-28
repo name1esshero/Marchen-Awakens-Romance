@@ -17,7 +17,7 @@ extern void sub_08056A8C(s32 id, s32 mode);
 extern void sub_080563AC(void);
 extern s32 sub_08056304(s32 value);
 extern s32 GameStateGetCurrentEntry3894(void);
-extern void sub_080087EC(s32 a, s32 b, s32 value);
+extern void RuntimeActorLoadPartyMember(s32 actor, s32 part, s32 id);
 extern void sub_080083E0(s32 a, s32 b);
 extern u32 Random(void);
 extern s32 __umodsi3(u32 random, u32 count);
@@ -178,7 +178,7 @@ AT("00012E64") s32 ScriptNativeUseResource(u32 count, const s32 *args, s32 *resu
     if ((s16)sub_08056304((s16)args[0]))
     {
         GameStateRecordSetField2((s16)args[0], 999);
-        sub_080087EC(0, 0, (s16)GameStateGetCurrentEntry3894());
+        RuntimeActorLoadPartyMember(0, 0, (s16)GameStateGetCurrentEntry3894());
         sub_080083E0(0, 0);
     }
     return 1;

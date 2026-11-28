@@ -13,9 +13,9 @@
 extern void GameStateSetField12EC(s32 value);
 extern s32 GameStateGetField4256(void);
 extern s32 GameStateGetField60E(void);
-extern void sub_08008740(s32 a, s32 b);
+extern void PartyMemberLoadDefinition(s32 id, s32 index);
 extern s32 GameStateGetEntry3894(s32 a, s32 b, s32 index);
-extern void sub_080088E0(s32 a, s32 b, s32 c);
+extern void RuntimeActorLoadDefinition(u32 actor, u32 part, s32 index);
 extern void GameStateSetEntry3894(s32 a, s32 b, s32 index, s32 value);
 extern void sub_080561B8(s32 value);
 extern void sub_080083E0(s32 a, s32 b);
@@ -80,11 +80,11 @@ AT("000129E0") s32 ScriptNativeGetField60E(u32 count, const s32 *args, s32 *resu
 }
 AT("000129E0") const u8 ScriptNativeGetField60ETail[2] = {0};
 
-/** Native script command: forward two arguments to sub_08008740().
+/** Native script command: forward two arguments to PartyMemberLoadDefinition().
  * @return Always 1. */
 AT("00012AD4") s32 ScriptNativeCall08740(u32 count, const s32 *args, s32 *result)
 {
-    sub_08008740(args[0], args[1]);
+    PartyMemberLoadDefinition(args[0], args[1]);
     return 1;
 }
 
@@ -123,11 +123,11 @@ AT("00012B64") s32 ScriptNativeQueryResourceSlot(u32 count, const s32 *args, s32
     return 1;
 }
 
-/** Native script command: forward three arguments to sub_080088E0().
+/** Native script command: forward three arguments to RuntimeActorLoadDefinition().
  * @return Always 1. */
 AT("00012C54") s32 ScriptNativeCall088E0(u32 count, const s32 *args, s32 *result)
 {
-    sub_080088E0(args[0], args[1], args[2]);
+    RuntimeActorLoadDefinition(args[0], args[1], args[2]);
     return 1;
 }
 

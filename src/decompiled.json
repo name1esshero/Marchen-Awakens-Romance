@@ -1356,6 +1356,12 @@
     "file": "src/runtime_objects.c"
   },
   {
+    "addr": "080085E8",
+    "size": 112,
+    "name": "RuntimeActorLoadPartRecord",
+    "file": "src/runtime_objects.c"
+  },
+  {
     "addr": "08008658",
     "size": 16,
     "name": "RuntimeGetBufferE50",
@@ -1372,6 +1378,24 @@
     "size": 44,
     "name": "RuntimeAddOffsets",
     "file": "src/runtime_buffers.c"
+  },
+  {
+    "addr": "08008740",
+    "size": 172,
+    "name": "PartyMemberLoadDefinition",
+    "file": "src/runtime_objects.c"
+  },
+  {
+    "addr": "080087EC",
+    "size": 244,
+    "name": "RuntimeActorLoadPartyMember",
+    "file": "src/runtime_objects.c"
+  },
+  {
+    "addr": "080088E0",
+    "size": 136,
+    "name": "RuntimeActorLoadDefinition",
+    "file": "src/runtime_objects.c"
   },
   {
     "addr": "08008A44",

@@ -6688,7 +6688,7 @@ _0801B1A4:
 	movs r2, #0
 	ldrsh r0, [r5, r2]
 	movs r1, #0
-	bl sub_080085E8
+	bl RuntimeActorLoadPartRecord
 	movs r3, #0
 	ldrsh r0, [r5, r3]
 	ldr r1, [r4, #12]
@@ -11737,7 +11737,7 @@ _0801D5E8:
 	asrs r2, r2, #16
 	movs r0, #0
 	movs r1, #0
-	bl sub_080087EC
+	bl RuntimeActorLoadPartyMember
 	movs r0, #0
 	bl sub_08009F44
 	movs r0, #0
