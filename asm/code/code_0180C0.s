@@ -8133,7 +8133,7 @@ _0801BE48:
 	movs r1, #0
 	movs r2, #1
 	movs r3, #0
-	bl sub_08004460
+	bl CreateScreenFadeTask
 	ldr r6, _0801BF80
 	add r6, r9
 	adds r0, r6, #0
@@ -8804,7 +8804,7 @@ _0801C270:
 	movs r1, #1
 	movs r2, #1
 	movs r3, #0
-	bl sub_08004460
+	bl CreateScreenFadeTask
 	ldr r0, _0801C28C
 	b _0801C33E
 	.global _0801C28C

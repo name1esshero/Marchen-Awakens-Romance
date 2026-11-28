@@ -77,4 +77,32 @@ struct EngineTask *CreateColorCycleTask(s16 frames, const u16 *colors, u32 unuse
                                         s32 count, u32 *done);
 void ColorCycleTask(struct EngineTask *task);
 
+/* ScreenFadeState.mode */
+#define SCREEN_FADE_IN  0   /* from the current brightness to normal */
+#define SCREEN_FADE_OUT 1   /* to black, or to white with SCREEN_FADE_WHITE */
+
+/* ScreenFadeState.color */
+#define SCREEN_FADE_WHITE 1
+
+/*
+ * Payload of a ScreenFadeTask(). Entries 0-2 of each array are the three
+ * brightness levels set through SpriteRuntimeSetFields8C4(); entry 3 is the
+ * mosaic level, interpolated only when @mosaic is set.
+ */
+struct ScreenFadeState
+{
+    s16 frames;
+    s8 mode;
+    s8 color;
+    s8 mosaic;
+    s16 from[4];
+    s16 current[4];
+    s16 to[4];
+    struct EngineTask *child;
+    u32 done;        /* the interpolation's completion flag */
+};
+
+struct EngineTask *CreateScreenFadeTask(s32 frames, s32 mode, s32 color, s32 mosaic, u32 *done);
+void ScreenFadeTask(struct EngineTask *task);
+
 #endif /* INTERPOLATION_H */

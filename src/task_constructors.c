@@ -47,8 +47,10 @@ extern s32 SpriteResourceFindGroup(s32, const char *);
 extern void VramFillTask(void *task);
 extern void ScriptSpriteResetTask(void *task);
 extern void ScriptSpriteResetAllTask(void *task);
-extern void sub_08006078(void *task);
 extern void sub_08006228(void *task);
+extern struct EngineTask *CreateTask6C8F0(u32 *completion);
+extern u32 GameStateGetField4240(void);
+extern void GameStateSetField4240(u32 value);
 extern void sub_0800E7EC(void *task);
 extern void sub_08025754(void *task);
 extern void sub_080261A4(void *task);
@@ -162,6 +164,34 @@ struct MapCoordinateTask
     struct MapCoordinateTaskData data;
 };
 
+/* Payload of the main scene task. @result is the completion word of
+ * whichever child task the scene is waiting on. */
+struct SceneTaskData
+{
+    u8 unknown00[72];
+    u32 result;
+    u8 unknown4C[8];
+    s16 mode;            /* scene mode chosen by the selection task */
+    u8 unknown56[2];
+};
+
+struct SceneTask
+{
+    u8 unknown00[14];
+    u16 stage;
+    u8 unknown10[16];
+    struct SceneTaskData data;
+};
+
+enum
+{
+    SCENE_STAGE_INIT = 0,
+    SCENE_STAGE_SELECT = 16,
+    SCENE_STAGE_WAIT_SELECT = 32,
+    SCENE_STAGE_RUN_MODE = 0x1010,
+    SCENE_STAGE_WAIT_MODE = 0x1020,
+};
+
 /* State owned by the field-effect task created at 0x08077370. The unknown
  * spans are retained until its callback is decompiled; the known members are
  * named from the constructor's writes and resource lookups. */
@@ -263,6 +293,7 @@ union RuntimeTask69DB4State
     } child;
 };
 
+static void SceneTask(void *rawTask);
 static void MapCoordinateTask(void *rawTask);
 static void InputWaitTask(void *rawTask);
 static void TimedInputWaitTask(void *rawTask);
@@ -446,12 +477,60 @@ u8 *CreateRuntimeTask69DB4(union RuntimeTask69DB4State *owner,
  * @return The new task, or NULL if creation fails. */
 AT("00006050") u8 *CreateSceneTask(s32 *result)
 {
-    u8 *task = CreateTask(&gMainTaskManager, sub_08006078,
-                          1, result, 88);
+    u8 *task = CreateTask(&gMainTaskManager, SceneTask,
+                          1, result, sizeof(struct SceneTaskData));
     if (task == 0)
         return 0;
     return task;
 }
+
+/**
+ * @brief Run the scene loop: reset the display state, then alternate between
+ * the scene selection task and the scene-mode task it picks.
+ *
+ * Every pass also advances the game-state frame counter at +0x4240.
+ */
+AT("00006078") static void SceneTask(void *rawTask)
+{
+    struct SceneTask *task = rawTask;
+    struct SceneTaskData *data = &task->data;
+
+    switch (task->stage)
+    {
+    case SCENE_STAGE_INIT:
+        GameStateSetField12EE(-1);
+        IwramSetFlags0810(0, 0);
+        IwramSetFlags0810(1, 0);
+        IwramSetFlags0810(2, 0);
+        IwramSetFlags0810(3, 0);
+        task->stage = SCENE_STAGE_SELECT;
+        break;
+    case SCENE_STAGE_SELECT:
+        CreateTask6C8F0(&data->result);
+        task->stage = SCENE_STAGE_WAIT_SELECT;
+        break;
+    case SCENE_STAGE_WAIT_SELECT:
+        if (data->result)
+        {
+            data->mode = data->result;
+            task->stage = SCENE_STAGE_RUN_MODE;
+        }
+        break;
+    case SCENE_STAGE_RUN_MODE:
+        if (data->result)
+        {
+            CreateSceneModeTask(data->mode, (s32 *)&data->result);
+            task->stage = SCENE_STAGE_WAIT_MODE;
+        }
+        break;
+    case SCENE_STAGE_WAIT_MODE:
+        if (data->result)
+            task->stage = SCENE_STAGE_SELECT;
+        break;
+    }
+    GameStateSetField4240(GameStateGetField4240() + 1);
+}
+AT("00006078") const u8 SceneTaskTail[2] = {0};
 
 /**
  * @brief Create the runtime task handled by sub_08007410 and copy its name.

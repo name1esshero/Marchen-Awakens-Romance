@@ -5733,7 +5733,7 @@ sub_0805257C:
 	movs r1, #1
 	movs r2, #1
 	movs r3, #0
-	bl sub_08004460
+	bl CreateScreenFadeTask
 	movs r0, #8
 	b _080525E4
 	.4byte 0x00D222F1

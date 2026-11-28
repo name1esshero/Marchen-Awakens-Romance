@@ -56,6 +56,24 @@ struct EngineTask *CreateTask(struct TaskManager *manager, void (*callback)(stru
     return task;
 }
 
+static s16 fieldValues[3] = {100, 120, 140};
+static s32 setCalls;
+
+void SpriteRuntimeGetFields8C4(s16 *first, s16 *second, s16 *third)
+{
+    *first = fieldValues[0];
+    *second = fieldValues[1];
+    *third = fieldValues[2];
+}
+
+void SpriteRuntimeSetFields8C4(s32 first, s32 second, s32 third)
+{
+    setCalls++;
+    fieldValues[0] = first;
+    fieldValues[1] = second;
+    fieldValues[2] = third;
+}
+
 void sub_080807A8(void *context, u16 *from, u16 *to, u32 arg, s32 blend, s32 count)
 {
     blendCalls++;
@@ -248,11 +266,75 @@ static void TestColorCycle(void)
     free(task);
 }
 
+#define MOSAIC (*(u16 *)(gIwramBase + 0x82A))
+
+static void TestScreenFade(void)
+{
+    u32 completion = 0;
+    struct EngineTask *task;
+    struct ScreenFadeState *state;
+
+    /* Zero frames apply the end state at once. */
+    MOSAIC = 0x1234;
+    assert(CreateScreenFadeTask(0, SCREEN_FADE_OUT, SCREEN_FADE_WHITE, 1, &completion) == NULL);
+    assert(fieldValues[0] == 0x1FF && fieldValues[2] == 0x1FF && MOSAIC == 0);
+    assert(completion == (u32)-1);
+    assert(CreateScreenFadeTask(0, SCREEN_FADE_OUT, 0, 0, NULL) == NULL);
+    assert(fieldValues[0] == 0 && fieldValues[1] == 0);
+    assert(CreateScreenFadeTask(0, SCREEN_FADE_IN, 0, 0, NULL) == NULL);
+    assert(fieldValues[0] == 256 && fieldValues[2] == 256);
+
+    /* Fading out to white with mosaic interpolates four values. */
+    fieldValues[0] = 100;
+    fieldValues[1] = 120;
+    fieldValues[2] = 140;
+    completion = 0;
+    task = CreateScreenFadeTask(8, SCREEN_FADE_OUT, SCREEN_FADE_WHITE, 1, &completion);
+    assert(task == lastCreated && lastCallback == ScreenFadeTask && lastQueue == 1);
+    assert(lastSize == sizeof(struct ScreenFadeState));
+    state = (struct ScreenFadeState *)(task + 1);
+    assert(state->frames == 8 && state->mode == 1 && state->color == 1 && state->mosaic == 1);
+    createdChild = NULL;
+    ScreenFadeTask(task);
+    assert(createdFrames == 8 && createdCount == 4 && createdFrom == state->from);
+    assert(createdTo == state->to && createdOut == state->current && createdDone == &state->done);
+    assert(state->from[0] == 100 && state->from[2] == 140 && state->from[3] == 0);
+    assert(state->to[0] == 0x1FF && state->to[3] == 15 && task->stage == 16);
+
+    state->current[0] = 300;
+    state->current[1] = 310;
+    state->current[2] = 320;
+    state->current[3] = 7;
+    ScreenFadeTask(task);
+    assert(fieldValues[0] == 300 && fieldValues[1] == 310 && fieldValues[2] == 320);
+    assert(MOSAIC == 0x7777 && task->state == 1);
+    state->done = (u32)-1;
+    ScreenFadeTask(task);
+    assert(MOSAIC == 0 && completion == (u32)-1 && task->state == -1);
+    free(task);
+
+    /* Fading in without mosaic interpolates three values toward normal. */
+    task = CreateScreenFadeTask(4, SCREEN_FADE_IN, 0, 0, NULL);
+    state = (struct ScreenFadeState *)(task + 1);
+    MOSAIC = 0x1111;
+    ScreenFadeTask(task);
+    assert(createdCount == 3 && state->to[0] == 256 && state->to[1] == 256);
+    assert(MOSAIC == 0x1111);
+
+    /* Cancelling a fade-in restores normal brightness. */
+    fieldValues[0] = 5;
+    task->cancel = 1;
+    ScreenFadeTask(task);
+    assert(fieldValues[0] == 256 && task->state == -1);
+    free(task);
+}
+
 int main(void)
 {
     TestLinear();
     TestDelayed();
     TestColorCycle();
+    TestScreenFade();
     return 0;
 }
 '''

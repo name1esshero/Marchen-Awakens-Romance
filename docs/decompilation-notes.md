@@ -4888,3 +4888,32 @@ AGBCC_CODEGEN.md). The halfword of the literal at 0x08003940 that had been
 disassembled as `sub_08003942: movs r0, r0` is a `.4byte` again.
 `tests/test_interpolation.py` covers construction, the blend arguments,
 rotation, and both cancel paths.
+
+### Screen fade (0x08004460, 0x0800450C)
+
+`CreateScreenFadeTask(frames, mode, color, mosaic, done)` (0x08004460) is
+called from seven places in the assembly. Mode 0 fades from the current
+levels of `SpriteRuntimeGetFields8C4` to 256. Mode 1 fades to 0, or to
+0x1FF when `color` is 1. With `mosaic` set, the halfword at IWRAM +0x82A
+(four packed 4-bit sizes, the REG_MOSAIC layout) also moves between 15 and
+0. With zero frames, both the constructor and a cancelled task apply the
+end state at once. `ScreenFadeTask` (0x0800450C) starts a three- or
+four-value `CreateLinearInterpolationTask` and writes the current levels
+every frame. Getting the +0x82A writes right took two forms:
+
+- The immediate and cancel paths add the offset from a `u32` variable,
+  like the archive render-context reads.
+- The per-frame paths add it as a constant to an IWRAM base local, and
+  build the packed value in a `u32` before the store. Writing
+  `gIwramBase + 0x82A` directly folds into one 0x0300082A literal.
+
+## Main scene loop (0x08006078)
+
+`SceneTask` (`task_constructors.c`, created by `CreateSceneTask`) is the
+top-level scene state machine. It first sets game-state +0x12EE to -1 and
+clears the four `IwramSetFlags0810` modes. It then alternates between the
+selection task from `CreateTask6C8F0`, whose nonzero result becomes the
+scene mode at payload +0x54, and `CreateSceneModeTask` for that mode. Both
+children report through the payload word at +0x48. Every pass increments
+the game-state counter at +0x4240. It matched on the first attempt.
+`tests/test_scene_task.py` walks the stage sequence.

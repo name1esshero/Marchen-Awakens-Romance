@@ -348,6 +348,18 @@
     "file": "src/palette_tasks.c"
   },
   {
+    "addr": "08004460",
+    "size": 172,
+    "name": "CreateScreenFadeTask",
+    "file": "src/interpolation.c"
+  },
+  {
+    "addr": "0800450C",
+    "size": 420,
+    "name": "ScreenFadeTask",
+    "file": "src/interpolation.c"
+  },
+  {
     "addr": "080046B0",
     "size": 168,
     "name": "MultiSioInit",
@@ -861,6 +873,12 @@
     "addr": "08006050",
     "size": 40,
     "name": "CreateSceneTask",
+    "file": "src/task_constructors.c"
+  },
+  {
+    "addr": "08006078",
+    "size": 180,
+    "name": "SceneTask",
     "file": "src/task_constructors.c"
   },
   {

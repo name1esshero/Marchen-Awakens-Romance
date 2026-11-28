@@ -17,10 +17,26 @@
 /* A task cancelled with this value also reports completion. */
 #define TASK_CANCEL_AND_COMPLETE (-2)
 
+#define SCREEN_FADE_STAGE_RUN 16
+#define SCREEN_FADE_LEVEL_BLACK 0
+#define SCREEN_FADE_LEVEL_NORMAL 256
+#define SCREEN_FADE_LEVEL_WHITE 0x1FF
+#define SCREEN_FADE_MOSAIC_MAX 15
+
+/* gIwramBase offset of a halfword packing four 4-bit mosaic sizes, the layout
+ * of REG_MOSAIC; the fade writes the same level to all four. */
+#define MOSAIC_SHADOW_IWRAM_OFFSET 0x082A
+
+/* The immediate and cancel paths add this offset from a variable, and the
+ * per-frame paths add it as a constant; the ROM's registers follow each. */
+#define CLEAR_MOSAIC_SHADOW()                                                      do                                                                             {                                                                                  u8 *iwram_ = gIwramBase;                                                       u32 offset_ = MOSAIC_SHADOW_IWRAM_OFFSET;                                      *(u16 *)(iwram_ + offset_) = 0;                                            } while (0)
+
 extern u8 gIwramBase[];
 extern void CpuCopy(void *dest, const void *src, u32 size);
 /* Blend @count entries of @from toward @to by @blend (still assembly). */
 extern void sub_080807A8(void *context, u16 *from, u16 *to, u32 arg, s32 blend, s32 count);
+extern void SpriteRuntimeGetFields8C4(s16 *first, s16 *second, s16 *third);
+extern void SpriteRuntimeSetFields8C4(s32 first, s32 second, s32 third);
 
 /**
  * @brief Count the delay down, then start the interpolation and wait for it.
@@ -212,6 +228,153 @@ restart:
             *next = firstNext;
             task->stage = 0;
             goto restart;
+        }
+        break;
+    }
+}
+
+/**
+ * @brief Fade the screen in from its current brightness, or out to black or
+ * white, over @p frames frames; optionally fade the mosaic level as well.
+ *
+ * With no frames the end state is applied at once and @p done is set.
+ * @param mode SCREEN_FADE_IN or SCREEN_FADE_OUT.
+ * @param color SCREEN_FADE_WHITE to fade out to white, otherwise black.
+ * @param mosaic Nonzero to fade the mosaic shadow too (15 to 0 when fading
+ * in, 0 to 15 when fading out).
+ */
+AT("00004460")
+struct EngineTask *CreateScreenFadeTask(s32 frames, s32 mode, s32 color, s32 mosaic, u32 *done)
+{
+    struct EngineTask *task;
+    struct ScreenFadeState *state;
+
+    if (frames == 0)
+    {
+        if (mode == SCREEN_FADE_OUT)
+        {
+            if (color == SCREEN_FADE_WHITE)
+                SpriteRuntimeSetFields8C4(SCREEN_FADE_LEVEL_WHITE, SCREEN_FADE_LEVEL_WHITE,
+                                          SCREEN_FADE_LEVEL_WHITE);
+            else
+                SpriteRuntimeSetFields8C4(SCREEN_FADE_LEVEL_BLACK, SCREEN_FADE_LEVEL_BLACK,
+                                          SCREEN_FADE_LEVEL_BLACK);
+            if (mosaic)
+                CLEAR_MOSAIC_SHADOW();
+        }
+        else
+        {
+            SpriteRuntimeSetFields8C4(SCREEN_FADE_LEVEL_NORMAL, SCREEN_FADE_LEVEL_NORMAL,
+                                      SCREEN_FADE_LEVEL_NORMAL);
+        }
+        if (done)
+            *done = -1;
+        return NULL;
+    }
+    task = CreateTask(&gMainTaskManager, ScreenFadeTask, 1, done, sizeof(struct ScreenFadeState));
+    if (task == NULL)
+        return NULL;
+    state = (struct ScreenFadeState *)(task + 1);
+    state->frames = frames;
+    state->mode = mode;
+    state->color = color;
+    state->mosaic = mosaic;
+    return task;
+}
+AT("00004460") const u8 CreateScreenFadeTaskTail[2] = {0};
+
+/**
+ * @brief Start the fade's interpolation, then apply its levels every frame.
+ *
+ * A cancelled fade jumps straight to its end state.
+ */
+AT("0000450C")
+void ScreenFadeTask(struct EngineTask *task)
+{
+    struct ScreenFadeState *state = (struct ScreenFadeState *)(task + 1);
+
+    if (task->cancel)
+    {
+        if (state->child && !state->done)
+            state->child->cancel = -1;
+        if (state->mode == SCREEN_FADE_OUT)
+        {
+            if (state->color == SCREEN_FADE_WHITE)
+                SpriteRuntimeSetFields8C4(SCREEN_FADE_LEVEL_WHITE, SCREEN_FADE_LEVEL_WHITE,
+                                          SCREEN_FADE_LEVEL_WHITE);
+            else
+                SpriteRuntimeSetFields8C4(SCREEN_FADE_LEVEL_BLACK, SCREEN_FADE_LEVEL_BLACK,
+                                          SCREEN_FADE_LEVEL_BLACK);
+            if (state->mosaic)
+                CLEAR_MOSAIC_SHADOW();
+        }
+        else
+        {
+            SpriteRuntimeSetFields8C4(SCREEN_FADE_LEVEL_NORMAL, SCREEN_FADE_LEVEL_NORMAL,
+                                      SCREEN_FADE_LEVEL_NORMAL);
+        }
+        FinishTask(task);
+        return;
+    }
+    switch (task->stage)
+    {
+    case 0:
+        if (state->mode == SCREEN_FADE_IN)
+        {
+            SpriteRuntimeGetFields8C4(&state->from[0], &state->from[1], &state->from[2]);
+            state->to[0] = SCREEN_FADE_LEVEL_NORMAL;
+            state->to[1] = SCREEN_FADE_LEVEL_NORMAL;
+            state->to[2] = SCREEN_FADE_LEVEL_NORMAL;
+            if (state->mosaic)
+            {
+                state->from[3] = SCREEN_FADE_MOSAIC_MAX;
+                state->to[3] = 0;
+            }
+        }
+        else
+        {
+            SpriteRuntimeGetFields8C4(&state->from[0], &state->from[1], &state->from[2]);
+            if (state->color == SCREEN_FADE_WHITE)
+            {
+                state->to[0] = SCREEN_FADE_LEVEL_WHITE;
+                state->to[1] = SCREEN_FADE_LEVEL_WHITE;
+                state->to[2] = SCREEN_FADE_LEVEL_WHITE;
+            }
+            if (state->mosaic)
+            {
+                state->from[3] = 0;
+                state->to[3] = SCREEN_FADE_MOSAIC_MAX;
+            }
+        }
+        if (state->mosaic)
+            state->child = CreateLinearInterpolationTask(state->frames, 4, state->from, state->to,
+                                                         state->current, &state->done);
+        else
+            state->child = CreateLinearInterpolationTask(state->frames, 3, state->from, state->to,
+                                                         state->current, &state->done);
+        task->stage = SCREEN_FADE_STAGE_RUN;
+        /* fallthrough */
+    case SCREEN_FADE_STAGE_RUN:
+        SpriteRuntimeSetFields8C4(state->current[0], state->current[1], state->current[2]);
+        if (state->mosaic)
+        {
+            u8 *iwram = gIwramBase;
+            u16 level = state->current[3];
+            u32 value = (level << 12) | (level << 8) | (level << 4) | level;
+
+            *(u16 *)(iwram + MOSAIC_SHADOW_IWRAM_OFFSET) = value;
+        }
+        if (state->done)
+        {
+            if (state->mode == SCREEN_FADE_OUT && state->mosaic)
+            {
+                u8 *iwram = gIwramBase;
+
+                *(u16 *)(iwram + MOSAIC_SHADOW_IWRAM_OFFSET) = 0;
+            }
+            if (task->completion)
+                *task->completion = -1;
+            FinishTask(task);
         }
         break;
     }

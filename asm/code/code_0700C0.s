@@ -11958,7 +11958,7 @@ _08075C32:
 	movs r1, #1
 	movs r2, #1
 	movs r3, #0
-	bl sub_08004460
+	bl CreateScreenFadeTask
 	movs r0, #96
 	strh r0, [r7, #14]
 	.global _08075C58
@@ -15307,7 +15307,7 @@ _08077940:
 	movs r1, #1
 	movs r2, #1
 	movs r3, #0
-	bl sub_08004460
+	bl CreateScreenFadeTask
 	movs r0, #128
 	lsls r0, r0, #1
 	mov r5, r8
@@ -15327,7 +15327,7 @@ _08077964:
 	movs r1, #0
 	movs r2, #1
 	movs r3, #0
-	bl sub_08004460
+	bl CreateScreenFadeTask
 	adds r4, r7, #0
 	adds r4, #116
 	ldr r0, _080779F0

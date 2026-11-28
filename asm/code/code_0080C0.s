@@ -9694,7 +9694,7 @@ sub_0800CE24:
 	movs r1, #1
 	movs r2, #1
 	movs r3, #0
-	bl sub_08004460
+	bl CreateScreenFadeTask
 	strh r4, [r7, #14]
 	b sub_0800CF88
 	.byte 0x00
