@@ -183,6 +183,7 @@ LIBC_ADDR_freer    := 00084D40
 LIBC_ADDR_fstatr   := 000868F4
 LIBC_ADDR_fvwrite  := 00084FC0
 LIBC_ADDR_fwalk    := 000851EC
+LIBC_ADDR_libcfunc := 00086920
 LIBC_ADDR_locale   := 0008522C
 LIBC_ADDR_lseekr   := 00086948
 LIBC_ADDR_makebuf  := 00085298

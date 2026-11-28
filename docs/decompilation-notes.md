@@ -4550,3 +4550,15 @@ declaration and its host-test mock were updated to the real name.
   ARM routine boundaries; the 0x08000190..0x080002CC region is currently
   mis-disassembled Thumb with no labels there, so it has to be re-split
   first.
+
+## newlib libcfunc.c (0x08086920..0x08086948)
+
+`abort`, `isatty` (returns 1), and `alarm` (empty) are newlib's ARM
+`libc/arm/libcfunc.c`. With the libc rule's `ARM_RDI_MONITOR` definition,
+`abort` is the AngelSWI `ReportException` call (`swi 0xAB` with reason 24
+and `ADP_Stopped_RunTimeError`); the unmodified file compiles to all 40
+bytes and is now `src/libc/libcfunc.c` (`LIBC_ADDR_libcfunc`). Its inline
+asm is newlib's own, like `syscalls.c`; the PRET hint scan covers
+top-level `src/*.c` and headers. The absolute `isatty` alias in
+`asm/iwram_symbols.s` was removed. The `bx pc` stubs that follow
+(0x080869A8..0x080869F4) are linker interworking veneers and stay assembly.

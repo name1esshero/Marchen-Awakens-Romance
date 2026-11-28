@@ -1344,6 +1344,8 @@
   "08086864": "_calloc_r",
   "080868E8": "GetNewlibReentrancyState",
   "08086920": "abort",
+  "08086940": "isatty",
+  "08086944": "alarm",
   "080869C0": "SpriteTileBlockIndex",
   "08086D78": "gMessageWindowMapResourceName",
   "08086D80": "gDialogueCursorResourceName",

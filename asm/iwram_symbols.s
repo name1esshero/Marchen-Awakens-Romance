@@ -149,8 +149,6 @@
 .thumb_set __umodsi3, 0x08080E4D
 .global _call_via_r8
 .thumb_set _call_via_r8, 0x08080BE1
-.global isatty
-.thumb_set isatty, 0x08086941
 .global __errno
 .thumb_set __errno, 0x080868E9
 .global end

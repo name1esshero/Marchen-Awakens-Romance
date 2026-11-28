@@ -8268,6 +8268,12 @@
     "file": "src/libc/fstatr.c"
   },
   {
+    "addr": "08086920",
+    "size": 40,
+    "name": "abort",
+    "file": "src/libc/libcfunc.c"
+  },
+  {
     "addr": "08086948",
     "size": 48,
     "name": "_lseek_r",

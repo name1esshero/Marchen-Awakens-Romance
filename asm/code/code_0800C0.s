@@ -1318,44 +1318,7 @@ _08080F02:
 
 @ 0868F4..086920 is decompiled as _fstat_r(); see src/decompiled.json
 
-	.section .rom.00086920, "ax"
-	.syntax unified
-
-	.thumb_func
-	.thumb
-	.global abort
-abort:
-	mov r12, r3
-	mov r3, r8
-	push {r3}
-	mov r3, r12
-	movs r2, #24
-	ldr r3, _0808693C
-	adds r0, r2, #0
-	adds r1, r3, #0
-	swi #171
-	mov r8, r0
-	pop {r3}
-
-	.thumb_func
-	.thumb
-	.global sub_08086936
-sub_08086936:
-	mov r8, r3
-	bx lr
-	.byte 0x00
-	.byte 0x00
-	.global _0808693C
-_0808693C:
-	.4byte 0x00020022
-
-	.thumb_func
-	.thumb
-	.global sub_08086940
-sub_08086940:
-	movs r0, #1
-	bx lr
-	.4byte 0x00004770
+@ 086920..086948 is decompiled as abort(), isatty() and alarm() (newlib libcfunc.c); see src/decompiled.json
 
 @ 086948..086978 is decompiled as _lseek_r(); see src/decompiled.json
 
