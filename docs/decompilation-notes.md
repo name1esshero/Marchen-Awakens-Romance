@@ -4745,3 +4745,28 @@ extra leading test and was not attempted.
   seeded from the secondary runtime's +0xE50 word and clamped to at least
   3). The latter must write and re-test the task field directly; a count
   local swaps the literal load and the address add.
+
+## VBlank interrupt handler (0x080010E8)
+
+The second entry of the IRQ handler table at 0x080869E4 is `VBlankIntr`
+(`simple_adapters.c`, beside `SerialIntr`). Each frame it runs
+`sub_080783A0`, builds and exchanges the link packet while game-state
++0x425A says a link session is active, runs `sub_08001C14` with IWRAM
+byte 0 (and `sub_080011C0` when byte 0 is set and byte 1 is clear), stores
+`MultiSioCheckPlayerU8` for the peer in +0x425B (zero when not linked), and
+calls `SoundIrqService`. The handler table's first three entries now name
+`SerialIntr`, `VBlankIntr`, and `DisableDma1AndUpdateSound` instead of raw
+addresses. As with `sub_080808E0`, the Thumb `b _0800110C` at 0x08000CDA
+was half of an ARM word inside the interrupt entry code and is now raw
+data.
+
+Deferred, same session: the inventory counter adders at 0x08056B58
+(+0x2768, refusing to raise a count whose total is already 99) and
+0x08056E8C (+0x2AE0) add a delta to an s16 slot and clamp it to 0..99, and
+0x08056BC4 returns a party member's equipped ARM to the +0x2768 counts.
+The ROM reloads the game-state root pointer and the slot after every
+store, which agbcc only does when the store may alias that pointer;
+`GAME_STATE_BASE` expressions, a held root pointer, and widened locals all
+forward the stored value instead (62-72 bytes off). A real game-state
+structure, rather than byte offsets from the root, is the likely missing
+type.

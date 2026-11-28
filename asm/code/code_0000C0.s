@@ -1012,7 +1012,7 @@ sub_08000CCA:
 	.byte 0x90
 	.global _08000CDA
 _08000CDA:
-	b _0800110C
+	.2byte 0xE217  @ half of an ARM word, not a Thumb branch
 	.4byte 0x02069A0F
 	.4byte 0x11A09405
 	.4byte 0xE0888009
@@ -1481,83 +1481,7 @@ sub_080010BC:
 
 @ 0010C8..0010E8 is decompiled as DisableDma1AndUpdateSound(); see src/decompiled.json
 
-	.section .rom.000010E8, "ax"
-	.syntax unified
-
-	.thumb_func
-	.thumb
-	.global sub_080010E8
-sub_080010E8:
-	push {r4, lr}
-	bl sub_080783A0
-	.2byte 0xF005
-	.4byte 0x2800FF21
-	beq _080010FE
-	bl RuntimeBuildInactiveRecordPacket
-	.2byte 0xF003
-	.byte 0xB7
-	.byte 0xFE
-	.global _080010FE
-_080010FE:
-	ldr r4, _08001144
-	movs r0, #0
-	ldrsb r0, [r4, r0]
-	bl sub_08001C14
-	movs r0, #0
-	ldrsb r0, [r4, r0]
-	.global _0800110C
-_0800110C:
-	cmp r0, #0
-	beq _0800111C
-	movs r0, #1
-	ldrsb r0, [r4, r0]
-	cmp r0, #0
-	bne _0800111C
-	bl sub_080011C0
-	.global _0800111C
-_0800111C:
-	.2byte 0xF005
-	.byte 0x0A
-	.byte 0xFF
-	cmp r0, #0
-	beq _08001148
-	.2byte 0xF003
-	.byte 0x8E
-	.byte 0xFF
-	movs r1, #0
-	lsls r0, r0, #24
-	cmp r0, #0
-	bne _08001132
-	movs r1, #1
-	.global _08001132
-_08001132:
-	adds r0, r1, #0
-	.2byte 0xF003
-	.byte 0x9E
-	.byte 0xFF
-	lsls r0, r0, #24
-	lsrs r0, r0, #24
-	.2byte 0xF005
-	.byte 0x0A
-	.byte 0xFF
-	b _0800114E
-	.byte 0x00
-	.byte 0x00
-	.global _08001144
-_08001144:
-	.4byte 0x03000000  @ IWRAM
-	.global _08001148
-_08001148:
-	movs r0, #0
-	.2byte 0xF005
-	.byte 0x03
-	.byte 0xFF
-	.global _0800114E
-_0800114E:
-	.2byte 0xF000
-	.4byte 0xBC10F803
-	pop {r0}
-	bx r0
+@ 0010E8..001158 is decompiled as VBlankIntr(); see src/decompiled.json
 
 @ 001158..0011C0 is decompiled as SoundIrqService(); see src/decompiled.json
 

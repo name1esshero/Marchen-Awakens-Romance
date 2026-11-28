@@ -1407,9 +1407,9 @@ sub_080869D8:
 	.byte 0xC0
 	.byte 0x46
 	.4byte 0xEAFFE7FD
-	.4byte 0x08001631
-	.4byte 0x080010E9
-	.4byte 0x080010C9
+	.4byte SerialIntr
+	.4byte VBlankIntr
+	.4byte DisableDma1AndUpdateSound
 	.4byte 0x080010C1
 	.4byte 0x080010C5
 

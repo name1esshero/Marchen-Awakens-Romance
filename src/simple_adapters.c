@@ -3,7 +3,9 @@
  */
 #include "gba/types.h"
 
+#include "game_state.h"
 #include "multi_sio.h"
+#include "runtime_state.h"
 
 #include "rom_section.h"
 
@@ -12,6 +14,45 @@ extern void RuntimeSetFieldEE9(s32 value);
 extern void CpuFill(void *destination, u32 size, u32 value);
 extern void *sub_08070EA0(s32 index);
 extern s32 sub_08080BC8(s32 arg0, s32 arg1, void *handler);
+
+extern u8 gIwramBase[];
+extern void sub_080783A0(void);
+extern void sub_08001C14(s32 mode);
+extern void sub_080011C0(void);
+extern u32 RuntimeGetLinkPlayerIfActive(void);
+extern u32 MultiSioCheckPlayerU8(u32 player);
+extern void SoundIrqService(void);
+
+/**
+ * @brief VBlank interrupt entry in the IRQ handler table.
+ *
+ * Exchanges the link packet while a link session is active, runs the
+ * per-frame update selected by IWRAM byte 0 (and sub_080011C0() while byte 1
+ * is clear), records the peer watchdog result in game-state +0x425B, and
+ * services sound.
+ */
+AT("000010E8")
+void VBlankIntr(void)
+{
+    s8 *iwram;
+
+    sub_080783A0();
+    if (GameStateGetField425A())
+    {
+        RuntimeBuildInactiveRecordPacket();
+        RuntimeExchangeLinkData();
+    }
+    iwram = (s8 *)gIwramBase;
+    sub_08001C14(iwram[0]);
+    if (iwram[0] != 0 && iwram[1] == 0)
+        sub_080011C0();
+    if (GameStateGetField425A())
+        GameStateSetField425B(
+            (u8)MultiSioCheckPlayerU8((u8)RuntimeGetLinkPlayerIfActive() == 0));
+    else
+        GameStateSetField425B(0);
+    SoundIrqService();
+}
 
 /** Serial interrupt entry in the IRQ handler table; runs the link library. */
 AT("00001630")

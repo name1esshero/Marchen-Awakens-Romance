@@ -1,6 +1,7 @@
 {
   "080002CC": "ApplyEightWordMaskArm",
   "080010C8": "DisableDma1AndUpdateSound",
+  "080010E8": "VBlankIntr",
   "08001158": "SoundIrqService",
   "08001630": "SerialIntr",
   "08001D08": "CpuFill",

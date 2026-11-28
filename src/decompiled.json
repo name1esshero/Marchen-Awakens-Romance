@@ -6,6 +6,12 @@
     "file": "src/sound.c"
   },
   {
+    "addr": "080010E8",
+    "size": 112,
+    "name": "VBlankIntr",
+    "file": "src/simple_adapters.c"
+  },
+  {
     "addr": "08001158",
     "size": 104,
     "name": "SoundIrqService",
