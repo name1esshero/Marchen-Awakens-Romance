@@ -4711,3 +4711,22 @@ later `*busy = 0` store, while the ROM materializes a fresh zero (one more
 saved register and 45 bytes off). A conditional expression in the `if`
 avoids the reuse but changes the branch layout (216 bytes); `s32`/`u16`
 locals and declaration order did not change it.
+
+## Field actor slot reset and hit-region wait (0x08015230, 0x080114B0)
+
+- `FieldActorResetSlot` (0x08015230, 104 callers in the field actor
+  update) clears one of the halfword slot timers at actor +0x194 and edits
+  byte +0x2F of the slot's 72-byte record: bit 6 (`pending`) is cleared and
+  bit 5 (`enabled`) is set from the argument. Modeling those bits as
+  bitfields gives agbcc's combined read-modify-write exactly (`and -65`,
+  `and -33`, `orr`); plain masking folds the two clears into one `and`.
+- `HitRegionDisableWaitTask` (0x080114B0) is `CreateActorTask11484`'s
+  callback: once the watched word becomes nonzero it disables every hit
+  region, and on the 0x1000 stage it finishes (reporting -1 when the word
+  is -2). The ROM keeps a redundant zero test before the 0x1000 compare,
+  which is a `switch` with an empty `case 0`; an `if (stage != 0 &&
+  stage == 0x1000)` drops it.
+
+0x080105FC is a fourth busy-wait callback (effect slots, busy bits at +24)
+with the same zero-reuse blocker; its constructor at 0x08010570 has an
+extra leading test and was not attempted.

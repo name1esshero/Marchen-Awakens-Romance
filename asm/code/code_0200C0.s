@@ -132,15 +132,15 @@ _08020176:
 	adds r0, r7, #0
 	movs r1, #0
 	movs r2, #0
-	bl sub_08015230
+	bl FieldActorResetSlot
 	adds r0, r7, #0
 	movs r1, #1
 	movs r2, #0
-	bl sub_08015230
+	bl FieldActorResetSlot
 	adds r0, r7, #0
 	movs r1, #2
 	movs r2, #0
-	bl sub_08015230
+	bl FieldActorResetSlot
 	movs r0, #133
 	lsls r0, r0, #2
 	adds r1, r7, r0
@@ -1061,7 +1061,7 @@ sub_08020740:
 	adds r0, r7, #0
 	movs r1, #0
 	movs r2, #1
-	bl sub_08015230
+	bl FieldActorResetSlot
 	ldr r1, [sp, #60]
 	adds r1, #55
 	movs r0, #3
@@ -1615,7 +1615,7 @@ _08020AAC:
 	adds r0, r7, #0
 	movs r1, #0
 	movs r2, #1
-	bl sub_08015230
+	bl FieldActorResetSlot
 	movs r3, #182
 	lsls r3, r3, #1
 	adds r0, r7, r3
@@ -2292,7 +2292,7 @@ _08020E96:
 	adds r0, r7, #0
 	movs r1, #0
 	movs r2, #1
-	bl sub_08015230
+	bl FieldActorResetSlot
 	movs r1, #182
 	lsls r1, r1, #1
 	adds r0, r7, r1
@@ -3271,7 +3271,7 @@ _080214D6:
 	adds r0, r7, #0
 	movs r1, #0
 	movs r2, #1
-	bl sub_08015230
+	bl FieldActorResetSlot
 	movs r1, #130
 	lsls r1, r1, #2
 	adds r0, r7, r1
@@ -3279,7 +3279,7 @@ _080214D6:
 	adds r0, r7, #0
 	movs r1, #1
 	movs r2, #1
-	bl sub_08015230
+	bl FieldActorResetSlot
 	movs r2, #147
 	lsls r2, r2, #2
 	adds r1, r7, r2
@@ -3305,7 +3305,7 @@ _0802155C:
 	adds r0, r7, #0
 	movs r1, #0
 	movs r2, #1
-	bl sub_08015230
+	bl FieldActorResetSlot
 	movs r0, #8
 	.2byte 0xF05C
 	.4byte 0x1C01FAEB
@@ -3600,7 +3600,7 @@ _08021770:
 	adds r0, r7, #0
 	movs r1, #0
 	movs r2, #1
-	bl sub_08015230
+	bl FieldActorResetSlot
 	subs r4, #54
 	adds r0, r7, r4
 	movs r5, #2
@@ -4227,7 +4227,7 @@ _08021B48:
 	adds r0, r7, #0
 	movs r1, #0
 	movs r2, #1
-	bl sub_08015230
+	bl FieldActorResetSlot
 	movs r1, #238
 	lsls r1, r1, #1
 	adds r0, r7, r1
@@ -4514,7 +4514,7 @@ sub_08021D2A:
 	adds r0, r7, #0
 	movs r1, #0
 	movs r2, #1
-	bl sub_08015230
+	bl FieldActorResetSlot
 	movs r2, #130
 	lsls r2, r2, #2
 	adds r0, r7, r2
@@ -4522,7 +4522,7 @@ sub_08021D2A:
 	adds r0, r7, #0
 	movs r1, #1
 	movs r2, #1
-	bl sub_08015230
+	bl FieldActorResetSlot
 	.global _08021D8E
 _08021D8E:
 	ldrb r1, [r6, #0]
@@ -4545,7 +4545,7 @@ _08021D8E:
 	adds r0, r7, #0
 	movs r1, #0
 	movs r2, #1
-	bl sub_08015230
+	bl FieldActorResetSlot
 	.global _08021DBA
 _08021DBA:
 	movs r1, #140
@@ -4960,7 +4960,7 @@ sub_08021FF4:
 	adds r0, r7, #0
 	movs r1, #0
 	movs r2, #1
-	bl sub_08015230
+	bl FieldActorResetSlot
 	movs r2, #130
 	lsls r2, r2, #2
 	adds r0, r7, r2
@@ -4968,7 +4968,7 @@ sub_08021FF4:
 	adds r0, r7, #0
 	movs r1, #1
 	movs r2, #0
-	bl sub_08015230
+	bl FieldActorResetSlot
 	movs r3, #238
 	lsls r3, r3, #1
 
@@ -5255,7 +5255,7 @@ sub_0802221A:
 	adds r0, r7, #0
 	movs r1, #0
 	movs r2, #1
-	bl sub_08015230
+	bl FieldActorResetSlot
 	.global _08022266
 _08022266:
 	ldrb r1, [r6, #0]
@@ -5921,7 +5921,7 @@ _08022646:
 	adds r0, r5, #0
 	movs r1, #0
 	movs r2, #1
-	bl sub_08015230
+	bl FieldActorResetSlot
 	mov r1, r8
 	adds r1, #55
 	movs r0, #3
@@ -6028,7 +6028,7 @@ _0802270E:
 	adds r0, r5, #0
 	movs r1, #0
 	movs r2, #0
-	bl sub_08015230
+	bl FieldActorResetSlot
 	mov r1, r8
 	adds r1, #55
 	movs r0, #2

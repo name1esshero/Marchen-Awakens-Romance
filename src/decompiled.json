@@ -2436,6 +2436,12 @@
     "file": "src/task_adapters.c"
   },
   {
+    "addr": "080114B0",
+    "size": 84,
+    "name": "HitRegionDisableWaitTask",
+    "file": "src/task_adapters.c"
+  },
+  {
     "addr": "08011504",
     "size": 16,
     "name": "HitRegionDisable",
@@ -3274,6 +3280,12 @@
     "size": 208,
     "name": "CreateEncounterSpriteTask",
     "file": "src/encounter_task.c"
+  },
+  {
+    "addr": "08015230",
+    "size": 56,
+    "name": "FieldActorResetSlot",
+    "file": "src/map_field.c"
   },
   {
     "addr": "08015268",

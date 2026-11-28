@@ -3,6 +3,7 @@
  * are fully represented here. */
 #include "task_adapters.h"
 #include "ncd.h"
+#include "hit_region.h"
 #include "object.h"
 
 #include "runtime_accessors.h"
@@ -17,7 +18,6 @@ extern void sub_0806EF18(struct EngineTask *);
 extern void sub_0800D690(struct EngineTask *);
 extern void sub_0800F11C(struct EngineTask *);
 extern void sub_08010730(struct EngineTask *);
-extern void sub_080114B0(struct EngineTask *);
 extern void sub_0800B1EC(struct EngineTask *);
 extern void sub_0800D9C0(struct EngineTask *);
 extern void sub_0800FD70(struct EngineTask *);
@@ -281,11 +281,47 @@ AT("00010704") struct EngineTask *CreateActorTask10704(u32 value,u32 *completion
  *(u32 *)((u8 *)task+32)=value;
  return task;
 }
+/* Payload of the task created by CreateActorTask11484(). */
+struct HitRegionDisableWaitState
+{
+    s32 *watched;
+    s32 started;
+};
+
+#define HIT_REGION_DISABLE_WAIT_RUN 0x1000
+#define HIT_REGION_DISABLE_WAIT_CANCELLED (-2)
+
+/** Wait until the watched word becomes nonzero, then disable every hit
+ * region and finish; a watched value of -2 also reports the task as done. */
+AT("000114B0") void HitRegionDisableWaitTask(struct EngineTask *task)
+{
+    struct HitRegionDisableWaitState *state =
+        (struct HitRegionDisableWaitState *)(task + 1);
+
+    if (state->started == 0 && *state->watched != 0)
+    {
+        HitRegionDisableAll();
+        state->started = 1;
+        task->stage = HIT_REGION_DISABLE_WAIT_RUN;
+    }
+    switch (task->stage)
+    {
+    case 0:
+        break;
+    case HIT_REGION_DISABLE_WAIT_RUN:
+        if (*state->watched == HIT_REGION_DISABLE_WAIT_CANCELLED
+         && task->completion != NULL)
+            *task->completion = -1;
+        FinishTask(task);
+        break;
+    }
+}
+
 /** Create a 12-byte actor task (queue 1 of the actor at +64) running
- * sub_080114B0(), storing value at payload +0. */
+ * HitRegionDisableWaitTask(), storing the watched word's address at +0. */
 AT("00011484") struct EngineTask *CreateActorTask11484(u32 value,u32 *completion)
 {
- struct EngineTask *task=CreateTask((struct TaskManager *)(gSecondaryRuntime+64),sub_080114B0,1,completion,12);
+ struct EngineTask *task=CreateTask((struct TaskManager *)(gSecondaryRuntime+64),HitRegionDisableWaitTask,1,completion,12);
  *(u32 *)((u8 *)task+32)=value;
  return task;
 }

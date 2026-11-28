@@ -2091,61 +2091,7 @@ _0801140C:
 
 @ 011484..0114B0 is decompiled as CreateActorTask11484(); see src/decompiled.json
 
-	.section .rom.000114B0, "ax"
-	.syntax unified
-
-	.thumb_func
-	.thumb
-	.global sub_080114B0
-sub_080114B0:
-	push {r4, r5, lr}
-	adds r4, r0, #0
-	adds r5, r4, #0
-	adds r5, #32
-	ldr r0, [r5, #4]
-	cmp r0, #0
-	bne _080114D4
-	ldr r0, [r4, #32]
-	ldr r0, [r0, #0]
-	cmp r0, #0
-	beq _080114D4
-	.2byte 0xF000
-	.4byte 0x2001F825
-	str r0, [r5, #4]
-	movs r0, #128
-	lsls r0, r0, #5
-	strh r0, [r4, #14]
-	.global _080114D4
-_080114D4:
-	ldrh r1, [r4, #14]
-	cmp r1, #0
-	beq _080114FE
-	movs r0, #128
-	lsls r0, r0, #5
-	cmp r1, r0
-	bne _080114FE
-	ldr r0, [r5, #0]
-	ldr r1, [r0, #0]
-	movs r0, #2
-	negs r0, r0
-	cmp r1, r0
-	bne _080114F8
-	ldr r1, [r4, #24]
-	cmp r1, #0
-	beq _080114F8
-	adds r0, #1
-	str r0, [r1, #0]
-	.global _080114F8
-_080114F8:
-	adds r0, r4, #0
-	.2byte 0xF069
-	.byte 0x57
-	.byte 0xF9
-	.global _080114FE
-_080114FE:
-	pop {r4, r5}
-	pop {r0}
-	bx r0
+@ 0114B0..011504 is decompiled as HitRegionDisableWaitTask(); see src/decompiled.json
 
 @ 011504..011514 is decompiled as HitRegionDisable(); see src/decompiled.json
 
@@ -6973,15 +6919,15 @@ _08014A98:
 	adds r0, r7, #0
 	movs r1, #0
 	movs r2, #0
-	bl sub_08015230
+	bl FieldActorResetSlot
 	adds r0, r7, #0
 	movs r1, #1
 	movs r2, #0
-	bl sub_08015230
+	bl FieldActorResetSlot
 	adds r0, r7, #0
 	movs r1, #2
 	movs r2, #0
-	bl sub_08015230
+	bl FieldActorResetSlot
 	ldr r1, _08014B34
 	adds r0, r7, r1
 	strb r4, [r0, #0]
@@ -8169,38 +8115,7 @@ sub_0801521C:
 _0801522C:
 	.4byte 0x00000169
 
-	.thumb_func
-	.thumb
-	.global sub_08015230
-sub_08015230:
-	push {r4, r5, lr}
-	lsls r4, r1, #1
-	movs r5, #202
-	lsls r5, r5, #1
-	adds r3, r0, r5
-	adds r3, r3, r4
-	movs r4, #0
-	strh r4, [r3, #0]
-	lsls r3, r1, #3
-	adds r3, r3, r1
-	lsls r3, r3, #3
-	adds r0, r0, r3
-	adds r0, #47
-	ldrb r3, [r0, #0]
-	movs r1, #65
-	negs r1, r1
-	ands r1, r3
-	movs r3, #1
-	ands r2, r3
-	lsls r2, r2, #5
-	movs r3, #33
-	negs r3, r3
-	ands r1, r3
-	orrs r1, r2
-	strb r1, [r0, #0]
-	pop {r4, r5}
-	pop {r0}
-	bx r0
+@ 015230..015268 is decompiled as FieldActorResetSlot(); see src/decompiled.json
 
 @ 015268..01527C is decompiled as BattleActionUnavailable();
 @ see src/decompiled.json
@@ -11953,15 +11868,15 @@ sub_08016BA4:
 	adds r0, r7, #0
 	movs r1, #0
 	movs r2, #0
-	bl sub_08015230
+	bl FieldActorResetSlot
 	adds r0, r7, #0
 	movs r1, #1
 	movs r2, #0
-	bl sub_08015230
+	bl FieldActorResetSlot
 	adds r0, r7, #0
 	movs r1, #2
 	movs r2, #0
-	bl sub_08015230
+	bl FieldActorResetSlot
 	str r4, [r7, #24]
 	adds r4, r7, #0
 	movs r5, #4
@@ -12654,15 +12569,15 @@ sub_080170B8:
 	adds r0, r7, #0
 	movs r1, #0
 	movs r2, #0
-	bl sub_08015230
+	bl FieldActorResetSlot
 	adds r0, r7, #0
 	movs r1, #1
 	movs r2, #0
-	bl sub_08015230
+	bl FieldActorResetSlot
 	adds r0, r7, #0
 	movs r1, #2
 	movs r2, #0
-	bl sub_08015230
+	bl FieldActorResetSlot
 	movs r0, #1
 	mov r2, r8
 	strb r0, [r2, #3]
@@ -14065,15 +13980,15 @@ _08017CE2:
 	adds r0, r5, #0
 	movs r1, #0
 	movs r2, #1
-	bl sub_08015230
+	bl FieldActorResetSlot
 	adds r0, r5, #0
 	movs r1, #1
 	movs r2, #1
-	bl sub_08015230
+	bl FieldActorResetSlot
 	adds r0, r5, #0
 	movs r1, #2
 	movs r2, #1
-	bl sub_08015230
+	bl FieldActorResetSlot
 	movs r1, #147
 	lsls r1, r1, #2
 	adds r0, r5, r1

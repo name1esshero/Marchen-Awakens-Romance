@@ -25,6 +25,8 @@ struct EngineTask *CreateFieldEventTask(s16 first, s16 second, s16 third,
 u32 FieldActorUpdateDirectionFromInput(s8 *facing, u8 *movementDirection,
     u8 *auxiliaryCode, u32 keySlot);
 struct FieldActorPairFlags;
+struct FieldActorSlots;
+void FieldActorResetSlot(struct FieldActorSlots *actor, s32 slot, s32 enabled);
 s32 FieldActorClearFlagPair(struct FieldActorPairFlags *actor,
                             const struct FieldActorPairFlags *other,
                             s32 useSecondPair);

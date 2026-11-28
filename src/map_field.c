@@ -26,6 +26,7 @@ extern void sub_08017BD8(void *actorState, void *actionState);
 
 #define FIELD_ACTOR_ACTION_LOCK_OFFSET 0x27A
 #define FIELD_ACTION_ACTIVE_OFFSET 10
+#define FIELD_ACTOR_SLOT_COUNT 5
 
 enum
 {
@@ -127,6 +128,41 @@ done:
     return result;
 }
 AT("00017D48") const u8 FieldActorUpdateDirectionFromInputTail[2] = {0, 0};
+
+/* The field actor state begins with five 72-byte slot records; a parallel
+ * table of halfword timers sits at +0x194. Only the slot flag bits used by
+ * FieldActorResetSlot() are named. */
+struct FieldActorSlot
+{
+    u8 unknown00[0x2F];
+    u8 flagsLow:5;
+    u8 enabled:1;
+    u8 pending:1;
+    u8 flagsHigh:1;
+    u8 unknown30[0x18];
+};
+
+struct FieldActorSlots
+{
+    struct FieldActorSlot slots[FIELD_ACTOR_SLOT_COUNT];
+    u8 unknown168[0x194 - 0x168];
+    u16 slotTimers[FIELD_ACTOR_SLOT_COUNT];
+};
+
+/**
+ * @brief Reset one actor slot: clear its timer and pending flag and set its
+ * enabled flag.
+ * @param actor Field actor state.
+ * @param slot Slot index.
+ * @param enabled New enabled bit (only bit 0 is used).
+ */
+AT("00015230")
+void FieldActorResetSlot(struct FieldActorSlots *actor, s32 slot, s32 enabled)
+{
+    actor->slotTimers[slot] = 0;
+    actor->slots[slot].pending = 0;
+    actor->slots[slot].enabled = enabled;
+}
 
 /* Byte +9 of a field actor: two 2-bit fields whose meaning is not yet
  * recovered. */

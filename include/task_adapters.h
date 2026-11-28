@@ -35,4 +35,6 @@ void CopyThenFinishTask(struct EngineTask *task);
 
 void ObjectTaskB17C(struct EngineTask *task);
 
+void HitRegionDisableWaitTask(struct EngineTask *task);
+
 #endif

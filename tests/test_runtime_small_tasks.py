@@ -16,13 +16,14 @@ def extract(path, pattern_end, start):
 
 def extract_function(path, name):
     source = (ROOT / path).read_text()
-    match = re.search(r'^AT\("[0-9A-F]+"\)[^\n]*\b' + name + r'\(', source, re.M)
+    match = re.search(r'^AT\("[0-9A-F]+"\)\n?[^\n]*\b' + name + r'\(', source, re.M)
     end = source.index('\n}\n', match.start()) + 3
     return source[match.start():end]
 
 
 PROGRAM = r'''
-static int freed, finished, steps, zeroResult = 0, player;
+static int freed, finished, steps, zeroResult = 0, player, disables;
+void HitRegionDisableAll(void) { disables++; }
 static u32 lastValue;
 static u8 records[2][24], buffer[24];
 void ObjectFreeAuxiliaryResources(struct Object *object) { (void)object; freed++; }
@@ -62,6 +63,38 @@ int main(void)
     memset(buffer, 0, 24);
     RuntimeCopyPeerRecord(1);
     assert(buffer[0] == 0);
+
+    {
+        struct HitRegionDisableWaitState *wait =
+            (struct HitRegionDisableWaitState *)(&storage.task + 1);
+        s32 watched = 0;
+        memset(storage.bytes, 0, sizeof(storage.bytes));
+        wait->watched = &watched;
+        completion = 0;
+        storage.task.completion = &completion;
+        finished = 0;
+        HitRegionDisableWaitTask(&storage.task);
+        assert(disables == 0 && finished == 0 && storage.task.stage == 0);
+        watched = -2;
+        HitRegionDisableWaitTask(&storage.task);
+        assert(disables == 1 && wait->started == 1 && finished == 1 && completion == (u32)-1);
+        storage.task.stage = 0x1000;
+        watched = 5;
+        completion = 0;
+        HitRegionDisableWaitTask(&storage.task);
+        assert(disables == 1 && finished == 2 && completion == 0);
+    }
+
+    {
+        static struct FieldActorSlots actor;
+        memset(&actor, 0xFF, sizeof(actor));
+        FieldActorResetSlot(&actor, 3, 2);
+        assert(actor.slotTimers[3] == 0 && actor.slotTimers[2] == 0xFFFF);
+        assert(actor.slots[3].pending == 0 && actor.slots[3].enabled == 0);
+        assert(actor.slots[3].flagsLow == 31 && actor.slots[3].flagsHigh == 1);
+        FieldActorResetSlot(&actor, 3, 1);
+        assert(actor.slots[3].enabled == 1 && actor.slots[2].pending == 1);
+    }
     return 0;
 }
 '''
@@ -84,6 +117,15 @@ class RuntimeSmallTaskTests(unittest.TestCase):
             '#define OBJECT_TASK_DONE 0x10',
             extract_function('src/task_adapters.c', 'ObjectTaskB17C'),
             extract_function('src/runtime_core.c', 'RuntimeCopyPeerRecord'),
+            extract('src/task_adapters.c', '};\n', 'struct HitRegionDisableWaitState\n{'),
+            '#define HIT_REGION_DISABLE_WAIT_RUN 0x1000',
+            '#define HIT_REGION_DISABLE_WAIT_CANCELLED (-2)',
+            'void HitRegionDisableAll(void);',
+            extract_function('src/task_adapters.c', 'HitRegionDisableWaitTask'),
+            '#define FIELD_ACTOR_SLOT_COUNT 5',
+            extract('src/map_field.c', '};\n', 'struct FieldActorSlot\n{'),
+            extract('src/map_field.c', '};\n', 'struct FieldActorSlots\n{'),
+            extract_function('src/map_field.c', 'FieldActorResetSlot'),
         ])
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)
