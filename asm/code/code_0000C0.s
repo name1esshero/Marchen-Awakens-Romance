@@ -1469,15 +1469,7 @@ _080010A8:
 _080010B8:
 	.4byte 0x03000000  @ IWRAM
 
-	.thumb_func
-	.thumb
-	.global sub_080010BC
-sub_080010BC:
-	bx lr
-	.byte 0x00
-	.byte 0x00
-	.4byte 0x00004770
-	.4byte 0x00004770
+@ 0010BC..0010C8 is decompiled as IntrDummy(), IntrDummySlot3() and IntrDummySlot4(); see src/decompiled.json
 
 @ 0010C8..0010E8 is decompiled as DisableDma1AndUpdateSound(); see src/decompiled.json
 
@@ -2528,7 +2520,7 @@ sub_0800163C:
 	movs r0, #1
 	strh r0, [r2, #0]
 	movs r0, #0
-	bl sub_08001A60
+	bl SoundSetIrqMode
 	.2byte 0xF077
 	.4byte 0x2000F84B
 	add sp, #12
@@ -2553,7 +2545,7 @@ _08001974:
 	.4byte 0x03003FE0  @ IWRAM+0x3FE0
 	.global _08001978
 _08001978:
-	.4byte 0x080869E0  @ ROM+0x869E0
+	.4byte gIntrTableTemplate
 	.global _0800197C
 _0800197C:
 	.4byte 0x03007FFC  @ IWRAM+0x7FFC
@@ -2697,90 +2689,7 @@ _08001A30:
 
 @ 001A48..001A60 is decompiled as IwramGetField3FD5(); see src/decompiled.json
 
-	.section .rom.00001A60, "ax"
-	.syntax unified
-
-	.thumb_func
-	.thumb
-	.global sub_08001A60
-sub_08001A60:
-	push {lr}
-	ldr r2, _08001A8C
-	movs r1, #0
-	strh r1, [r2, #0]
-	ldr r2, _08001A90
-	ldr r3, _08001A94
-	adds r1, r2, r3
-	strb r0, [r1, #0]
-	lsls r0, r0, #24
-	cmp r0, #0
-	bne _08001AA4
-	ldr r1, _08001A98
-	adds r0, r2, r1
-	ldr r1, [r0, #0]
-	ldr r0, _08001A9C
-	str r0, [r1, #8]
-	ldr r2, _08001AA0
-	ldrh r0, [r2, #0]
-	movs r1, #32
-	orrs r0, r1
-	b _08001AB6
-	.byte 0x00
-	.byte 0x00
-	.global _08001A8C
-_08001A8C:
-	.4byte 0x04000208  @ REG_IME
-	.global _08001A90
-_08001A90:
-	.4byte 0x03000000  @ IWRAM
-	.global _08001A94
-_08001A94:
-	.4byte 0x00003FD6
-	.global _08001A98
-_08001A98:
-	.4byte 0x00000808
-	.global _08001A9C
-_08001A9C:
-	.4byte DisableDma1AndUpdateSound
-	.global _08001AA0
-_08001AA0:
-	.4byte 0x04000200  @ REG_IE
-	.global _08001AA4
-_08001AA4:
-	ldr r3, _08001AC4
-	adds r0, r2, r3
-	ldr r1, [r0, #0]
-	ldr r0, _08001AC8
-	str r0, [r1, #8]
-	ldr r2, _08001ACC
-	ldrh r1, [r2, #0]
-	ldr r0, _08001AD0
-	ands r0, r1
-	.global _08001AB6
-_08001AB6:
-	strh r0, [r2, #0]
-	ldr r1, _08001AD4
-	movs r0, #1
-	strh r0, [r1, #0]
-	pop {r0}
-	bx r0
-	.byte 0x00
-	.byte 0x00
-	.global _08001AC4
-_08001AC4:
-	.4byte 0x00000808
-	.global _08001AC8
-_08001AC8:
-	.4byte 0x080010BD  @ ROM+0x10BD
-	.global _08001ACC
-_08001ACC:
-	.4byte 0x04000200  @ REG_IE
-	.global _08001AD0
-_08001AD0:
-	.4byte 0x0000FFDF
-	.global _08001AD4
-_08001AD4:
-	.4byte 0x04000208  @ REG_IME
+@ 001A60..001AD8 is decompiled as SoundSetIrqMode(); see src/decompiled.json
 
 @ 001AD8..001AF0 is decompiled as SoundGetIrqMode(); see src/decompiled.json
 

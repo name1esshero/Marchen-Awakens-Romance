@@ -1013,3 +1013,19 @@ from the source, but never a fix: find the type that expresses it.
 Remember that agbcc aligns every struct and union to four bytes: a union
 for a pair at a halfword-aligned offset such as +0x312 must start at the
 preceding word (+0x310), or the fields shift by two bytes.
+
+### A literal offset and an offset symbol allocate differently
+
+agbcc treats `gIwramBase + 0x3FD6` and `gIwramBase + (u32)gSoundIrqModeOffset`
+differently even though both load the offset from the literal pool. The
+symbol form gets its own pseudo register, which local allocation ties to the
+sum because it dies there (`ldr r1, =off; adds r1, r2, r1`). A `const_int`
+too large for an add immediate is left to reload. Reload loads it into a
+spill register chosen by rotation, so it lands apart from the sum
+(`ldr r3, =off; adds r1, r2, r3`) and can change from one use to the next.
+`SoundSetIrqMode` (0x08001A60) matched only with literal offsets for both
+the mode byte and the interrupt table pointer at +0x808; every variant using
+the existing `gSoundIrqModeOffset` symbol was off by these two loads. Its
+reader, `SoundGetIrqMode`, matches with the symbol. So when an
+`ldr rX, =offset; adds` pair uses a different register from its neighbours,
+try the plain constant before reshaping the expression.

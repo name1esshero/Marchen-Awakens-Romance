@@ -1,9 +1,13 @@
 {
   "080002CC": "ApplyEightWordMaskArm",
+  "080010BC": "IntrDummy",
+  "080010C0": "IntrDummySlot3",
+  "080010C4": "IntrDummySlot4",
   "080010C8": "DisableDma1AndUpdateSound",
   "080010E8": "VBlankIntr",
   "08001158": "SoundIrqService",
   "08001630": "SerialIntr",
+  "08001A60": "SoundSetIrqMode",
   "08001C14": "RasterDmaUpdate",
   "08001D08": "CpuFill",
   "08001EB4": "CpuCopy",

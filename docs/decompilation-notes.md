@@ -4789,3 +4789,29 @@ the 0x08001B64 initializer reach the same fields from `gIwramBase` instead;
 the initializer remains 9 bytes off (`u32` flag, offset locals, and direct
 `gIwramBase` expressions were also tried). `tests/test_raster_dma.py`
 checks the DMA programming on a mapped I/O page.
+
+## Sound IRQ mode and the interrupt handler table (0x080010BC, 0x08001A60)
+
+`SoundSetIrqMode` (0x08001A60, `runtime_accessors.c`) stores the sound IRQ
+mode byte at IWRAM +0x3FD6 and, with IME cleared, patches slot 2 of the
+interrupt handler table whose pointer is at IWRAM +0x808. Mode 0 installs
+`DisableDma1AndUpdateSound` and sets the timer 2 bit in IE; any other mode
+installs a `bx lr` stub and clears that bit. It matched only with literal
+offsets (`gIwramBase[0x3FD6]`). The `gSoundIrqModeOffset` symbol form,
+used by `SoundGetIrqMode`, a held base pointer, a named mode pointer, and a
+swapped branch order all came out 4 bytes off, with the offset in r1
+instead of r3. See "A literal offset and an offset symbol allocate
+differently" in AGBCC_CODEGEN.md.
+
+The three `bx lr` stubs at 0x080010BC/C0/C4 are `IntrDummy`,
+`IntrDummySlot3`, and `IntrDummySlot4` in `simple_adapters.c`, each with a
+two-byte zero tail. The ROM table that seeds the handler table
+(0x080869E0, now labelled `gIntrTableTemplate`, which the runtime
+initializer `sub_0800163C` loads) holds `SerialIntr`, `VBlankIntr`,
+`DisableDma1AndUpdateSound`, `IntrDummySlot3`, `IntrDummySlot4`,
+`IntrDummy` twice, and six null words. Its last eight words had been
+disassembled as a Thumb function `sub_080869F4`. They are now data with
+symbol references, and the raw `0x080010C1`/`0x080010C5` words are names.
+`include/interrupt.h` declares the handler type, the slot indexes, and the
+handlers. `tests/test_sound_irq_mode.py` checks both modes on a mapped I/O
+page and the template's handler names.

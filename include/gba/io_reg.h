@@ -38,6 +38,7 @@
 #define REG_RCNT     (*(vu16 *)REG_ADDR_RCNT)
 
 /* REG_IE / REG_IF bits */
+#define INTR_FLAG_TIMER2 (1 << 5)
 #define INTR_FLAG_TIMER3 (1 << 6)
 #define INTR_FLAG_SERIAL (1 << 7)
 

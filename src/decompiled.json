@@ -1,5 +1,23 @@
 [
   {
+    "addr": "080010BC",
+    "size": 4,
+    "name": "IntrDummy",
+    "file": "src/simple_adapters.c"
+  },
+  {
+    "addr": "080010C0",
+    "size": 4,
+    "name": "IntrDummySlot3",
+    "file": "src/simple_adapters.c"
+  },
+  {
+    "addr": "080010C4",
+    "size": 4,
+    "name": "IntrDummySlot4",
+    "file": "src/simple_adapters.c"
+  },
+  {
     "addr": "080010C8",
     "size": 32,
     "name": "DisableDma1AndUpdateSound",
@@ -33,6 +51,12 @@
     "addr": "08001A48",
     "size": 24,
     "name": "IwramGetField3FD5",
+    "file": "src/runtime_accessors.c"
+  },
+  {
+    "addr": "08001A60",
+    "size": 120,
+    "name": "SoundSetIrqMode",
     "file": "src/runtime_accessors.c"
   },
   {

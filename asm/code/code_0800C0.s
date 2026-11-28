@@ -1407,32 +1407,25 @@ sub_080869D8:
 	.byte 0xC0
 	.byte 0x46
 	.4byte 0xEAFFE7FD
+
+@ Initial interrupt handler table, indexed by the INTR_SLOT_* values in
+@ include/interrupt.h.
+	.global gIntrTableTemplate
+gIntrTableTemplate:
 	.4byte SerialIntr
 	.4byte VBlankIntr
 	.4byte DisableDma1AndUpdateSound
-	.4byte 0x080010C1
-	.4byte 0x080010C5
+	.4byte IntrDummySlot3
+	.4byte IntrDummySlot4
+	.4byte IntrDummy
+	.4byte IntrDummy
+	.4byte 0
+	.4byte 0
+	.4byte 0
+	.4byte 0
+	.4byte 0
+	.4byte 0
 
-	.thumb_func
-	.thumb
-	.global sub_080869F4
-sub_080869F4:
-	asrs r5, r7, #2
-	lsrs r0, r0, #32
-	asrs r5, r7, #2
-	lsrs r0, r0, #32
-	movs r0, r0
-	movs r0, r0
-	movs r0, r0
-	movs r0, r0
-	movs r0, r0
-	movs r0, r0
-	movs r0, r0
-	movs r0, r0
-	movs r0, r0
-	movs r0, r0
-	movs r0, r0
-	movs r0, r0
 @ 086A14..086B58 is decompiled as the resource and engine-command names; see
 @ src/script_opcode_table.c and src/decompiled.json.
 

@@ -4,6 +4,7 @@
 #include "gba/types.h"
 
 #include "game_state.h"
+#include "interrupt.h"
 #include "iwram_work.h"
 #include "multi_sio.h"
 #include "runtime_state.h"
@@ -22,6 +23,24 @@ extern void sub_080011C0(void);
 extern u32 RuntimeGetLinkPlayerIfActive(void);
 extern u32 MultiSioCheckPlayerU8(u32 player);
 extern void SoundIrqService(void);
+
+/* Do-nothing interrupt handlers. IntrDummy() fills the two slots after
+ * IntrDummySlot4() in the ROM interrupt handler table and replaces the sound
+ * handler when SoundSetIrqMode() disables it. */
+AT("000010BC") void IntrDummy(void)
+{
+}
+AT("000010BC") const u8 IntrDummyTail[2] = {0};
+
+AT("000010C0") void IntrDummySlot3(void)
+{
+}
+AT("000010C0") const u8 IntrDummySlot3Tail[2] = {0};
+
+AT("000010C4") void IntrDummySlot4(void)
+{
+}
+AT("000010C4") const u8 IntrDummySlot4Tail[2] = {0};
 
 /**
  * @brief VBlank interrupt entry in the IRQ handler table.

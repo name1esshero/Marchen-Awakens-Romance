@@ -24,6 +24,7 @@ void *GameStateGetRecord403C(u32 index);
 void *GameStateGetEffectSlot(u32 index);
 void IwramSetField3FD5(u32 value);
 s32 IwramGetField3FD5(void);
+void SoundSetIrqMode(s32 mode);
 s32 SoundGetIrqMode(void);
 void InitBufferTable2050(u8 *base);
 u32 IwramGetPointer2860(u32 index);

@@ -4,7 +4,9 @@
 #include "dialogue.h"
 #include "game_state.h"
 #include "gba/io_reg.h"
+#include "interrupt.h"
 #include "iwram_work.h"
+#include "sound.h"
 
 #include "rom_section.h"
 extern u8 gIwramBase[];
@@ -21,6 +23,10 @@ extern void sub_08056F90(void);
     (u8 *)*root; \
 })
 
+/* gIwramBase offsets of the sound IRQ mode byte (gSoundIrqMode) and of the
+ * pointer to the interrupt handler table; see SoundSetIrqMode(). */
+#define SOUND_IRQ_MODE_IWRAM_OFFSET 0x3FD6
+#define INTR_TABLE_IWRAM_OFFSET 0x0808
 #define IWRAM_FIELD_2870_OFFSET 0x2870
 #define IWRAM_FIELD_2871_OFFSET 0x2871
 #define IWRAM_FLAGS_0810_OFFSET 0x0810
@@ -299,6 +305,35 @@ AT("00001AF0") void InitBufferTable2050(u8 *base)
 AT("00001A48") s32 IwramGetField3FD5(void)
 {
  return (s8)gIwramBase[(u32)gIwramField3FD5Offset];
+}
+/**
+ * @brief Select how the sound timer interrupt is serviced.
+ *
+ * Stores @p mode as the sound IRQ mode, then, with interrupts masked, installs
+ * DisableDma1AndUpdateSound() in the sound slot of the IWRAM interrupt handler
+ * table and enables the timer 2 interrupt for mode 0; any other mode installs
+ * IntrDummy() and disables that interrupt. This function adds literal offsets
+ * to gIwramBase: the compiler loads such constants in reload, which places
+ * them in different registers from the gSoundIrqModeOffset symbol form used by
+ * SoundGetIrqMode().
+ */
+AT("00001A60") void SoundSetIrqMode(s32 mode)
+{
+    REG_IME = 0;
+    gIwramBase[SOUND_IRQ_MODE_IWRAM_OFFSET] = mode;
+    if ((s8)mode == 0)
+    {
+        (*(IntrFunc **)(gIwramBase + INTR_TABLE_IWRAM_OFFSET))[INTR_SLOT_SOUND] =
+            DisableDma1AndUpdateSound;
+        REG_IE |= INTR_FLAG_TIMER2;
+    }
+    else
+    {
+        (*(IntrFunc **)(gIwramBase + INTR_TABLE_IWRAM_OFFSET))[INTR_SLOT_SOUND] =
+            IntrDummy;
+        REG_IE &= ~INTR_FLAG_TIMER2;
+    }
+    REG_IME = 1;
 }
 /** @return The signed sound IRQ mode stored in IWRAM. */
 AT("00001AD8") s32 SoundGetIrqMode(void)
