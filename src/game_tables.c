@@ -694,7 +694,7 @@ extern void ScriptNativeFieldEffectConfigure(void);
 extern void ScriptNativeFieldEffectStart(void);
 extern void ScriptNativeFieldEffectCommand(void);
 extern void ScriptNativeFieldEffectStart8(void);
-extern void ScriptNativeFieldEffectQuery(void);
+extern void ScriptNativePccSync(void);
 extern void ScriptNativeSetActorName(void);
 extern void ScriptNativeEffectCStart(void);
 extern void ScriptNativeEffectCQuery(void);
@@ -724,9 +724,9 @@ extern void ScriptNativeBattleFieldUnlock(void);
 extern void ScriptNativeGetBattleFieldRect(void);
 extern void ScriptNativeMapGetPointer1COffset(void);
 extern void ScriptNativeMapGetPointer20Offset(void);
-extern void ScriptNativeCall08968(void);
+extern void ScriptNativeBattleStart(void);
 extern void ScriptNativeMapResetActor(void);
-extern void ScriptNativeResetFieldScene(void);
+extern void ScriptNativeBattleEnd(void);
 extern void ScriptNativeMapSetBoundedValue(void);
 extern void ScriptNativeMapSetValue08(void);
 extern void ScriptNativeMapSetValue25(void);
@@ -824,7 +824,7 @@ AT("001AFEA4") const struct ScriptNativeCommand
     [28] = { .name = gScriptNativeName_PccSet, .handler = (void *)((u32)ScriptNativeFieldEffectStart + 1) },
     [29] = { .name = gScriptNativeName_PccGet, .handler = (void *)((u32)ScriptNativeFieldEffectCommand + 1) },
     [30] = { .name = gScriptNativeName_PccMove, .handler = (void *)((u32)ScriptNativeFieldEffectStart8 + 1) },
-    [31] = { .name = gScriptNativeName_PccSync, .handler = (void *)((u32)ScriptNativeFieldEffectQuery + 1) },
+    [31] = { .name = gScriptNativeName_PccSync, .handler = (void *)((u32)ScriptNativePccSync + 1) },
     [32] = { .name = gScriptNativeName_PccStat, .handler = (void *)((u32)ScriptNativeSetActorName + 1) },
     [33] = { .name = gScriptNativeName_ExtSet, .handler = (void *)((u32)ScriptNativeEffectCStart + 1) },
     [34] = { .name = gScriptNativeName_ExtGet, .handler = (void *)((u32)ScriptNativeEffectCQuery + 1) },
@@ -854,9 +854,9 @@ AT("001AFEA4") const struct ScriptNativeCommand
     [58] = { .name = gScriptNativeName_BtlFldRect, .handler = (void *)((u32)ScriptNativeGetBattleFieldRect + 1) },
     [59] = { .name = gScriptNativeName_BtlGetCentorX, .handler = (void *)((u32)ScriptNativeMapGetPointer1COffset + 1) },
     [60] = { .name = gScriptNativeName_BtlGetCentorY, .handler = (void *)((u32)ScriptNativeMapGetPointer20Offset + 1) },
-    [61] = { .name = gScriptNativeName_BtlStart, .handler = (void *)((u32)ScriptNativeCall08968 + 1) },
+    [61] = { .name = gScriptNativeName_BtlStart, .handler = (void *)((u32)ScriptNativeBattleStart + 1) },
     [62] = { .name = gScriptNativeName_BtlWin, .handler = (void *)((u32)ScriptNativeMapResetActor + 1) },
-    [63] = { .name = gScriptNativeName_BtlEnd, .handler = (void *)((u32)ScriptNativeResetFieldScene + 1) },
+    [63] = { .name = gScriptNativeName_BtlEnd, .handler = (void *)((u32)ScriptNativeBattleEnd + 1) },
     [64] = { .name = gScriptNativeName_BtlFldSetInfo, .handler = (void *)((u32)ScriptNativeMapSetBoundedValue + 1) },
     [65] = { .name = gScriptNativeName_BtlEscapeFlgSet, .handler = (void *)((u32)ScriptNativeMapSetValue08 + 1) },
     [66] = { .name = gScriptNativeName_BtlSetWallView, .handler = (void *)((u32)ScriptNativeMapSetValue25 + 1) },

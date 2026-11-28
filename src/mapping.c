@@ -601,7 +601,7 @@ extern void ScriptAddPendingTasks(s32);
 extern void RuntimeSetFieldEB4(s32);
 extern void GameStateClearRecord426A(void);
 extern s32 GameStateGetField42BA(void);
-extern void sub_08008968(u32 count, const s32 *args, s32 *result);
+extern void StartBattle(void);
 extern s32 RuntimeGetFieldEB2(void);
 extern void RuntimeSetFieldEB2(s32);
 extern s32 RuntimeGetFieldEB3(void);
@@ -698,19 +698,19 @@ AT("00012384") s32 ScriptNativeGetBattleFieldRect(u32 count, const s32 *args,
     return 1;
 }
 
-/** Native script command: forward all VM arguments and the result slot to
- * sub_08008968(). @return Always 1. */
-AT("000123EC") s32 ScriptNativeCall08968(u32 count, const s32 *args,
-                                          s32 *result)
+/** Native script command BtlStart: StartBattle(). @return Always 1. */
+AT("000123EC") s32 ScriptNativeBattleStart(u32 count, const s32 *args,
+                                               s32 *result)
 {
-    sub_08008968(count, args, result);
+    StartBattle();
     return 1;
 }
 
-/** Native script command: tear down the field scene's sprite-engine flags,
- * actor state, and two 2 KiB IWRAM buffers, then mark rooms 2 and 3 for
- * their bit-4 refresh. @return Always 1. */
-AT("000123F8") s32 ScriptNativeResetFieldScene(u32 count, const s32 *args,
+/** Native script command BtlEnd: undo StartBattle(). Clears the
+ * sprite-engine flags, actor state, and a 2 KiB IWRAM buffer, then sets the
+ * refresh bit of records 2 and 3 at game state +0x1190 again.
+ * @return Always 1. */
+AT("000123F8") s32 ScriptNativeBattleEnd(u32 count, const s32 *args,
                                                s32 *result)
 {
     if (RuntimeGetFieldEB2())
@@ -732,7 +732,7 @@ AT("000123F8") s32 ScriptNativeResetFieldScene(u32 count, const s32 *args,
     GameStateGetRecord1190(3)[1] |= 4;
     return 1;
 }
-AT("000123F8") const u8 ScriptNativeResetFieldSceneTail[2] = {0};
+AT("000123F8") const u8 ScriptNativeBattleEndTail[2] = {0};
 
 /** Native script command: forward to sub_080728A0() on the KMP viewport
  * table, but only for values in the procedural connection class range

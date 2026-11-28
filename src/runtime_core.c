@@ -3,6 +3,7 @@
 #include "runtime_accessors.h"
 #include "runtime_state.h"
 #include "runtime_buffers.h"
+#include "runtime_objects.h"
 
 #include "rom_section.h"
 #define RUNTIME_ROOT gRuntimeState
@@ -300,6 +301,27 @@ AT("0006C6F8") void RuntimeStoreCurrentRecord14C(const void *source)
 
     if ((u8)RuntimeReturnZero() == 0)
         CpuCopy(record, source, RUNTIME_RECORD_14C_HEADER_SIZE);
+}
+
+/**
+ * @brief Publish the local player's actor into the current link record.
+ *
+ * Packs the integer halves of the actor's first coordinate pair and three
+ * small fields into the staging buffer at +0xEB8, then copies it over the
+ * current history record (see RuntimeGetCurrentRecord14C()).
+ */
+AT("0000D130") void RuntimePublishLocalActorRecord(void)
+{
+    void *current = RuntimeGetCurrentRecord14C();
+    struct LinkActorRecord *packet = RuntimeGetBufferEB8();
+    struct ActorRecord *actor = RuntimeGetActorRecord((u8)SioGetPlayerId(), 0);
+
+    packet->x = actor->fixed18 >> 16;
+    packet->y = actor->fixed1C >> 16;
+    packet->value36 = actor->value36 & 7;
+    packet->value37 = actor->value37;
+    packet->value38 = actor->value38 & 3;
+    CpuCopy(current, packet, sizeof(*packet));
 }
 
 /**

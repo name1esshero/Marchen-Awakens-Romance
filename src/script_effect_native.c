@@ -39,7 +39,9 @@ extern void CreateIndexedPendingTask(s32, s32, s32);
 extern void StartPendingFieldEffect(s32, s32);
 extern void sub_0800E8E4(s32, s32, s32, s32, s32, s32);
 extern void sub_0800EDC0(s32, s32, s32, s32 *, s32);
-extern void sub_0800EFB0(s32, s32, s32, s32, s32 *, s32);
+struct EngineTask;
+extern struct EngineTask *CreateActorFlagWaitTask(u32 actor, u32 part, s32 bit, s32 wait,
+                                                  u32 *busy, u32 *completion);
 extern char *strcpy(char *, const char *);
 extern char *strupr(char *);
 extern u8 *RuntimeGetActorRecord(s32, s32);
@@ -274,11 +276,12 @@ AT("000120A4") s32 ScriptNativeFieldEffectStart8(u32 count, const s32 *args, s32
     return 1;
 }
 
-/** Native script command: query the field-effect system, publishing the
- * result through the VM's result slot. @return Always 1. */
-AT("000120D0") s32 ScriptNativeFieldEffectQuery(u32 count, const s32 *args, s32 *result)
+/** Native script command PccSync: wait for (args[3] nonzero) or just read
+ * flag bit args[2] of actor args[0], part args[1], through the result slot;
+ * see CreateActorFlagWaitTask(). @return Always 1. */
+AT("000120D0") s32 ScriptNativePccSync(u32 count, const s32 *args, s32 *result)
 {
-    sub_0800EFB0(args[0], args[1], args[2], args[3], result, 0);
+    CreateActorFlagWaitTask(args[0], args[1], args[2], args[3], (u32 *)result, NULL);
     return 1;
 }
 

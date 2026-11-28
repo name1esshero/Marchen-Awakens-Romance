@@ -7,6 +7,7 @@
 #include "object.h"
 
 #include "runtime_accessors.h"
+#include "runtime_objects.h"
 #include "runtime_state.h"
 #include "rom_section.h"
 
@@ -35,6 +36,7 @@ extern void sub_0806EB44(struct EngineTask *);
 extern void sub_0805615C(void);
 extern s16 sub_080565F8(s32 first, s32 second, void *resource);
 extern void ScriptAddPendingTasks(u32 count);
+extern void ScriptCompletePendingTasks(u32 count);
 extern void CpuCopy(const void *source,void *destination,u32 size);
 
 enum
@@ -281,6 +283,94 @@ AT("00010704") struct EngineTask *CreateActorTask10704(u32 value,u32 *completion
  *(u32 *)((u8 *)task+32)=value;
  return task;
 }
+/* Each actor's task manager sits at gSecondaryRuntime + actor * 32. */
+#define ACTOR_TASK_MANAGER(actor) \
+    ((struct TaskManager *)(gSecondaryRuntime + (actor) * 32))
+#define ACTOR_FLAG_ANY (-1)
+
+/* Payload of an ActorFlagWaitTask(). */
+struct ActorFlagWaitState
+{
+    u32 actor;
+    u32 part;
+    s32 mask;        /* bits of ActorRecord.value14 to wait on, or ACTOR_FLAG_ANY */
+    u32 *busy;       /* optional: 1 while waiting, 0 once clear */
+};
+
+static void ActorFlagWaitTask(struct EngineTask *task);
+
+/**
+ * @brief Wait until an actor record's flag bit clears.
+ *
+ * With @p wait zero, only report the bit's current state through @p busy.
+ * Otherwise create the wait task on the actor's task manager, run its first
+ * pass at once, and count it as a pending script task.
+ * @param bit Bit of ActorRecord.value14, or -1 for any bit.
+ * @return The task, or NULL when not waiting.
+ */
+AT("0000EFB0")
+struct EngineTask *CreateActorFlagWaitTask(u32 actor, u32 part, s32 bit, s32 wait, u32 *busy,
+                                           u32 *completion)
+{
+    struct ActorRecord *record = RuntimeGetActorRecord(actor, part);
+    struct EngineTask *task;
+    struct ActorFlagWaitState *state;
+
+    if (!wait)
+    {
+        if (busy)
+            *busy = record->value14 & (1 << bit);
+        return NULL;
+    }
+    task = CreateTask(ACTOR_TASK_MANAGER(actor), ActorFlagWaitTask, 0, completion,
+                      sizeof(struct ActorFlagWaitState));
+    state = (struct ActorFlagWaitState *)(task + 1);
+    state->actor = actor;
+    state->part = part;
+    if (bit != ACTOR_FLAG_ANY)
+        state->mask = 1 << bit;
+    else
+        state->mask = bit;
+    state->busy = busy;
+    ActorFlagWaitTask(task);
+    ScriptAddPendingTasks(1);
+    return task;
+}
+
+/**
+ * @brief Report busy while the watched bits are set; once they clear,
+ * release the pending script task and finish.
+ *
+ * Both tests jump to one shared label. With a single tested variable, agbcc
+ * knows it is zero on the finishing path and stores it as the busy flag
+ * instead of a fresh 0, which the ROM does not do.
+ */
+AT("0000F040") static void ActorFlagWaitTask(struct EngineTask *task)
+{
+    struct ActorFlagWaitState *state = (struct ActorFlagWaitState *)(task + 1);
+    struct ActorRecord *record = RuntimeGetActorRecord(state->actor, state->part);
+
+    if (state->mask == ACTOR_FLAG_ANY)
+    {
+        if (record->value14 == 0)
+            goto done;
+    }
+    else if ((record->value14 & state->mask) == 0)
+    {
+        goto done;
+    }
+    if (state->busy)
+        *state->busy = 1;
+    return;
+done:
+    ScriptCompletePendingTasks(1);
+    if (state->busy)
+        *state->busy = 0;
+    if (task->completion)
+        *task->completion = -1;
+    FinishTask(task);
+}
+
 /* Payload of the task created by CreateActorTask11484(). */
 struct HitRegionDisableWaitState
 {

@@ -1398,6 +1398,12 @@
     "file": "src/runtime_objects.c"
   },
   {
+    "addr": "08008968",
+    "size": 220,
+    "name": "StartBattle",
+    "file": "src/runtime_objects.c"
+  },
+  {
     "addr": "08008A44",
     "size": 44,
     "name": "RuntimeResetListSlot",
@@ -2286,6 +2292,12 @@
     "file": "src/task_adapters.c"
   },
   {
+    "addr": "0800D130",
+    "size": 132,
+    "name": "RuntimePublishLocalActorRecord",
+    "file": "src/runtime_core.c"
+  },
+  {
     "addr": "0800D1B4",
     "size": 60,
     "name": "RuntimeCopyPeerRecord",
@@ -2386,6 +2398,18 @@
     "size": 124,
     "name": "CreateTaskE994",
     "file": "src/task_constructors.c"
+  },
+  {
+    "addr": "0800EFB0",
+    "size": 144,
+    "name": "CreateActorFlagWaitTask",
+    "file": "src/task_adapters.c"
+  },
+  {
+    "addr": "0800F040",
+    "size": 96,
+    "name": "ActorFlagWaitTask",
+    "file": "src/task_adapters.c"
   },
   {
     "addr": "0800F0A0",
@@ -2804,7 +2828,7 @@
   {
     "addr": "080120D0",
     "size": 36,
-    "name": "ScriptNativeFieldEffectQuery",
+    "name": "ScriptNativePccSync",
     "file": "src/script_effect_native.c"
   },
   {
@@ -2912,13 +2936,13 @@
   {
     "addr": "080123EC",
     "size": 12,
-    "name": "ScriptNativeCall08968",
+    "name": "ScriptNativeBattleStart",
     "file": "src/mapping.c"
   },
   {
     "addr": "080123F8",
     "size": 152,
-    "name": "ScriptNativeResetFieldScene",
+    "name": "ScriptNativeBattleEnd",
     "file": "src/mapping.c"
   },
   {

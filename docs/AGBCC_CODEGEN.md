@@ -1112,3 +1112,24 @@ went from 81 bytes off to an exact match just by introducing
 (`table = gBattleCharacterDefinitions; definition = &table[index];`), its
 literal is loaded before the multiply, as the ROM does. `&gBattle...[i]`
 puts it after.
+
+### A known-zero test value can replace a later `= 0` store
+
+agbcc's CSE records that a register is 0 after a `beq` on it, and on Thumb
+it prefers that register to a fresh `movs rX, #0` when storing a zero.
+`ActorFlagWaitTask` (0x0800F040) computes `value` as either a field or the
+field ANDed with a mask, tests it, and later stores 0 to `*busy`. With a
+named `value`, that store became `str r4` and pulled `value` into a saved
+register across the intervening call. The ROM stores a fresh 0 and needs
+only two saved registers. Testing each case separately and jumping to a
+shared `done:` label leaves no single known-zero register. Cross-jumping
+still merges the two tests into the ROM's single `cmp r0, #0` at the join.
+
+### `ldrsh [p, #off + 2]` is the integer half of a 16.16 field
+
+A signed halfword load from two bytes past a word field is how agbcc
+compiles `fixed >> 16` for a 16.16 fixed-point word in memory.
+`RuntimePublishLocalActorRecord` (0x0800D130) reads +0x1A and +0x1E: the
+high halves of the actor's coordinates at +0x18 and +0x1C (see
+`RuntimeActorPartSetFixed18And1C`). Typing those as `s16` fields at +0x1A
+gives `ldrh`, not `ldrsh`.

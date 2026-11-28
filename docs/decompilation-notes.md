@@ -4953,3 +4953,34 @@ with no code change, and the function now has one prototype in
 `game_state.h` instead of a local one in `mapping.c`.
 `tests/test_actor_records.py` checks the record sizes and offsets and all
 four loaders.
+
+## Battle start, local actor publishing, and actor flag waits
+
+- `StartBattle` (0x08008968) is the `BtlStart` script command's
+  implementation; `ScriptNativeCall08968` is now `ScriptNativeBattleStart`.
+  It sets runtime mode 1 and loads `gBattleRuntimePresetB`/`A` into
+  sprite-runtime blocks 30/31. It sets every part of actors 0 and 1 to 5 at
+  +0x656 and clears the 2 KiB IWRAM buffers 2 and 3. It also clears a
+  bitfield (`struct Record1190Flags.refresh`, 0x04 of byte 1) in records 2
+  and 3 at game state +0x1190; clearing a bitfield is what produces the
+  ROM's `movs #5; negs` mask. `ScriptNativeResetFieldScene` is the `BtlEnd`
+  command, which undoes this, and is now `ScriptNativeBattleEnd`.
+- `RuntimePublishLocalActorRecord` (0x0800D130, `runtime_core.c`) runs
+  after `RuntimeCopyPeerRecord(1)`. It packs the local player's actor (the
+  integer coordinates, actor bytes +0x36 & 7 and +0x38 & 3, and +0x37
+  unmasked) into `struct LinkActorRecord` in the +0xEB8 staging buffer, then
+  copies it over the current history entry. Explicit masks on +0x36 and
+  +0x38 alone match. Masking +0x37 too, or reading all three as bitfields,
+  does not.
+- `CreateActorFlagWaitTask` (0x0800EFB0) and `ActorFlagWaitTask`
+  (0x0800F040, `task_adapters.c`) implement script command `PccSync`
+  (`ScriptNativeFieldEffectQuery` is now `ScriptNativePccSync`). With
+  `wait` zero the constructor writes the actor record's +0x14 bit to the
+  result. Otherwise it creates a task on that actor's task manager
+  (`gSecondaryRuntime + actor * 32`), runs it once, and adds a pending
+  script task. The task reports busy until the bit (or, for bit -1, every
+  bit) clears.
+
+`struct ActorRecord` gained +0x14, the two 16.16 coordinate pairs at
++0x18..+0x27, and the bytes +0x36..+0x38. `tests/test_battle_runtime.py`
+covers all three pieces.

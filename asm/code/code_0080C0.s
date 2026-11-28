@@ -709,115 +709,7 @@ _0800873C:
 
 @ 0088E0..008968 is decompiled as RuntimeActorLoadDefinition(); see src/decompiled.json
 
-	.section .rom.00008968, "ax"
-	.syntax unified
-	.thumb
-
-
-	.thumb_func
-	.thumb
-	.global sub_08008968
-sub_08008968:
-	push {r4, lr}
-	movs r0, #1
-	bl RuntimeSetModeE4B
-	movs r0, #1
-	movs r1, #0
-	bl RuntimeUpdateFiveParts
-	movs r0, #2
-	bl RuntimeReleaseListSpriteAllocations
-	movs r0, #2
-	bl RuntimeResetListSlot
-	movs r0, #2
-	movs r1, #1
-	bl RuntimeSetFlagC0
-	movs r0, #1
-	.2byte 0xF7FE
-	.4byte 0x2001F9D5
-	.2byte 0xF000
-	.byte 0x62
-	.byte 0xFB
-	movs r0, #14
-	movs r1, #1
-	.2byte 0xF072
-	.byte 0x94
-	.byte 0xFE
-	movs r0, #30
-	movs r1, #0
-	.2byte 0xF077
-	.byte 0xA2
-	.byte 0xFD
-	ldr r1, _08008A3C
-	movs r2, #32
-	bl CpuCopy
-	movs r0, #1
-	.2byte 0xF000
-	.4byte 0x200FFB67
-	movs r1, #1
-	.2byte 0xF072
-	.4byte 0x201FFE85
-	movs r1, #0
-	.2byte 0xF077
-	.4byte 0x491EFD93
-	movs r2, #32
-	bl CpuCopy
-	movs r4, #0
-	.global _080089D0
-_080089D0:
-	movs r0, #0
-	adds r1, r4, #0
-	movs r2, #5
-	.2byte 0xF001
-	.4byte 0x2001F8A5
-	adds r1, r4, #0
-	movs r2, #5
-	.2byte 0xF001
-	.byte 0xA0
-	.byte 0xF8
-	adds r4, #1
-	cmp r4, #3
-	ble _080089D0
-	movs r0, #2
-	bl IwramGetPointer2860
-	movs r4, #128
-	lsls r4, r4, #4
-	adds r1, r4, #0
-	movs r2, #0
-	bl CpuFill
-	movs r0, #3
-	bl IwramGetPointer2860
-	adds r1, r4, #0
-	movs r2, #0
-	bl CpuFill
-	movs r0, #2
-	.2byte 0xF006
-	.byte 0x5E
-	.byte 0xFB
-	ldrb r2, [r0, #1]
-	movs r4, #5
-	negs r4, r4
-	adds r1, r4, #0
-	ands r1, r2
-	strb r1, [r0, #1]
-	movs r0, #3
-	.2byte 0xF006
-	.4byte 0x7841FB55
-	ands r4, r1
-	strb r4, [r0, #1]
-	movs r0, #1
-	bl sub_08009F44
-	movs r0, #1
-	movs r1, #0
-	.2byte 0xF000
-	.4byte 0xBC10FE19
-	pop {r0}
-	bx r0
-	.global _08008A3C
-_08008A3C:
-	.4byte 0x081ACC70  @ ROM+0x1ACC70
-	.global _08008A40
-_08008A40:
-	.4byte 0x081ACC50  @ ROM+0x1ACC50
+@ 008968..008A44 is decompiled as StartBattle(); see src/decompiled.json
 
 	@ 008A44..008A70 is decompiled as RuntimeResetListSlot();
 	@ see src/decompiled.json.
@@ -6290,7 +6182,7 @@ _0800B9E0:
 	strh r0, [r7, #14]
 	.global _0800BAC2
 _0800BAC2:
-	bl sub_08008968
+	bl StartBattle
 	movs r0, #0
 	movs r1, #0
 	movs r2, #0
@@ -9631,7 +9523,7 @@ _0800CFE2:
 _0800D034:
 	movs r0, #1
 	bl RuntimeCopyPeerRecord
-	bl sub_0800D130
+	bl RuntimePublishLocalActorRecord
 	.global _0800D03E
 _0800D03E:
 	mov r6, r9
@@ -9783,77 +9675,7 @@ _0800D128:
 _0800D12C:
 	.4byte 0x0000082E
 
-	.thumb_func
-	.thumb
-	.global sub_0800D130
-sub_0800D130:
-	push {r4, r5, lr}
-	.2byte 0xF7F7
-	.4byte 0x1C05FF2F
-	.2byte 0xF7FA
-	.byte 0x48
-	.byte 0xFA
-	adds r4, r0, #0
-	.2byte 0xF7F7
-	.4byte 0x0600FDBF
-	lsrs r0, r0, #24
-	movs r1, #0
-	.2byte 0xF7FD
-	.byte 0x3C
-	.byte 0xF8
-	adds r3, r0, #0
-	movs r1, #26
-	ldrsh r0, [r3, r1]
-	strh r0, [r4, #0]
-	movs r1, #30
-	ldrsh r0, [r3, r1]
-	strh r0, [r4, #2]
-	adds r0, r3, #0
-	adds r0, #54
-	ldrb r0, [r0, #0]
-	movs r1, #7
-	ands r1, r0
-	lsls r1, r1, #2
-	ldrb r2, [r4, #8]
-	movs r0, #29
-	negs r0, r0
-	ands r0, r2
-	orrs r0, r1
-	strb r0, [r4, #8]
-	adds r0, r3, #0
-	adds r0, #55
-	ldrb r1, [r0, #0]
-	movs r0, #15
-	ands r1, r0
-	lsls r1, r1, #5
-	ldrh r2, [r4, #8]
-	ldr r0, _0800D1B0
-	ands r0, r2
-	orrs r0, r1
-	strh r0, [r4, #8]
-	adds r0, r3, #0
-	adds r0, #56
-	ldrb r0, [r0, #0]
-	movs r1, #3
-	ands r1, r0
-	ldrb r2, [r4, #8]
-	movs r0, #4
-	negs r0, r0
-	ands r0, r2
-	orrs r0, r1
-	strb r0, [r4, #8]
-	adds r0, r5, #0
-	adds r1, r4, #0
-	movs r2, #24
-	bl CpuCopy
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.byte 0x00
-	.byte 0x00
-	.global _0800D1B0
-_0800D1B0:
-	.4byte 0xFFFFFE1F
+@ 00D130..00D1B4 is decompiled as RuntimePublishLocalActorRecord(); see src/decompiled.json
 
 @ 00D1B4..00D1F0 is decompiled as RuntimeCopyPeerRecord(); see src/decompiled.json
 
@@ -13248,159 +13070,7 @@ _0800EF9E:
 _0800EFAC:
 	.4byte 0x00007FFF
 
-	.thumb_func
-	.thumb
-	.global sub_0800EFB0
-sub_0800EFB0:
-	push {r4, r5, r6, r7, lr}
-	mov r7, r8
-	push {r7}
-	sub sp, #4
-	adds r5, r0, #0
-	adds r7, r1, #0
-	adds r6, r2, #0
-	adds r4, r3, #0
-	ldr r0, [sp, #28]
-	mov r8, r0
-	adds r0, r5, #0
-	.2byte 0xF7FB
-	.4byte 0x2C00F8FD
-	bne _0800EFE6
-	mov r1, r8
-	cmp r1, #0
-	beq _0800EFE2
-	movs r2, #20
-	ldrsh r1, [r0, r2]
-	movs r0, #1
-	lsls r0, r6
-	ands r1, r0
-	mov r0, r8
-	str r1, [r0, #0]
-	.global _0800EFE2
-_0800EFE2:
-	movs r0, #0
-	b _0800F034
-	.global _0800EFE6
-_0800EFE6:
-	ldr r0, _0800F018
-	lsls r1, r5, #5
-	ldr r0, [r0, #0]
-	adds r0, r0, r1
-	ldr r1, _0800F01C
-	movs r2, #16
-	str r2, [sp, #0]
-	movs r2, #0
-	ldr r3, [sp, #32]
-	.2byte 0xF06B
-	.byte 0xC0
-	.byte 0xFB
-	adds r4, r0, #0
-	adds r1, r4, #0
-	adds r1, #32
-	str r5, [r4, #32]
-	str r7, [r1, #4]
-	movs r0, #1
-	negs r0, r0
-	cmp r6, r0
-	beq _0800F020
-	movs r0, #1
-	lsls r0, r6
-	str r0, [r1, #8]
-	b _0800F022
-	.byte 0x00
-	.byte 0x00
-	.global _0800F018
-_0800F018:
-	.4byte 0x03004020  @ IWRAM+0x4020
-	.global _0800F01C
-_0800F01C:
-	.4byte 0x0800F041  @ ROM+0xF041
-	.global _0800F020
-_0800F020:
-	str r6, [r1, #8]
-	.global _0800F022
-_0800F022:
-	mov r2, r8
-	str r2, [r1, #12]
-	adds r0, r4, #0
-	bl sub_0800F040
-	movs r0, #1
-	.2byte 0xF06F
-	.4byte 0x1C20F9F7
-	.global _0800F034
-_0800F034:
-	add sp, #4
-	pop {r3}
-	mov r8, r3
-	pop {r4, r5, r6, r7}
-	pop {r1}
-	bx r1
-
-	.thumb_func
-	.thumb
-	.global sub_0800F040
-sub_0800F040:
-	push {r4, r5, lr}
-	adds r5, r0, #0
-	adds r4, r5, #0
-	adds r4, #32
-	ldr r0, [r5, #32]
-	ldr r1, [r4, #4]
-	.2byte 0xF7FB
-	.byte 0xBA
-	.byte 0xF8
-	adds r2, r0, #0
-	ldr r1, [r4, #8]
-	movs r0, #1
-	negs r0, r0
-	cmp r1, r0
-	bne _0800F062
-	movs r1, #20
-	ldrsh r0, [r2, r1]
-	b _0800F068
-	.global _0800F062
-_0800F062:
-	movs r3, #20
-	ldrsh r0, [r2, r3]
-	ands r0, r1
-	.global _0800F068
-_0800F068:
-	cmp r0, #0
-	beq _0800F078
-	ldr r1, [r4, #12]
-	cmp r1, #0
-	beq _0800F09A
-	movs r0, #1
-	str r0, [r1, #0]
-	b _0800F09A
-	.global _0800F078
-_0800F078:
-	movs r0, #1
-	.2byte 0xF06F
-	.4byte 0x68E1F9E5
-	cmp r1, #0
-	beq _0800F088
-	movs r0, #0
-	str r0, [r1, #0]
-	.global _0800F088
-_0800F088:
-	ldr r1, [r5, #24]
-	cmp r1, #0
-	beq _0800F094
-	movs r0, #1
-	negs r0, r0
-	str r0, [r1, #0]
-	.global _0800F094
-_0800F094:
-	adds r0, r5, #0
-	.2byte 0xF06B
-	.byte 0x89
-	.byte 0xFB
-	.global _0800F09A
-_0800F09A:
-	pop {r4, r5}
-	pop {r0}
-	bx r0
+@ 00EFB0..00F0A0 is decompiled as CreateActorFlagWaitTask() and ActorFlagWaitTask(); see src/decompiled.json
 
 @ 00F0A0..00F0CC is decompiled as GameStateClearRecord1190IfZero(); see src/decompiled.json
 

@@ -2,6 +2,10 @@
 #include "runtime_objects.h"
 #include "battle_character.h"
 #include "game_state.h"
+#include "game_tables.h"
+#include "runtime_accessors.h"
+#include "runtime_buffers.h"
+#include "sprite_engine.h"
 #include "list.h"
 #include "ncd.h"
 #include "runtime_misc.h"
@@ -12,6 +16,7 @@ extern u8 *gRuntimeObjectTable[];
 #define RUNTIME_OBJECT(group,slot) OBJECT_TABLE[(group)*4+(slot)]
 
 #define ACTOR_RECORD_SIZE 1672
+#define FIELD_SCENE_BUFFER_SIZE 0x800
 #define ACTOR_RECORD_HEADER_OFFSET 0x120
 #define ACTOR_PART_RECORD_SIZE 168
 #define ACTOR_PART_RECORDS_OFFSET 0x23C
@@ -27,6 +32,8 @@ extern u8 *gRuntimeObjectTable[];
 extern void sub_08016BA4(void *state);
 extern char *strcpy(char *, const char *);
 extern void CpuCopy(void *destination, const void *source, u32 size);
+extern void CpuFill(void *destination, u32 size, u32 value);
+extern void sub_08009F44(s32 value);
 extern void sub_080069B0(s32 id);
 extern void sub_08056D4C(s32, s32, s32);
 extern u8 *sub_08056E3C(s32 a, s32 b, s32 c);
@@ -382,6 +389,44 @@ AT("000088E0") void RuntimeActorLoadDefinition(u32 actor, u32 part, s32 index)
     record->data5C[4] = definition->baseStats[7];
     record->data5C[5] = definition->baseStats[8];
     record->data5C[6] = definition->baseStats[9];
+}
+
+/**
+ * @brief Set up a battle (script command BtlStart); ScriptNativeBattleEnd()
+ * undoes it.
+ *
+ * Switches the runtime into mode 1, loads both battle presets into
+ * sprite-runtime blocks 30 and 31, gives every part of actors 0 and 1 the
+ * value 5 at +0x656, clears the two 2 KiB IWRAM buffers, and clears the
+ * refresh bit of records 2 and 3 at game state +0x1190.
+ */
+AT("00008968") void StartBattle(void)
+{
+    s32 part;
+
+    RuntimeSetModeE4B(1);
+    RuntimeUpdateFiveParts(1, 0);
+    RuntimeReleaseListSpriteAllocations(2);
+    RuntimeResetListSlot(2);
+    RuntimeSetFlagC0(2, 1);
+    GameStateSetField4254(1);
+    RuntimeSetFieldEB2(1);
+    SpriteEngineSetFlag20C(14, 1);
+    CpuCopy(RuntimeGetBlock6120(30, 0), gBattleRuntimePresetB, sizeof(gBattleRuntimePresetB));
+    RuntimeSetFieldEB3(1);
+    SpriteEngineSetFlag20C(15, 1);
+    CpuCopy(RuntimeGetBlock6120(31, 0), gBattleRuntimePresetA, sizeof(gBattleRuntimePresetA));
+    for (part = 0; part <= 3; part++)
+    {
+        RuntimePartSetField656(0, part, 5);
+        RuntimePartSetField656(1, part, 5);
+    }
+    CpuFill((void *)IwramGetPointer2860(2), FIELD_SCENE_BUFFER_SIZE, 0);
+    CpuFill((void *)IwramGetPointer2860(3), FIELD_SCENE_BUFFER_SIZE, 0);
+    ((struct Record1190Flags *)GameStateGetRecord1190(2))->refresh = FALSE;
+    ((struct Record1190Flags *)GameStateGetRecord1190(3))->refresh = FALSE;
+    sub_08009F44(1);
+    RuntimeActorSetField340(1, 0);
 }
 
 #define GET_S8(address,name,field) \

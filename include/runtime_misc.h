@@ -38,6 +38,15 @@ void InputRepeatRearm(struct InputRepeatState *state);
 void MapObjectResetMotion(struct MapObjectMotion *motion);
 u32 RuntimeAreFirstFlagsSet(s16 flagCount);
 u8 *GameStateGetRecord1190(u32 index);
+/* Flag bits at the start of a GameStateGetRecord1190() record. StartBattle()
+ * clears @refresh and ScriptNativeBattleEnd() sets it again. */
+struct Record1190Flags
+{
+    u8 flags00;
+    u8 flags01Low:2;
+    u8 refresh:1;
+    u8 flags01High:5;
+};
 u32 RuntimeReturnZero(void);
 u32 RuntimeReturnArgument(u32 value);
 const struct BattleCharacterDefinition *RuntimeGetBattleCharacterDefinition(u32 index);

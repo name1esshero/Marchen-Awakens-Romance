@@ -24,6 +24,23 @@ struct RuntimeHistoryEntry
     u32 words[RUNTIME_HISTORY_ENTRY_WORD_COUNT];
 };
 
+/*
+ * The local player's actor as published into a RuntimeHistoryEntry by
+ * RuntimePublishLocalActorRecord(): integer coordinates and three small
+ * fields packed into the halfword at +8.
+ */
+struct LinkActorRecord
+{
+    s16 x;
+    s16 y;
+    u8 unknown04[4];
+    u16 value38:2;
+    u16 value36:3;
+    u16 value37:4;
+    u16 unknown08Bits9:7;
+    u8 unknown0A[RUNTIME_HISTORY_ENTRY_WORD_COUNT * 4 - 0x0A];
+};
+
 /** Ten runtime snapshots followed by the signed current/previous cursors. */
 struct RuntimeHistory
 {
@@ -49,6 +66,7 @@ void RuntimeAdvanceWord4(void);
 void RuntimeBuildInactiveRecordPacket(void);
 void *RuntimeGetRecord17C(s16 index);
 void RuntimeCopyPeerRecord(s32 enabled);
+void RuntimePublishLocalActorRecord(void);
 void *RuntimeGetSelectedGroupRecord(s32 group);
 void RuntimeSetModeE4B(s32 value);
 s32 RuntimeGetSignedByteE4B(void);

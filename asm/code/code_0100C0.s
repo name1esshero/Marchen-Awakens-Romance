@@ -2826,9 +2826,9 @@ _08011AEE:
 
 @ 012384..0123EC is decompiled as ScriptNativeGetBattleFieldRect(); see src/decompiled.json
 
-@ 0123EC..0123F8 is decompiled as ScriptNativeCall08968(); see src/decompiled.json
+@ 0123EC..0123F8 is decompiled as ScriptNativeBattleStart(); see src/decompiled.json
 
-@ 0123F8..012490 is decompiled as ScriptNativeResetFieldScene(); see src/decompiled.json
+@ 0123F8..012490 is decompiled as ScriptNativeBattleEnd(); see src/decompiled.json
 
 @ 012490..0124B0 is decompiled as ScriptNativeMapSetBoundedValue(); see src/decompiled.json
 
