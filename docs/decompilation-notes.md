@@ -4461,3 +4461,36 @@ Return-statement placements tried (explicit or fall-through returns in the
 counter, set, and connected paths: eight combinations), a result variable
 (moves the result through r1), and goto forms all failed to keep the
 separate `return 1`.
+
+## Hidden functions found by prologue scan (2026-11-27)
+
+The generated assembly still hides whole functions in `.4byte` runs where
+recursive descent never reached them (no direct `bl`, or only an indirect
+caller). A scan for `push {..., lr}` halfwords (agbcc emits these only at
+function entry) at addresses with no ELF symbol and no compiled-C range,
+followed by a return before the next `push`, lists 84 candidates; about 30
+are false positives inside data or mid-function. Five of the real ones
+matched immediately:
+
+| Address | Function | File |
+|---|---|---|
+| 080023D8 | `IsRectOffScreen` — centered rectangle entirely outside 240x160 | `src/geometry.c` |
+| 0800A4B8 | `RuntimeActorPartGetFixed20And24` — integer halves of the part's 16.16 coordinates | `src/runtime_objects.c` |
+| 08056AFC | `GameStateSetFlag26F8` — deck-flag setter, both arguments narrowed to s16 | `src/flags.c` |
+| 08068268 | `CreateTask68268` — 28-byte main-manager task for `sub_0806828C` | `src/task_adapters.c` |
+| 08070D40 | `GeneratedMapGetTransitionPosition` — reads `transitionX/Y` | `src/mapping.c` |
+
+The actor-part getter needs its two loads routed through an `s32 value`:
+the ROM sign-extends each halfword (`ldrsh`) before the halfword store,
+which is what reading into an `int` and storing to `s16 *` means. A direct
+`*first = *(s16 *)...` copy emits `ldrh` (24 bytes off), and `s32 *`
+outputs emit word stores.
+
+Not yet matched: 0x08001B64 (76 bytes) initializes the dead IWRAM block at
+0x03002870 (no caller reaches it or the neighboring `Iwram*Field2870`
+accessors). Written in the neighbors' `gIwramBase` style it differs only in
+scheduling: the ROM materializes the zero for `+0x2871` before the
+preceding `+0x2872` byte store. `u32`/`s8`/`u16` byte parameters, pointer
+casts instead of indexing, and a zero local (88 bytes) did not reproduce
+it; swapping the two stores fixes the zero but reverses the store order
+(6 bytes off).

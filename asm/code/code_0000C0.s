@@ -3993,19 +3993,7 @@ _0800239E:
 @ 0023B0..0023D8 is decompiled as ApplyTileRemainderMask();
 @ see src/decompiled.json
 
-	.section .rom.000023D8, "ax"
-	.syntax unified
-	.4byte 0x1C04B510
-	.4byte 0x280018A0
-	.4byte 0x1AA0DB08
-	.4byte 0xDC0528F0
-	.4byte 0x280018C8
-	.4byte 0x1AC8DB02
-	.4byte 0xDD0228A0
-	.4byte 0x42402001
-	.4byte 0x2000E000
-	.4byte 0xBC02BC10
-	.4byte 0x00004708
+@ 0023D8..002404 is decompiled as IsRectOffScreen(); see src/decompiled.json
 
 @ 002404..002470 is decompiled as FormatDecimalString(); see src/decompiled.json
 
@@ -5941,7 +5929,6 @@ _080033BA:
 	bx r0
 	.byte 0x00
 	.byte 0x00
-
 
 @ 003410..003438 is decompiled as KmpGetCompressedTileAllocationSize();
 @ see src/decompiled.json

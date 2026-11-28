@@ -1660,14 +1660,8 @@ _08070D38:
 	.global _08070D3C
 _08070D3C:
 	.4byte 0x0000065C
-	.4byte 0x4C06B510
-	.4byte 0x681B1903
-	.4byte 0x21CC600B
-	.4byte 0x184000C9
-	.4byte 0x60106800
-	.4byte 0xBC01BC10
-	.4byte 0x00004700
-	.4byte 0x0000065C
+
+@ 070D40..070D60 is decompiled as GeneratedMapGetTransitionPosition(); see src/decompiled.json
 
 	@ 070D60..070DA8 is decompiled as generated-map room property accessors.
 

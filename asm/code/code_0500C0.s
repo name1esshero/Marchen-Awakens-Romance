@@ -14595,18 +14595,8 @@ _08056AF4:
 	.global sub_08056AF8
 sub_08056AF8:
 	.4byte 0x000026F8
-	.4byte 0x1C03B500
-	.4byte 0x041B1C0A
-	.4byte 0x0412141B
-	.4byte 0x48051412
-	.4byte 0x18404905
-	.4byte 0x49056800
-	.4byte 0x1C191840
-	.4byte 0xFB3AF023
-	.4byte 0x4700BC01
-	.4byte 0x03000000
-	.4byte 0x00003FDC
-	.4byte 0x000026F8
+
+@ 056AFC..056B2C is decompiled as GameStateSetFlag26F8(); see src/decompiled.json
 
 @ 056B2C..056B58 is decompiled as GameStateTestFlag26F8(); see src/decompiled.json
 
@@ -15289,7 +15279,6 @@ _080570FE:
 	.syntax unified
 
 @ 057138..05715C is decompiled as ConsumableInventoryGetSlot(); see src/decompiled.json
-
 
 @ 05715C..057174 is decompiled as ConsumableGetResourceName(); see src/decompiled.json
 

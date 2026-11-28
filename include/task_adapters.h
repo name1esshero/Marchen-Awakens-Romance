@@ -16,6 +16,7 @@ struct EngineTask *CreateTask62304(struct TaskAdapterOwner *owner,
                                    u32 *completion);
 struct EngineTask *CreateTask66068(struct TaskAdapterOwner *owner,
                                    u32 *completion);
+struct EngineTask *CreateTask68268(u32 *completion);
 struct EngineTask *CreateTask683C4(struct TaskAdapterOwner *owner,
                                    u32 *completion);
 struct EngineTask *CreateTask68C0C(u32 *completion);

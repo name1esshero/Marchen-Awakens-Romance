@@ -229,6 +229,20 @@ done:
 }
 AT("00070F20") const u8 GeneratedMapChooseAttributeIndexTail[2] = {0, 0};
 
+/**
+ * @brief Read the pending generated-room destination.
+ * @param map Generated field.
+ * @param x Receives the destination X in 16.16 pixels.
+ * @param y Receives the destination Y in 16.16 pixels.
+ */
+AT("00070D40")
+void GeneratedMapGetTransitionPosition(const struct GeneratedFieldMap *map,
+                                       s32 *x, s32 *y)
+{
+    *x = map->transitionX;
+    *y = map->transitionY;
+}
+
 /** @return The current cell's room record's +20 field. Meaning not yet
  * recovered. */
 AT("00070D60")

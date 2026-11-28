@@ -232,5 +232,7 @@ u32 GeneratedMapGetPathNeighborShape(const struct GeneratedFieldMap *map,
                                      u8 returnNeighborMask);
 u32 GeneratedMapTryTransition(struct GeneratedFieldMap *map, s32 x, s32 y,
                               u16 attribute);
+void GeneratedMapGetTransitionPosition(const struct GeneratedFieldMap *map,
+                                       s32 *x, s32 *y);
 
 #endif

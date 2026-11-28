@@ -3578,22 +3578,7 @@ _0800A420:
 @ 00A484..00A4B8 is decompiled as RuntimeActorPartSetFixed20And24(); see
 @ src/decompiled.json
 
-	.section .rom.0000A4B8, "ax"
-	.syntax unified
-	.4byte 0x4D0CB530
-	.4byte 0x00E424D1
-	.4byte 0x24904360
-	.4byte 0x19000064
-	.4byte 0x1824682C
-	.4byte 0x434820A8
-	.4byte 0x0089218F
-	.4byte 0x18241840
-	.4byte 0x5E602122
-	.4byte 0x21268010
-	.4byte 0x80185E60
-	.4byte 0xBC01BC30
-	.4byte 0x00004700
-	.4byte 0x03004020
+@ 00A4B8..00A4F0 is decompiled as RuntimeActorPartGetFixed20And24(); see src/decompiled.json
 
 @ 00A4F0..00A508 is decompiled as RuntimeObjectSetFixed20(); see src/decompiled.json
 

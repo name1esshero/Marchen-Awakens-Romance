@@ -183,6 +183,20 @@ void RuntimeActorPartSetFixed20And24(u32 actor, u32 part, s32 first, s32 second)
     *(u32 *)(record + 0x24) = second << 16;
 }
 
+/** Read the integer halves of the 16.16 coordinates at actor-part offsets
+ * +0x20 and +0x24 (the signed halfwords at +0x22 and +0x26). */
+AT("0000A4B8")
+void RuntimeActorPartGetFixed20And24(u32 actor, u32 part, s16 *first, s16 *second)
+{
+    s32 value;
+    ACTOR_PART_RECORD_SETUP();
+
+    value = *(s16 *)(record + 0x22);
+    *first = value;
+    value = *(s16 *)(record + 0x26);
+    *second = value;
+}
+
 /** Store the raw 32-bit values at actor-part offsets +0x18 and +0x1C. */
 AT("0000A550")
 void RuntimeActorPartSetWords18And1C(u32 actor, u32 part, u32 first, u32 second)

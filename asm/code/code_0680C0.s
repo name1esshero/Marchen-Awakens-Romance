@@ -267,15 +267,13 @@ _08068260:
 	.global _08068264
 _08068264:
 	.4byte 0x00002BDC
-	.4byte 0xB081B500
-	.4byte 0x48051C03
-	.4byte 0x221C4905
-	.4byte 0x22009200
-	.4byte 0xFA80F012
-	.4byte 0xBC02B001
-	.4byte 0x00004708
-	.4byte 0x030032C4
-	.4byte 0x0806828D
+
+@ 068268..06828C is decompiled as CreateTask68268(); see src/decompiled.json
+
+	.section .rom.0006828C, "ax"
+	.syntax unified
+	.thumb
+
 
 	.thumb_func
 	.thumb

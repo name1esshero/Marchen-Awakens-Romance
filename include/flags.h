@@ -27,6 +27,7 @@ void GameStateSetAttributeFlagRange(s32 first, s32 last, s32 enabled);
 /* The +0x2730 bank's gameplay role is not yet proven. */
 void GameStateSetFlag2730(s32 index);
 s32 GameStateTestFlag2730(s32 index);
+void GameStateSetFlag26F8(s32 index, s32 enabled);
 s32 GameStateTestFlag26F8(s32 index);
 
 #endif /* FLAGS_H */

@@ -107,5 +107,16 @@ GAME_STATE_FLAG_SET("00056A34", GameStateSetFlag2730,
                     GAME_STATE_FLAGS_2730_OFFSET)
 GAME_STATE_FLAG_TEST("00056A60", GameStateTestFlag2730,
                      GAME_STATE_FLAGS_2730_OFFSET)
+/** Enable or disable one deck flag; the script ABI narrows both arguments. */
+AT("00056AFC") void GameStateSetFlag26F8(s32 index, s32 enabled)
+{
+    s32 bit = (s16)index;
+    s32 value = (s16)enabled;
+    u8 *iwram = gIwramBase;
+    u32 offset = (u32)gMapGenerationRootOffset;
+
+    BitSet(*(u8 **)(iwram + offset) + GAME_STATE_DECK_FLAGS_OFFSET, bit, value);
+}
+
 GAME_STATE_FLAG_TEST("00056B2C", GameStateTestFlag26F8,
                      GAME_STATE_DECK_FLAGS_OFFSET)

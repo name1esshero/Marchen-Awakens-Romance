@@ -114,6 +114,12 @@
     "file": "src/kmp.c"
   },
   {
+    "addr": "080023D8",
+    "size": 44,
+    "name": "IsRectOffScreen",
+    "file": "src/geometry.c"
+  },
+  {
     "addr": "08002404",
     "size": 108,
     "name": "FormatDecimalString",
@@ -1911,6 +1917,12 @@
     "addr": "0800A484",
     "size": 52,
     "name": "RuntimeActorPartSetFixed20And24",
+    "file": "src/runtime_objects.c"
+  },
+  {
+    "addr": "0800A4B8",
+    "size": 56,
+    "name": "RuntimeActorPartGetFixed20And24",
     "file": "src/runtime_objects.c"
   },
   {
@@ -5094,6 +5106,12 @@
     "file": "src/flags.c"
   },
   {
+    "addr": "08056AFC",
+    "size": 48,
+    "name": "GameStateSetFlag26F8",
+    "file": "src/flags.c"
+  },
+  {
     "addr": "08056B2C",
     "size": 44,
     "name": "GameStateTestFlag26F8",
@@ -5253,6 +5271,12 @@
     "addr": "08066068",
     "size": 72,
     "name": "CreateTask66068",
+    "file": "src/task_adapters.c"
+  },
+  {
+    "addr": "08068268",
+    "size": 36,
+    "name": "CreateTask68268",
     "file": "src/task_adapters.c"
   },
   {
@@ -5476,6 +5500,12 @@
     "size": 24,
     "name": "ClearBattleRuntimeBuffer",
     "file": "src/simple_adapters.c"
+  },
+  {
+    "addr": "08070D40",
+    "size": 32,
+    "name": "GeneratedMapGetTransitionPosition",
+    "file": "src/mapping.c"
   },
   {
     "addr": "08070D60",

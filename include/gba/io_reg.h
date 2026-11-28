@@ -54,6 +54,9 @@
  * interrupt handler ORs its REG_IF bit here to wake a waiting thread. */
 #define INTR_CHECK (*(vu16 *)0x03007FF8)
 
+#define DISPLAY_WIDTH  240
+#define DISPLAY_HEIGHT 160
+
 /* memory map */
 #define EWRAM_START 0x02000000
 #define IWRAM_START 0x03000000

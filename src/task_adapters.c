@@ -27,6 +27,7 @@ extern void sub_08051EB8(struct EngineTask *);
 extern void sub_08062384(struct EngineTask *);
 extern void sub_080660B0(struct EngineTask *);
 extern void sub_08068408(struct EngineTask *);
+extern void sub_0806828C(struct EngineTask *);
 extern void sub_08068C3C(struct EngineTask *);
 extern void sub_0806EB44(struct EngineTask *);
 extern void sub_0805615C(void);
@@ -50,6 +51,7 @@ enum
     TASK_66068_OWNER_VARIANT_MASK = 0xC0,
     TASK_66068_OWNER_VARIANT_STAGE = 28,
     TASK_66068_OWNER_DEFAULT_STAGE = 12,
+    TASK_68268_STATE_SIZE = 28,
     TASK_683C4_STATE_SIZE = 0x238,
     TASK_683C4_OWNER_STAGE = 15,
     TASK_68C0C_STATE_SIZE = 0xAD0,
@@ -199,6 +201,14 @@ struct EngineTask *CreateTask66068(struct TaskAdapterOwner *owner,
     return task;
 }
 AT("00066068") const u8 CreateTask66068Tail[2] = {0, 0};
+
+/** Create the task handled by sub_0806828C(). */
+AT("00068268")
+struct EngineTask *CreateTask68268(u32 *completion)
+{
+    return CreateTask(&gMainTaskManager, sub_0806828C, 0, completion,
+                      TASK_68268_STATE_SIZE);
+}
 
 /**
  * @brief Create the task handled by sub_08068408() and cache encounter state.
