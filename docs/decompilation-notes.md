@@ -4634,3 +4634,27 @@ as `task->data.framesLeft` but the key fields through a separate `data`
 pointer; and the bit-wait constructor assigns its callback inside the
 `CreateTask` argument so the manager literal loads first. Both callbacks
 end with a two-byte zero tail.
+
+## Deck names and character bounds (0x0800690C, 0x08006BE8)
+
+- `GameStateSetDeckName` (0x0800690C) is the setter beside
+  `GameStateSelectDeckPointer`: mode 1 or 2 copies a name to +0x12F0 or
+  +0x12F2 and upper-cases it in place; `ScriptNativeSelectLayer` calls it.
+  Each case keeps its own root address and field offset across the two
+  calls, which the per-case `iwram`/`offset`/`root` locals reproduce.
+- `BattleCharacterGetTranslatedBounds` (0x08006BE8, `hit_region.c`)
+  translates one of a battle character definition's six `HitBounds` by
+  signed 16-bit offsets. It needs the same spelling as its neighbor
+  `HitBoundsTranslate`: the left/top fields go through an `s32 field` local
+  (a direct `x + bounds->left` commutes the add), and the right/bottom edges
+  update `x`/`y` in place.
+
+Deferred: 0x080069B0 (72 bytes) sets a party record's next-level
+threshold (`gCharacterGrowthThresholds[level + 1]`, or 99999 at level 99)
+after `BattlePartyFindDefaultIndex` succeeds. `(u16)index == 0xFFFF`
+reproduces the ROM's shifted comparison (a `(s16)` test uses `asr`/`-1`),
+but the table lookup still swaps the base and index registers (6 bytes)
+for direct, reversed, pointer, level-local, table-local, and struct-member
+spellings. 0x08006E88 classifies a name as SYSTEM/EFFECT/CHR.NCD, but its
+three strings are a second copy at 0x08086C34 inside the still-raw
+0x08086B58 data region, which has to be carved into named strings first.

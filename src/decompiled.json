@@ -888,6 +888,12 @@
     "file": "src/runtime_accessors.c"
   },
   {
+    "addr": "0800690C",
+    "size": 96,
+    "name": "GameStateSetDeckName",
+    "file": "src/mapping.c"
+  },
+  {
     "addr": "0800696C",
     "size": 68,
     "name": "GameStateSelectDeckPointer",
@@ -940,6 +946,12 @@
     "size": 16,
     "name": "IwramGetField0810",
     "file": "src/runtime_accessors.c"
+  },
+  {
+    "addr": "08006BE8",
+    "size": 68,
+    "name": "BattleCharacterGetTranslatedBounds",
+    "file": "src/hit_region.c"
   },
   {
     "addr": "08006C2C",

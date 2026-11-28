@@ -5483,7 +5483,7 @@ _08052338:
 	bl CpuCopy
 	ldr r1, _080523A8
 	movs r0, #1
-	bl sub_0800690C
+	bl GameStateSetDeckName
 	bl sub_080572B8
 	.2byte 0xF004
 	.4byte 0x4649FF4B

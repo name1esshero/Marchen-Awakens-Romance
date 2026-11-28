@@ -11045,7 +11045,7 @@ _0800D702:
 	ldr r1, [sp, #4]
 	str r1, [sp, #0]
 	movs r1, #0
-	bl sub_08006BE8
+	bl BattleCharacterGetTranslatedBounds
 	.global _0800D720
 _0800D720:
 	ldrb r1, [r5, #0]

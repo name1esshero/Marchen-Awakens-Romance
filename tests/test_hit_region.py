@@ -43,7 +43,12 @@ class HitRegionTests(unittest.TestCase):
             '    struct IwramGameStateRootLayout *iwram ='
             ' (struct IwramGameStateRootLayout *)gIwramBase;\n'
             '    iwram->gameState = (u8 *)regions - 0x1090;\n'
-            '}\n')
+            '}\n'
+            '#include "battle_character.h"\n'
+            'struct BattleCharacterDefinition definition;\n'
+            'u32 requestedCharacter;\n'
+            'const struct BattleCharacterDefinition *RuntimeGetBattleCharacterDefinition(u32 index)\n'
+            '{ requestedCharacter = index; return &definition; }\n')
         subprocess.run(['gcc', '-shared', '-fPIC', '-O2', '-D', 'AT(x)=', '-I'+str(ROOT/'include'), str(folder/'hit.c'), str(folder/'mock.c'), '-o', str(folder/'hit.so')], check=True)
         cls.lib = ctypes.CDLL(str(folder/'hit.so'))
         cls.lib.HitRegionTest.argtypes = [ctypes.c_int16, ctypes.c_int16, ctypes.POINTER(Bounds)]
@@ -119,6 +124,24 @@ class HitRegionTests(unittest.TestCase):
                 if not expected and r.active and hit:
                     expected = i+1
             self.assertEqual(self.lib.HitRegionTest(x, y, ctypes.byref(bounds)), expected)
+
+    def test_battle_character_bounds_translation(self):
+        lib = self.lib
+        lib.BattleCharacterGetTranslatedBounds.argtypes = [
+            ctypes.c_uint32, ctypes.c_uint32, ctypes.c_int32, ctypes.c_int32,
+            ctypes.POINTER(Bounds)]
+        definition_bounds_offset = 0x38
+        definition = ctypes.c_char.in_dll(lib, 'definition')
+        base = ctypes.addressof(definition)
+        for box, values in ((0, (-4, -10, 6, 2)), (5, (100, -200, 300, -400))):
+            ctypes.memmove(base + definition_bounds_offset + box * 8,
+                           (ctypes.c_int16 * 4)(*values), 8)
+            out = Bounds()
+            # The offsets are narrowed to signed 16 bits first.
+            lib.BattleCharacterGetTranslatedBounds(7, box, 0x10000 + 50, -0x10000 - 3, ctypes.byref(out))
+            self.assertEqual(ctypes.c_uint32.in_dll(lib, 'requestedCharacter').value, 7)
+            self.assertEqual((out.left, out.top, out.right, out.bottom),
+                             (50 + values[0], -3 + values[1], 50 + values[2], -3 + values[3]))
 
 if __name__ == '__main__':
     unittest.main()

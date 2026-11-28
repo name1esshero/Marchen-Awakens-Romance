@@ -1,5 +1,7 @@
 #include "hit_region.h"
+#include "battle_character.h"
 #include "game_state.h"
+#include "runtime_misc.h"
 #include "rom_section.h"
 
 extern u8 gIwramBase[];
@@ -12,6 +14,35 @@ AT("00011464") struct HitRegion *GameStateGetHitRegion(s32 id)
 
     return (struct HitRegion *)(iwram->gameState + 0x1090 + id * 16);
 }
+
+/**
+ * @brief Translate one of a battle character's interaction boxes.
+ * @param character Battle character definition index.
+ * @param index Box in BattleCharacterDefinition.bounds.
+ * @param xArg Signed 16-bit X offset.
+ * @param yArg Signed 16-bit Y offset.
+ * @param out Receives the translated box.
+ */
+AT("00006BE8")
+void BattleCharacterGetTranslatedBounds(u32 character, u32 index, s32 xArg,
+                                        s32 yArg, struct HitBounds *out)
+{
+    s32 x = (s16)xArg;
+    s32 y = (s16)yArg;
+    s32 field;
+    const struct HitBounds *bounds =
+        &RuntimeGetBattleCharacterDefinition(character)->bounds[index];
+
+    field = (u16)bounds->left;
+    out->left = x + field;
+    x += (u16)bounds->right;
+    out->right = x;
+    field = (u16)bounds->top;
+    out->top = y + field;
+    y += (u16)bounds->bottom;
+    out->bottom = y;
+}
+AT("00006BE8") const u8 BattleCharacterGetTranslatedBoundsTail[2] = {0, 0};
 
 /** Translate corner bounds by an object's signed world position. */
 AT("00006C2C")

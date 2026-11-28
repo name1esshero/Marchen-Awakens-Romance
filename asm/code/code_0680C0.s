@@ -1140,7 +1140,7 @@ _08068D22:
 	beq _08068D3C
 	ldr r1, _08068D38
 	movs r0, #1
-	bl sub_0800690C
+	bl GameStateSetDeckName
 
 	.thumb_func
 	.thumb
@@ -1156,7 +1156,7 @@ _08068D38:
 _08068D3C:
 	ldr r1, _08068D48
 	movs r0, #1
-	bl sub_0800690C
+	bl GameStateSetDeckName
 	b _08068E90
 	.byte 0x00
 	.byte 0x00
@@ -11340,7 +11340,7 @@ _0806EF58:
 	bl CpuCopy
 	ldr r1, _0806EFC8
 	movs r0, #1
-	bl sub_0800690C
+	bl GameStateSetDeckName
 	bl sub_080572B8
 	.2byte 0xF7E8
 	.byte 0x44
@@ -11487,7 +11487,7 @@ _0806F092:
 	bl CpuCopy
 	ldr r1, _0806F118
 	movs r0, #1
-	bl sub_0800690C
+	bl GameStateSetDeckName
 	bl sub_080572B8
 	ldr r0, [r4, #0]
 	.2byte 0xF7FF

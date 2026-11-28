@@ -599,7 +599,6 @@ extern char *strcpy(char *, const char *);
 extern void GameStateCopyRecord(s32, s32, const s16 *);
 extern void sub_08056D4C(s32, s32, s32);
 extern s16 *sub_08056E3C(s32, s32, s32);
-extern void sub_0800690C(s32, s32);
 extern void ScriptAddPendingTasks(s32);
 extern void RuntimeSetFieldEB4(s32);
 extern void GameStateClearRecord426A(void);
@@ -796,6 +795,39 @@ extern void sub_080083E0(s32 first, s32 second);
 #define PMB_DECK_VALUES_OFFSET 14
 #define PMB_DECK_MAX_ENTRY 98
 
+extern char *strupr(char *);
+
+/**
+ * @brief Store an upper-cased name in one of the two deck name fields.
+ * @param mode 1 selects +0x12F0, 2 selects +0x12F2 (see
+ *             GameStateSelectDeckPointer()); other modes do nothing.
+ * @param name Name to copy.
+ */
+AT("0000690C")
+void GameStateSetDeckName(s32 mode, const char *name)
+{
+    switch (mode) {
+    case 1: {
+        u8 *iwram = gIwramBase;
+        u32 offset = (u32)gMapGenerationRootOffset;
+        u8 **root = (u8 **)(iwram + offset);
+
+        strcpy((char *)*root + 0x12F0, name);
+        strupr((char *)*root + 0x12F0);
+        break;
+    }
+    case 2: {
+        u8 *iwram = gIwramBase;
+        u32 offset = (u32)gMapGenerationRootOffset;
+        u8 **root = (u8 **)(iwram + offset);
+
+        strcpy((char *)*root + 0x12F2, name);
+        strupr((char *)*root + 0x12F2);
+        break;
+    }
+    }
+}
+
 /** Select one of two adjacent game-state fields used by the deck system
  * (called with mode 1 and 2 from the deck-record initializer at 0x080083E0
  * and 0x080087EC); any other mode yields NULL. Exact field meaning
@@ -931,7 +963,7 @@ AT(address) s32 name(u32 count, const s32 *args, s32 *result)              \
 
 REFRESH_MAP_VALUES("0001294C", ScriptNativeRefreshMapValuesA)
 
-/** Native script command: forward to sub_0800690C() for layer 1 or 2 only;
+/** Native script command: forward to GameStateSetDeckName() for layer 1 or 2 only;
  * other layer values are a silent no-op. @return Always 1. */
 AT("00012B80") s32 ScriptNativeSelectLayer(u32 count, const s32 *args,
                                             s32 *result)
@@ -940,7 +972,7 @@ AT("00012B80") s32 ScriptNativeSelectLayer(u32 count, const s32 *args,
     switch (layer) {
     case 1:
     case 2:
-        sub_0800690C(layer, args[1]);
+        GameStateSetDeckName(layer, (const char *)args[1]);
     }
     return 1;
 }

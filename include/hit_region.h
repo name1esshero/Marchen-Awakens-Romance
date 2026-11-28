@@ -26,6 +26,8 @@ struct HitBounds
 {
     s16 left, top, right, bottom;
 };
+void BattleCharacterGetTranslatedBounds(u32 character, u32 index, s32 xArg,
+                                        s32 yArg, struct HitBounds *out);
 void HitBoundsTranslate(struct HitBounds *destination, s32 x, s32 y,
                         const struct HitBounds *source);
 s32 HitRegionTest(s16 x, s16 y, const struct HitBounds *bounds);

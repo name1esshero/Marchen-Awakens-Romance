@@ -10507,79 +10507,7 @@ _0800675C:
 
 @ 0068EC..00690C is decompiled as GameStateGetField12EC(); see src/decompiled.json
 
-	.section .rom.0000690C, "ax"
-	.syntax unified
-
-	.thumb_func
-	.thumb
-	.global sub_0800690C
-sub_0800690C:
-	push {r4, r5, lr}
-	cmp r0, #1
-	beq _08006918
-	cmp r0, #2
-	beq _08006940
-	b _08006958
-	.global _08006918
-_08006918:
-	ldr r4, _08006934
-	ldr r0, _08006938
-	adds r4, r4, r0
-	ldr r0, [r4, #0]
-	ldr r5, _0800693C
-	adds r0, r0, r5
-	.2byte 0xF07B
-	.byte 0xA0
-	.byte 0xFF
-	ldr r0, [r4, #0]
-	adds r0, r0, r5
-	.2byte 0xF07C
-	.byte 0xC0
-	.byte 0xF8
-	b _08006958
-	.byte 0x00
-	.byte 0x00
-	.global _08006934
-_08006934:
-	.4byte 0x03000000  @ IWRAM
-	.global _08006938
-_08006938:
-	.4byte 0x00003FDC
-	.global _0800693C
-_0800693C:
-	.4byte 0x000012F0
-	.global _08006940
-_08006940:
-	ldr r4, _08006960
-	ldr r0, _08006964
-	adds r4, r4, r0
-	ldr r0, [r4, #0]
-	ldr r5, _08006968
-	adds r0, r0, r5
-	.2byte 0xF07B
-	.byte 0x8C
-	.byte 0xFF
-	ldr r0, [r4, #0]
-	adds r0, r0, r5
-	.2byte 0xF07C
-	.byte 0xAC
-	.byte 0xF8
-	.global _08006958
-_08006958:
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.byte 0x00
-	.byte 0x00
-	.global _08006960
-_08006960:
-	.4byte 0x03000000  @ IWRAM
-	.global _08006964
-_08006964:
-	.4byte 0x00003FDC
-	.global _08006968
-_08006968:
-	.4byte 0x000012F2
+@ 00690C..00696C is decompiled as GameStateSetDeckName(); see src/decompiled.json
 
 @ 00696C..0069B0 is decompiled as GameStateSelectDeckPointer(); see src/decompiled.json
 
@@ -10649,47 +10577,7 @@ _080069F4:
 
 @ 006BD8..006BE8 is decompiled as IwramGetField0810(); see src/decompiled.json
 
-	.section .rom.00006BE8, "ax"
-	.syntax unified
-
-	.thumb_func
-	.thumb
-	.global sub_08006BE8
-sub_08006BE8:
-	push {r4, r5, r6, lr}
-	sub sp, #4
-	adds r6, r1, #0
-	adds r4, r2, #0
-	adds r5, r3, #0
-	ldr r2, [sp, #20]
-	lsls r4, r4, #16
-	asrs r4, r4, #16
-	lsls r5, r5, #16
-	asrs r5, r5, #16
-	str r2, [sp, #0]
-	.2byte 0xF00A
-	.4byte 0x00F6FD39
-	adds r6, #56
-	adds r0, r0, r6
-	ldrh r1, [r0, #0]
-	adds r1, r4, r1
-	ldr r2, [sp, #0]
-	strh r1, [r2, #0]
-	ldrh r1, [r0, #4]
-	adds r4, r4, r1
-	strh r4, [r2, #4]
-	ldrh r1, [r0, #2]
-	adds r1, r5, r1
-	strh r1, [r2, #2]
-	ldrh r0, [r0, #6]
-	adds r5, r5, r0
-	strh r5, [r2, #6]
-	add sp, #4
-	pop {r4, r5, r6}
-	pop {r0}
-	bx r0
-	.byte 0x00
-	.byte 0x00
+@ 006BE8..006C2C is decompiled as BattleCharacterGetTranslatedBounds(); see src/decompiled.json
 
 	@ 00006C2C..00006C54 is decompiled as HitBoundsTranslate();
 	@ see src/decompiled.json.

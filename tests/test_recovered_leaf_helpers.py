@@ -169,6 +169,17 @@ int main(void)
         BitWaitTask(taskStorage.bytes);
         assert(finishes == 3);
     }
+
+    {
+        struct HitBounds out;
+        definition.bounds[3].left = -4;
+        definition.bounds[3].top = -10;
+        definition.bounds[3].right = 6;
+        definition.bounds[3].bottom = 2;
+        BattleCharacterGetTranslatedBounds(9, 3, 0x10064, -20, &out);
+        assert(lastDefinition == 9);
+        assert(out.left == 96 && out.right == 106 && out.top == -30 && out.bottom == -18);
+    }
     return 0;
 }
 '''
@@ -220,6 +231,12 @@ class RecoveredLeafHelperTests(unittest.TestCase):
             extract_function('src/task_constructors.c', 'TimedInputWaitTask'),
             extract_function('src/task_constructors.c', 'StartBitWait'),
             extract_function('src/task_constructors.c', 'BitWaitTask'),
+            '#include "battle_character.h"',
+            '#include "hit_region.h"',
+            'static struct BattleCharacterDefinition definition; static u32 lastDefinition;',
+            'const struct BattleCharacterDefinition *RuntimeGetBattleCharacterDefinition(u32 index)'
+            ' { lastDefinition = index; return &definition; }',
+            extract_function('src/hit_region.c', 'BattleCharacterGetTranslatedBounds'),
             extract_defines('src/runtime_objects.c', [
                 'ACTOR_RECORD_SIZE', 'ACTOR_RECORD_HEADER_OFFSET',
                 'ACTOR_PART_RECORD_SIZE', 'ACTOR_PART_RECORDS_OFFSET',
