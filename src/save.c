@@ -7,11 +7,10 @@
 #include "rom_section.h"
 #define SRAM_BASE ((u8 *)0x0E000000)
 #define SAVE_HEADER_SIZE 44
-#define SAVE_FORMAT_VERSION 0x3F828F5C
+#define SAVE_FORMAT_VERSION 1.02f /* stored as the IEEE word 0x3F828F5C */
 
 extern void CpuFill(void *destination, u32 size, u32 value);
 extern s32 strcmp(const char *left, const char *right);
-extern s32 sub_080815C0(u32 left, u32 right);
 extern u8 gIwramBase[];
 extern u8 gMapGenerationRootOffset[];
 
@@ -83,7 +82,7 @@ AT("0006E438") s32 ValidateSaveBlock(struct SaveBlock *save)
     } else if (strcmp(save->magic, (const char *)&gSaveMagic) != 0) {
         result = -2;
     } else {
-        if (sub_080815C0(save->format, SAVE_FORMAT_VERSION) != 0)
+        if (save->format != SAVE_FORMAT_VERSION)
             result = 1;
         save->payloadCrc = 0;
         if (Crc32Difference(save->payload, SAVE_PAYLOAD_SIZE, payloadCrc) != 0)

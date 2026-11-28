@@ -23,11 +23,14 @@ SECTIONS
 
     __rom_end = .;
 
-    /* newlib's semihosting state is the first recovered static-RAM block.
-     * NOLOAD keeps it out of the cartridge while retaining its original
-     * addresses for the source-compiled syscall implementation. */
-    .bss 0x03004F68 (NOLOAD) :
+    /* Recovered static RAM: libgcc's soft-float NaN scratch values, then
+     * newlib's semihosting state (8-byte aligned at 0x03004F68). NOLOAD keeps
+     * them out of the cartridge while retaining their original addresses
+     * for the source-compiled code. */
+    .bss 0x03004F40 (NOLOAD) :
     {
+        build/src/libgcc/fp-bit.o(.bss)
+        build/src/libgcc/dp-bit.o(.bss)
         build/src/libc/syscalls.o(.bss)
     }
 

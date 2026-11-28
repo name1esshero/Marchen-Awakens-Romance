@@ -7920,6 +7920,36 @@
     "file": "src/runtime_misc.c"
   },
   {
+    "addr": "08080D64",
+    "size": 112,
+    "name": "__muldi3",
+    "file": "src/libgcc/muldi3.c"
+  },
+  {
+    "addr": "08080F0C",
+    "size": 2380,
+    "name": "__pack_f",
+    "file": "src/libgcc/fp-bit.c"
+  },
+  {
+    "addr": "08081858",
+    "size": 3484,
+    "name": "__pack_d",
+    "file": "src/libgcc/dp-bit.c"
+  },
+  {
+    "addr": "080825F4",
+    "size": 52,
+    "name": "__lshrdi3",
+    "file": "src/libgcc/lshrdi3.c"
+  },
+  {
+    "addr": "08082628",
+    "size": 24,
+    "name": "__negdi2",
+    "file": "src/libgcc/negdi2.c"
+  },
+  {
     "addr": "08082640",
     "size": 12,
     "name": "ParseDecimalInteger",

@@ -9,7 +9,7 @@
 
 struct SaveBlock {
     char magic[16];
-    u32 format;
+    f32 format;        /* SAVE_FORMAT_VERSION */
     u32 generation;
     u32 recoveryCount; /* incremented when a bad payload is cleared */
     u32 reserved1C;

@@ -6,7 +6,7 @@ definition is `struct SaveBlock` in `include/save.h`.
 | Offset | Size | Meaning |
 |---:|---:|---|
 | `0x00` | `0x10` | NUL-terminated magic: `MARHEAVEN000000` |
-| `0x10` | `4` | Format/version word (`0x3F828F5C`) |
+| `0x10` | `4` | Format version: the single-precision float `1.02` (bits `0x3F828F5C`) |
 | `0x14` | `4` | Save generation counter |
 | `0x18` | `4` | Payload recovery counter; incremented after clearing a bad payload |
 | `0x1C` | `4` | Field whose purpose is not yet identified |
@@ -24,7 +24,7 @@ Validation distinguishes four failures:
 
 - `-1`: header checksum mismatch
 - `-2`: magic mismatch
-- `1`: incompatible format/version
+- `1`: incompatible format/version (compared as a float with libgcc `__nesf2`)
 - `2`: payload checksum mismatch
 
 For a payload-level failure, the loader keeps the header and clears only the

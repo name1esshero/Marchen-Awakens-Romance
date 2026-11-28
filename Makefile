@@ -40,7 +40,10 @@ LDFLAGS     := -T ld_script.ld --no-warn-rwx-segments
 ASM_SRCS    := $(wildcard asm/*.s) $(wildcard asm/code/*.s)
 # src/nonmatching/ holds readable C that does not yet reproduce the original
 # bytes; it is excluded so the default build stays byte-exact.
-C_SRCS      := $(wildcard src/*.c) $(wildcard src/libc/*.c)
+# src/libgcc/fp-bit-base.c and libgcc2.c are only #included by its wrappers.
+LIBGCC_SRCS := $(filter-out src/libgcc/fp-bit-base.c src/libgcc/libgcc2.c,\
+                            $(wildcard src/libgcc/*.c))
+C_SRCS      := $(wildcard src/*.c) $(wildcard src/libc/*.c) $(LIBGCC_SRCS)
 ifdef NONMATCHING
 C_SRCS      += $(wildcard src/nonmatching/*.c)
 endif
@@ -237,6 +240,30 @@ $(BUILD)/src/libc/%.o: src/libc/%.c
 		$(if $(LIBC_DATA_ADDR_$*),--rename-section .data=.rom.$(LIBC_DATA_ADDR_$*),) \
 		$(BUILD)/src/libc/$*.unplaced.o $@
 	@rm -f $(BUILD)/src/libc/$*.unplaced.o
+
+# libgcc's soft-float and 64-bit helpers, rebuilt with the recipe from
+# pret/agbcc's libgcc/Makefile (see src/libgcc/README.md). Each object keeps
+# its static data in .bss, which ld_script.ld places at its original address.
+LIBGCC_ADDR_muldi3  := 00080D64
+LIBGCC_ADDR_fp-bit  := 00080F0C
+LIBGCC_ADDR_dp-bit  := 00081858
+LIBGCC_ADDR_lshrdi3 := 000825F4
+LIBGCC_ADDR_negdi2  := 00082628
+
+$(BUILD)/src/libgcc/%.o: src/libgcc/%.c src/libgcc/fp-bit-base.c \
+                         src/libgcc/libgcc2.c src/libgcc/longlong.h
+	@mkdir -p $(dir $@)
+	@echo "LIBGCC  $<"
+	@$(CPP) -undef -nostdinc -Isrc/libgcc -Itools/agbcc/include \
+		$< -o $(BUILD)/src/libgcc/$*.i
+	@tools/agbcc/bin/old_agbcc -O2 $(BUILD)/src/libgcc/$*.i \
+		-o $(BUILD)/src/libgcc/$*.s
+	@printf '.text\n\t.align\t2, 0\n' >> $(BUILD)/src/libgcc/$*.s
+	@$(AS) -mcpu=arm7tdmi -o $(BUILD)/src/libgcc/$*.unplaced.o \
+		$(BUILD)/src/libgcc/$*.s
+	@$(OBJCOPY) --rename-section .text=.rom.$(LIBGCC_ADDR_$*) \
+		$(BUILD)/src/libgcc/$*.unplaced.o $@
+	@rm -f $(BUILD)/src/libgcc/$*.unplaced.o
 
 $(BUILD)/%.o: %.c
 	@mkdir -p $(dir $@)

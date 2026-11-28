@@ -4386,3 +4386,48 @@ send/receive checksum round trip (including a corrupted player), child
 interrupt reception of a full exchange, the parent's frame start and
 timer-paced send, child idle wake-up, every status bit, and start/stop
 register effects.
+
+## libgcc soft float and 64-bit helpers (0x08080D64..0x08082640)
+
+The ROM links five objects from the `libgcc.a` that pret/agbcc builds:
+`_muldi3.o` (0x08080D64), `fp-bit.o` (0x08080F0C, single-precision soft
+float), `dp-bit.o` (0x08081858, double precision), `_lshrdi3.o`
+(0x080825F4), and `_negdi2.o` (0x08082628). Linking each object at its ROM
+address reproduced every byte except literal-pool references to the
+function-local `static fp_number_type thenan` scratch values, which the ROM
+places in IWRAM at 0x03004F40 (`fp-bit`, 16 bytes) and 0x03004F50 (`dp-bit`,
+20 bytes) — immediately before newlib's 8-byte-aligned semihosting BSS at
+0x03004F68.
+
+Like newlib, these are now built from the original C. `src/libgcc/` holds
+agbcc's unmodified `fp-bit-base.c`, `libgcc2.c`, and `longlong.h`, plus five
+wrappers that reproduce agbcc's `libgcc/Makefile` recipe (`#define FLOAT` /
+`FLOAT_BIT_ORDER_MISMATCH` for single precision, `FLOAT_BIT_ORDER_MISMATCH` /
+`FLOAT_WORD_ORDER_MISMATCH` for double, `-DL_<name>` selections of
+`libgcc2.c`), compiled by `old_agbcc -O2` with the `.align 2, 0` tail. The
+rebuilt objects are byte-identical to agbcc's `libgcc.a` members, and
+`ld_script.ld` now places their `.bss` at 0x03004F40 alongside
+`syscalls.o`. This adds 6,052 bytes of compiled C (2,380 + 3,484 + 112 + 52 +
+24). The absolute `.thumb_set` aliases for the double routines in
+`asm/iwram_symbols.s` were removed because the objects now define them; the
+`lib1thumb.asm` integer helpers (`__divsi3`, `__udivsi3`, `__modsi3`,
+`__umodsi3`, `_call_via_rX`) were hand-written assembly in the original and
+remain assembly.
+
+Two findings fell out of naming the callers:
+
+- `src/save.c` called 0x080815C0 directly. That is `__nesf2`: the save
+  header's format version is the float `1.02` (bits 0x3F828F5C). The field is
+  now `f32 format` and `ValidateSaveBlock` compares it with `!=`; agbcc emits
+  the same `__nesf2` call and the ROM still matches. `f32`/`f64` were added to
+  `include/gba/types.h`.
+- `sub_080808E0` (inside an ARM routine) had been disassembled as the Thumb
+  pair `str r7, [r7, r3]` / `b _08081026`. Its bytes are the ARM instruction
+  `mov r5, #255` (0xE3A050FF); the branch "target" inside `__unpack_f` was an
+  artifact and is now a raw word, like its neighbors.
+
+`tests/test_libgcc.py` compiles the same wrappers on the host and compares
+20,000 random cases of each single and double operation (add, subtract,
+multiply, divide, compare, int conversion, extend/truncate) against host IEEE
+arithmetic, converting doubles to the FPA's high-word-first layout, plus the
+three 64-bit helpers.

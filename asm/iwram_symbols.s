@@ -134,33 +134,11 @@
 .thumb_set _call_via_r1, 0x08080BC5
 .global _call_via_r3
 .thumb_set _call_via_r3, 0x08080BCD
-@ libgcc and newlib helpers called by the source-recovered C library.  These
-@ routines remain in generated assembly for now; binding their standard names
-@ lets the original newlib sources link against their exact ROM implementations.
-.global __adddf3
-.thumb_set __adddf3, 0x08081CE5
-.global __subdf3
-.thumb_set __subdf3, 0x08081D15
-.global __muldf3
-.thumb_set __muldf3, 0x08081D4D
-.global __divdf3
-.thumb_set __divdf3, 0x08081FF5
-.global __eqdf2
-.thumb_set __eqdf2, 0x080822A9
-.global __nedf2
-.thumb_set __nedf2, 0x080822F5
-.global __gtdf2
-.thumb_set __gtdf2, 0x08082341
-.global __ltdf2
-.thumb_set __ltdf2, 0x080823D9
-.global __ledf2
-.thumb_set __ledf2, 0x08082425
-.global __floatsidf
-.thumb_set __floatsidf, 0x08082471
-.global __fixdfsi
-.thumb_set __fixdfsi, 0x080824ED
-.global __negdf2
-.thumb_set __negdf2, 0x08082561
+@ libgcc integer-division helpers from agbcc's hand-written lib1thumb.asm,
+@ called by the source-recovered C library. Binding their standard names lets
+@ the original newlib sources link against the exact ROM implementations.
+@ (The soft-float routines are compiled from src/libgcc/ and define their own
+@ symbols.)
 .global __divsi3
 .thumb_set __divsi3, 0x08080BFD
 .global __modsi3

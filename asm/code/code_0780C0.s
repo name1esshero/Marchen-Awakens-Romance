@@ -4118,7 +4118,7 @@ _0807C42E:
 	ldr r1, [sp, #76]
 	ldr r2, [sp, #32]
 	ldr r3, [sp, #36]
-	bl sub_08080D64
+	bl __muldi3
 	adds r5, r1, #0
 	adds r4, r0, #0
 	str r7, [sp, #80]
@@ -4128,7 +4128,7 @@ _0807C42E:
 	ldr r1, [sp, #84]
 	ldr r2, [sp, #40]
 	ldr r3, [sp, #44]
-	bl sub_08080D64
+	bl __muldi3
 	subs r4, r4, r0
 	sbcs r5, r1
 	lsls r1, r5, #10
@@ -4146,14 +4146,14 @@ _0807C42E:
 	ldr r1, [sp, #84]
 	ldr r2, [sp, #32]
 	ldr r3, [sp, #36]
-	bl sub_08080D64
+	bl __muldi3
 	adds r5, r1, #0
 	adds r4, r0, #0
 	ldr r0, [sp, #72]
 	ldr r1, [sp, #76]
 	ldr r2, [sp, #40]
 	ldr r3, [sp, #44]
-	bl sub_08080D64
+	bl __muldi3
 	adds r0, r0, r4
 	adcs r1, r5
 	lsls r3, r1, #10
@@ -4749,7 +4749,7 @@ _0807C8A4:
 	ldr r1, [sp, #80]
 	ldr r2, [sp, #32]
 	ldr r3, [sp, #36]
-	bl sub_08080D64
+	bl __muldi3
 	adds r5, r1, #0
 	adds r4, r0, #0
 	mov r0, r9
@@ -4760,7 +4760,7 @@ _0807C8A4:
 	ldr r1, [sp, #88]
 	ldr r2, [sp, #40]
 	ldr r3, [sp, #44]
-	bl sub_08080D64
+	bl __muldi3
 	subs r4, r4, r0
 	sbcs r5, r1
 	lsls r1, r5, #10
@@ -4778,14 +4778,14 @@ _0807C8A4:
 	ldr r1, [sp, #88]
 	ldr r2, [sp, #32]
 	ldr r3, [sp, #36]
-	bl sub_08080D64
+	bl __muldi3
 	adds r5, r1, #0
 	adds r4, r0, #0
 	ldr r0, [sp, #76]
 	ldr r1, [sp, #80]
 	ldr r2, [sp, #40]
 	ldr r3, [sp, #44]
-	bl sub_08080D64
+	bl __muldi3
 	adds r0, r0, r4
 	adcs r1, r5
 	lsls r3, r1, #10

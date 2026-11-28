@@ -90,9 +90,16 @@
     {
       "memory": "IWRAM",
       "start": "03004E08",
-      "size": 352,
+      "size": 312,
       "kind": "fixed_runtime",
       "name": "gUndecodedIwram4E08"
+    },
+    {
+      "memory": "IWRAM",
+      "start": "03004F40",
+      "size": 40,
+      "kind": "linked_bss",
+      "name": "gLibgccBss"
     },
     {
       "memory": "IWRAM",

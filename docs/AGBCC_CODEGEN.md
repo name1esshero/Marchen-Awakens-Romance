@@ -985,3 +985,14 @@ the match that a three-term permutation found.
 `MultiSioIntr` reads SIOMULTI0..3 with two word loads and two word stores to
 the stack, which is `*(u64 *)buffer = *(u64 *)REG_ADDR_SIOMULTI0`. An
 eight-byte structure assignment emits `ldmia`/`stmia` instead.
+
+### Check libgcc before decompiling an unnamed callee
+
+A `bl` to an unnamed routine taking two words may be a compiler support call.
+`ValidateSaveBlock` called 0x080815C0 with the save format and `0x3F828F5C`;
+that routine is libgcc's `__nesf2`, and the constant is `1.02f`. Writing the
+field as `f32` and comparing with `!=` reproduces the call. Before treating a
+math-looking routine as game code, link the members of
+`tools/agbcc/lib/libgcc.a` at the candidate address and compare (see
+`src/libgcc/README.md`): the soft-float and 64-bit helpers are C compiled by
+`old_agbcc`, and only the `lib1thumb.asm` division helpers are hand-written.
