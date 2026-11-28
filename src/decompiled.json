@@ -522,6 +522,30 @@
     "file": "src/task_constructors.c"
   },
   {
+    "addr": "080053E4",
+    "size": 116,
+    "name": "CreateTimedInputWaitTask",
+    "file": "src/task_constructors.c"
+  },
+  {
+    "addr": "08005458",
+    "size": 64,
+    "name": "TimedInputWaitTask",
+    "file": "src/task_constructors.c"
+  },
+  {
+    "addr": "08005498",
+    "size": 104,
+    "name": "StartBitWait",
+    "file": "src/task_constructors.c"
+  },
+  {
+    "addr": "08005500",
+    "size": 48,
+    "name": "BitWaitTask",
+    "file": "src/task_constructors.c"
+  },
+  {
     "addr": "080056AC",
     "size": 116,
     "name": "CreateSoundFadeTask",

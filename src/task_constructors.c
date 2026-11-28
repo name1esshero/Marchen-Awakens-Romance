@@ -5,7 +5,9 @@
 #include "gba/types.h"
 
 #include "dialogue.h"
+#include "bitset.h"
 #include "input.h"
+#include "runtime_misc.h"
 #include "runtime_state.h"
 #include "rom_section.h"
 #include "task_constructors.h"
@@ -93,6 +95,32 @@ struct InputWaitTask
     s16 inputSlot;
     u16 keyMask;
 };
+
+struct TimedInputWaitData
+{
+    s32 framesLeft;
+    s16 inputSlot;
+    u16 keyMask;
+};
+
+struct TimedInputWaitTask
+{
+    u8 unknown00[24];
+    s32 *completion;
+    u8 unknown1C[4];
+    struct TimedInputWaitData data;
+};
+
+struct BitWaitTask
+{
+    u8 unknown00[24];
+    s32 *completion;
+    u8 unknown1C[4];
+    u32 bit;
+    const u8 *bits;
+};
+
+#define TIMED_INPUT_WAIT_FAILED 0x7FFF
 
 struct MapCoordinateTask
 {
@@ -207,6 +235,8 @@ union RuntimeTask69DB4State
 
 static void MapCoordinateTask(void *rawTask);
 static void InputWaitTask(void *rawTask);
+static void TimedInputWaitTask(void *rawTask);
+static void BitWaitTask(void *rawTask);
 
 /** Schedule an asynchronous VRAM fill on the aux task manager.
  * @param destination VRAM address to fill.
@@ -256,6 +286,108 @@ AT("000053B4") static void InputWaitTask(void *rawTask)
         FinishTask(rawTask);
     }
 }
+
+/**
+ * @brief Schedule a key wait that also ends after a frame limit.
+ * @param frames Frames to wait; zero marks the result complete immediately.
+ * @param inputSlot Key-input state slot to inspect.
+ * @param keyMask Keys that end the wait early.
+ * @param result Optional task completion word.
+ * @return 1, or 0x7FFF when the task cannot be created.
+ */
+AT("000053E4") s32 CreateTimedInputWaitTask(s32 frames, s32 inputSlot,
+                                             s32 keyMask, s32 *result)
+{
+    u8 *task;
+    u8 *state;
+
+    if (RuntimeReturnArgument(frames) == 0)
+    {
+        if (result != 0)
+            *result = -1;
+        goto done;
+    }
+    task = CreateTask(&gMainTaskManager, TimedInputWaitTask, 0, result,
+                      sizeof(struct TimedInputWaitData));
+    if (task == 0)
+        goto failed;
+    state = task + 32;
+    *(s32 *)(task + 32) = RuntimeReturnArgument(frames);
+    *(u16 *)(state + 4) = inputSlot;
+    *(u16 *)(state + 6) = keyMask;
+    ScriptAddPendingTasks(1);
+done:
+    return 1;
+failed:
+    return TIMED_INPUT_WAIT_FAILED;
+}
+
+/** Count down, and complete the script wait when time runs out or one of
+ * the requested keys is pressed. */
+AT("00005458") static void TimedInputWaitTask(void *rawTask)
+{
+    struct TimedInputWaitTask *task = rawTask;
+    struct TimedInputWaitData *data = &task->data;
+
+    if (--task->data.framesLeft < 0
+     || KeyInputConsumePressed(data->keyMask, data->inputSlot))
+    {
+        ScriptCompletePendingTasks(1);
+        if (task->completion != 0)
+            *task->completion = -1;
+        FinishTask(rawTask);
+    }
+}
+AT("00005458") const u8 TimedInputWaitTaskTail[2] = {0, 0};
+
+/**
+ * @brief Report a bit and, if requested, wait for the script until it clears.
+ * @param bit Bit index in @p bits.
+ * @param bits Bitset to test.
+ * @param out Receives the bit's state (zero when clear).
+ * @param wait Nonzero to create a task that waits while the bit is set.
+ * @param result Optional task completion word.
+ */
+AT("00005498") void StartBitWait(u32 bit, const u8 *bits, s32 *out, s32 wait,
+                                  s32 *result)
+{
+    void (*callback)(void *);
+    struct BitWaitTask *task;
+
+    *out = *(const s8 *)bits;
+    if (BitTest(bits, bit) == 0)
+    {
+        *out = 0;
+        return;
+    }
+    if (wait == 0)
+    {
+        *out = BitTest(bits, bit);
+        return;
+    }
+    task = (struct BitWaitTask *)CreateTask(&gMainTaskManager,
+                                            callback = BitWaitTask, 0, result,
+                                            sizeof(u32) + sizeof(const u8 *));
+    task->bits = bits;
+    task->bit = bit;
+    ScriptAddPendingTasks(1);
+    callback(task);
+}
+
+/** Complete the script wait once the watched bit clears. */
+AT("00005500") static void BitWaitTask(void *rawTask)
+{
+    struct BitWaitTask *task = rawTask;
+
+    if (BitTest(task->bits, task->bit) == 0)
+    {
+        ScriptCompletePendingTasks(1);
+        if (task->completion != 0)
+            *task->completion = -1;
+        FinishTask(rawTask);
+    }
+}
+AT("00005500") const u8 BitWaitTaskTail[2] = {0, 0};
 
 /**
  * @brief Create a large scene child task and bind it to its parent work block.

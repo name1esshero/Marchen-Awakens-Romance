@@ -120,6 +120,55 @@ int main(void)
         assert(*(s32 *)(task + 44) == 34 && task[52] == 0x34 && task[53] == 0);
         assert(pending == 4 && callbackRuns == 3);
     }
+
+    {
+        s32 completion = 0, out;
+        static u8 bits[4];
+        pending = 0;
+        returnArgumentCalls = 0;
+        assert(CreateTimedInputWaitTask(0, 1, 2, &completion) == 1 && completion == -1);
+        assert(CreateTimedInputWaitTask(3, 2, KEY_A, &completion) == 1 && pending == 1);
+        assert(lastCallback == (void *)TimedInputWaitTask && returnArgumentCalls == 3);
+        assert(*(s32 *)(taskStorage.bytes + 32) == 3);
+        assert(*(s16 *)(taskStorage.bytes + 36) == 2 && *(u16 *)(taskStorage.bytes + 38) == KEY_A);
+        /* The callback is checked through its struct (host pointers are wider
+         * than the target's, so the constructor's raw offsets differ). */
+        {
+            struct TimedInputWaitTask *wait = (struct TimedInputWaitTask *)taskStorage.bytes;
+            memset(taskStorage.bytes, 0, sizeof(taskStorage.bytes));
+            wait->completion = &completion;
+            wait->data.framesLeft = 3;
+            wait->data.inputSlot = 2;
+            wait->data.keyMask = KEY_A;
+            completion = 0;
+            TimedInputWaitTask(taskStorage.bytes);
+            assert(finishes == 0 && lastKeySlot == 2 && lastKeyMask == KEY_A && wait->data.framesLeft == 2);
+            keysPressed = 1;
+            TimedInputWaitTask(taskStorage.bytes);
+            assert(finishes == 1 && completed == 1 && completion == -1);
+            keysPressed = 0;
+            wait->data.framesLeft = 0;
+            TimedInputWaitTask(taskStorage.bytes);
+            assert(finishes == 2);
+        }
+        failCreate = 1;
+        assert(CreateTimedInputWaitTask(5, 0, 0, 0) == 0x7FFF);
+        failCreate = 0;
+
+        bits[0] = 0x81;
+        StartBitWait(1, bits, &out, 1, 0);
+        assert(out == 0);
+        StartBitWait(0, bits, &out, 0, 0);
+        assert(out == 1);
+        callbackRuns = 0;
+        pending = 0;
+        StartBitWait(7, bits, &out, 1, &completion);
+        assert(out == (s8)0x81 && pending == 1 && lastCallback == (void *)BitWaitTask);
+        assert(finishes == 2);
+        bits[0] = 0;
+        BitWaitTask(taskStorage.bytes);
+        assert(finishes == 3);
+    }
     return 0;
 }
 '''
@@ -134,14 +183,15 @@ class RecoveredLeafHelperTests(unittest.TestCase):
             '#include "gba/io_reg.h"',
             '#include "map_generation.h"',
             'u8 *gSecondaryRuntime;',
-            'static int flag425A, pending, callbackRuns;',
+            'static int flag425A, pending, callbackRuns, failCreate;',
             's32 GameStateGetField425A(void) { return flag425A; }',
             'static union { u32 align; u8 bytes[128]; } taskStorage;',
             'static void *lastManager, *lastCallback; static s32 *lastResult; static u32 lastSize;',
             'u8 *CreateTask(void *m, void *cb, u32 q, s32 *r, u32 size) {'
             ' lastManager = m; lastCallback = cb; lastResult = r; lastSize = size; (void)q;'
-            ' memset(taskStorage.bytes, 0, sizeof(taskStorage.bytes)); return taskStorage.bytes; }',
+            ' if (failCreate) return 0; memset(taskStorage.bytes, 0, sizeof(taskStorage.bytes)); return taskStorage.bytes; }',
             'void ScriptAddPendingTasks(s32 count) { pending += count; }',
+            'static u8 gMainTaskManager;',
             'static void Run(void *task) { assert(task == taskStorage.bytes); callbackRuns++; }',
             'void sub_0800DD6C(void *t) { Run(t); } void sub_0800E1BC(void *t) { Run(t); }',
             'void sub_0800F350(void *t) { Run(t); } void sub_0800F6AC(void *t) { Run(t); }',
@@ -153,6 +203,23 @@ class RecoveredLeafHelperTests(unittest.TestCase):
                 'CREATE_RUNNING_TASK_3', 'CREATE_RUNNING_TASK_7']),
             extract_invocations('src/task_constructors.c', 'CREATE_RUNNING_TASK_[37]'),
             extract_function('src/task_constructors.c', 'CreateTaskE994'),
+            'static int returnArgumentCalls, keysPressed, finishes, completed;',
+            'static u32 lastKeySlot; static u16 lastKeyMask;',
+            'u32 RuntimeReturnArgument(u32 value) { returnArgumentCalls++; return value; }',
+            'u32 KeyInputConsumePressed(u16 mask, u32 slot) { lastKeyMask = mask; lastKeySlot = slot; return keysPressed; }',
+            'u32 BitTest(const u8 *bits, u32 index) { return (bits[index >> 3] >> (index & 7)) & 1; }',
+            'void ScriptCompletePendingTasks(u32 count) { completed += count; }',
+            'void FinishTask(void *task) { (void)task; finishes++; }',
+            '#define KEY_A 1',
+            extract_struct('src/task_constructors.c', 'TimedInputWaitData'),
+            extract_struct('src/task_constructors.c', 'TimedInputWaitTask'),
+            extract_struct('src/task_constructors.c', 'BitWaitTask'),
+            '#define TIMED_INPUT_WAIT_FAILED 0x7FFF',
+            'static void TimedInputWaitTask(void *rawTask); static void BitWaitTask(void *rawTask);',
+            extract_function('src/task_constructors.c', 'CreateTimedInputWaitTask'),
+            extract_function('src/task_constructors.c', 'TimedInputWaitTask'),
+            extract_function('src/task_constructors.c', 'StartBitWait'),
+            extract_function('src/task_constructors.c', 'BitWaitTask'),
             extract_defines('src/runtime_objects.c', [
                 'ACTOR_RECORD_SIZE', 'ACTOR_RECORD_HEADER_OFFSET',
                 'ACTOR_PART_RECORD_SIZE', 'ACTOR_PART_RECORDS_OFFSET',

@@ -4610,3 +4610,27 @@ starts at +0x310 with an unknown halfword before the pair. The earlier
 evidence requires a union, not a word member. The next pair
 (0x0801DC3C/0x0801DC9C, a three-value interpolation into a sub-record at
 +0x168) is a different shape and was not attempted.
+
+## Script wait tasks (0x080053E4..0x08005530)
+
+Two constructor/callback pairs after `InputWaitTask` now match in
+`task_constructors.c`:
+
+- `CreateTimedInputWaitTask` / `TimedInputWaitTask`: like
+  `CreateInputWaitTask`, but the task also ends after a frame count
+  (stored through `RuntimeReturnArgument`); zero frames completes at once,
+  and a failed task creation returns 0x7FFF. It was `sub_080053E4`, reached
+  from `ScriptNativeStartTask053E4`.
+- `StartBitWait` / `BitWaitTask`: report one bit of a bitset and, when
+  asked, keep the script waiting until the bit clears (the callback runs
+  once immediately through `_call_via_r5`). It was `sub_08005498`, used by
+  `ScriptNativeSetCrtFade` on the game-state buffer at +0x3F38.
+
+Shapes that mattered: the constructor keeps `state = task + 32` live across
+the second `RuntimeReturnArgument` call (as `CreateFieldCommandTask` does),
+which moves the key mask into r8; the success return precedes the 0x7FFF
+failure block (`goto done/failed`); the timed callback reads the countdown
+as `task->data.framesLeft` but the key fields through a separate `data`
+pointer; and the bit-wait constructor assigns its callback inside the
+`CreateTask` argument so the manager literal loads first. Both callbacks
+end with a two-byte zero tail.

@@ -23,13 +23,10 @@ extern const char gSceneNcdExtension[];
 extern u8 gIwramBase[];
 extern u8 gCrtFadeValueOffset[];
 
-extern s32 sub_080053E4(s32 first, s32 second, s32 third, s32 mode);
 extern s32 sub_08006E88(s32 value);
 extern s32 SpriteResourceFindGroup(s32 type, const char *name);
 extern void sub_08005530(s32 first, s32 second, s32 third, s32 fourth,
                          s32 fifth, s32 sixth);
-extern void sub_08005498(s32 first, void *fadeBuffer, s32 *result,
-                         s32 fadeValue, s32 mode);
 extern struct EngineTask *StartSongWithTransition(u32 playerIndex,
                                                   u32 songIndex,
                                                   u32 *completion);
@@ -48,12 +45,13 @@ AT("00005B34") s32 ScriptNativeStartTask05378(u32 count, const s32 *args,
     return CreateInputWaitTask(args[0], args[1], 0);
 }
 
-/** Native script command: forward to sub_080053E4() with mode fixed to 0.
+/** Native script command: wait at most args[0] frames for keys args[2] in
+ * input slot args[1] (CreateTimedInputWaitTask() with no completion word).
  * @return The delegated call's status. */
 AT("00005B44") s32 ScriptNativeStartTask053E4(u32 count, const s32 *args,
                                                s32 *result)
 {
-    return sub_080053E4(args[0], args[1], args[2], 0);
+    return CreateTimedInputWaitTask(args[0], args[1], args[2], 0);
 }
 
 /** Native script command: forward to GameStateTestFlagsAC().
@@ -146,7 +144,7 @@ AT("00005C14") s32 ScriptNativeStartTask05530(u32 count, const s32 *args,
 AT("00005C38") s32 ScriptNativeSetCrtFade(u32 count, const s32 *args,
                                           s32 *result)
 {
-    sub_08005498(0, GameStateGetBuffer3F38(), result, args[0], 0);
+    StartBitWait(0, GameStateGetBuffer3F38(), result, args[0], 0);
     return SCRIPT_CONTINUE;
 }
 
