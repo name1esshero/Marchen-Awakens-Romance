@@ -4697,6 +4697,14 @@ field objects: `struct FieldObjectRecord` in `task_constructors.c` names a
   creates a task that holds the script while the bit (or any bit, for -1)
   stays set. The `bit != -1` test comes first in the ROM's layout.
 
+The same constructor exists for two more object collections:
+`CreateRecord1190BusyWaitTask` (0x0800F898, busy bits at +0x12 of the
+`GameStateGetRecord1190` records, task manager +0x60) and
+`CreateRecord0B90BusyWaitTask` (0x08011340, +0x1A of the
+`GameStateGetRecord0B90` records). All three now come from one
+`CREATE_BUSY_WAIT_TASK` macro; their callbacks (`sub_0800F910`,
+`sub_080113B8`) have the same shape and blocker as `sub_0800E4BC`.
+
 Its callback, `sub_0800E4BC`, stays in assembly: when the masked busy bits
 are zero, agbcc keeps that zero in a saved register and reuses it for the
 later `*busy = 0` store, while the ROM materializes a fresh zero (one more

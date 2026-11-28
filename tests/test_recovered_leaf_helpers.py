@@ -211,6 +211,17 @@ int main(void)
         assert(finishes == 1 && spriteResetCount == 1 && heapFreeCount == 1);
         assert(record->active == 0 && record->sprite == 0 && record->scaleX == 0x100 && record->scaleY == 0x100);
         assert(record->visibility == 3 && record->busyBits == 0);
+
+        /* The other two collections test their own busy-bit offsets. */
+        *(u16 *)(records1190[1] + 0x12) = 2;
+        *(u16 *)(records0B90[3] + 0x1A) = 8;
+        assert(CreateRecord1190BusyWaitTask(1, 1, 0, &busy, 0) == 0 && busy == 2);
+        assert(CreateRecord0B90BusyWaitTask(3, 3, 0, &busy, 0) == 0 && busy == 8);
+        busyWaitRuns = 0;
+        CreateRecord1190BusyWaitTask(1, 1, 1, &busy, 0);
+        assert(busyWaitRuns == 10 && lastManager == secondary.bytes + 96);
+        CreateRecord0B90BusyWaitTask(3, 3, 1, &busy, 0);
+        assert(busyWaitRuns == 110 && lastManager == secondary.bytes + 64);
         (void)spriteResets; (void)heapFrees;
     }
     return 0;
@@ -273,17 +284,25 @@ class RecoveredLeafHelperTests(unittest.TestCase):
             extract_struct('src/task_constructors.c', 'FieldObjectRecord'),
             '#define FIELD_OBJECT_SCALE_ONE 0x100',
             '#define FIELD_OBJECT_VISIBILITY_DEFAULT 3',
-            '#define FIELD_OBJECT_BUSY_WAIT_STATE_SIZE 12',
+            extract_defines('src/task_constructors.c', [
+                'BUSY_WAIT_TASK_STATE_SIZE', 'FIELD_OBJECT_BUSY_BITS_OFFSET',
+                'RECORD_1190_BUSY_BITS_OFFSET', 'RECORD_0B90_BUSY_BITS_OFFSET',
+                'CREATE_BUSY_WAIT_TASK']),
             'static struct FieldObjectRecord fieldObjects[4];',
             'static int busyWaitRuns, spriteResetCount, heapFreeCount;',
             'void *GameStateGetRecord610(u32 index) { return &fieldObjects[index]; }',
             'void sub_0800E4BC(void *task) { (void)task; busyWaitRuns++; }',
+            'void sub_0800F910(void *task) { (void)task; busyWaitRuns += 10; }',
+            'void sub_080113B8(void *task) { (void)task; busyWaitRuns += 100; }',
+            'static u8 records1190[4][20], records0B90[4][28];',
+            'u8 *GameStateGetRecord1190(u32 index) { return records1190[index]; }',
+            'void *GameStateGetRecord0B90(u32 index) { return records0B90[index]; }',
             'void SpriteAuxiliaryReset(void *state) { (void)state; spriteResetCount++; }',
             'void HeapFree(void *heap, void *p) { assert(heap == 0 && p != 0); heapFreeCount++; }',
             'void CpuFill(void *d, u32 size, u32 value) { memset(d, value, size); }',
             'static void FieldObjectReleaseTask(void *rawTask);',
             extract_function('src/task_constructors.c', 'FieldObjectReleaseTask'),
-            extract_function('src/task_constructors.c', 'CreateFieldObjectBusyWaitTask'),
+            extract_invocations('src/task_constructors.c', 'CREATE_BUSY_WAIT_TASK'),
             extract_defines('src/runtime_objects.c', [
                 'ACTOR_RECORD_SIZE', 'ACTOR_RECORD_HEADER_OFFSET',
                 'ACTOR_PART_RECORD_SIZE', 'ACTOR_PART_RECORDS_OFFSET',

@@ -62,6 +62,8 @@ extern void sub_08076C5C(void *task);
 extern void sub_08077584(void *task);
 static void FieldObjectReleaseTask(void *rawTask);
 extern void sub_0800E4BC(void *task);
+extern void sub_0800F910(void *task);
+extern void sub_080113B8(void *task);
 extern void sub_0800E6D8(void *task);
 extern void sub_0800ED5C(void *task);
 extern void sub_0800DD6C(void *task);
@@ -119,7 +121,10 @@ struct FieldObjectRecord
 
 #define FIELD_OBJECT_SCALE_ONE 0x100
 #define FIELD_OBJECT_VISIBILITY_DEFAULT 3
-#define FIELD_OBJECT_BUSY_WAIT_STATE_SIZE 12
+#define BUSY_WAIT_TASK_STATE_SIZE 12
+#define FIELD_OBJECT_BUSY_BITS_OFFSET 0x1A
+#define RECORD_1190_BUSY_BITS_OFFSET 0x12
+#define RECORD_0B90_BUSY_BITS_OFFSET 0x1A
 
 struct TimedInputWaitData
 {
@@ -928,43 +933,50 @@ AT("0000D924") static void FieldObjectReleaseTask(void *rawTask)
 }
 AT("0000D924") const u8 FieldObjectReleaseTaskTail[2] = {0, 0};
 
-/**
- * @brief Report or wait on a field object's busy bits.
- * @param index Field object record.
- * @param bit Busy bit to test, or -1 for any.
- * @param wait Zero to report immediately; otherwise create a task
- *             (sub_0800E4BC) that holds the script until the bits clear.
- * @param busy Optional output: the tested bit(s), or 1/0 while waiting.
- * @param result Optional task completion word.
- * @return The task, or NULL when reporting immediately.
+/*
+ * Report or wait on an object's busy bits. Each object collection has its own
+ * constructor: with @wait zero it reports the tested bit through @busy and
+ * returns NULL; otherwise it creates a 12-byte task running @callback, which
+ * holds the script until the bit (or any bit, for -1) clears.
  */
-AT("0000E444") u8 *CreateFieldObjectBusyWaitTask(s32 index, s32 bit, s32 wait,
-                                                  u32 *busy, s32 *result)
-{
-    struct FieldObjectRecord *record = GameStateGetRecord610(index);
-    u8 *task;
-    u8 *state;
+#define CREATE_BUSY_WAIT_TASK(address, name, getRecord, busyBits, manager,     \
+                              callback)                                         \
+AT(address) u8 *name(s32 index, s32 bit, s32 wait, u32 *busy, s32 *result)      \
+{                                                                               \
+    u8 *record = (u8 *)getRecord(index);                                        \
+    u8 *task;                                                                   \
+    u8 *state;                                                                  \
+                                                                                \
+    if (wait == 0)                                                              \
+    {                                                                           \
+        if (busy != 0)                                                          \
+            *busy = *(u16 *)(record + (busyBits)) & (1 << bit);                 \
+        return 0;                                                               \
+    }                                                                           \
+    task = CreateTask((manager), callback, 0, result,                           \
+                      BUSY_WAIT_TASK_STATE_SIZE);                               \
+    state = task + 32;                                                          \
+    *(s32 *)(task + 32) = index;                                                \
+    if (bit != -1)                                                              \
+        *(s32 *)(state + 4) = 1 << bit;                                         \
+    else                                                                        \
+        *(s32 *)(state + 4) = bit;                                              \
+    *(u32 **)(state + 8) = busy;                                                \
+    callback(task);                                                             \
+    ScriptAddPendingTasks(1);                                                   \
+    return task;                                                                \
+}                                                                               \
+AT(address) const u8 name##Tail[2] = {0, 0};
 
-    if (wait == 0)
-    {
-        if (busy != 0)
-            *busy = record->busyBits & (1 << bit);
-        return 0;
-    }
-    task = CreateTask(gSecondaryRuntime + 64, sub_0800E4BC, 0, result,
-                      FIELD_OBJECT_BUSY_WAIT_STATE_SIZE);
-    state = task + 32;
-    *(s32 *)(task + 32) = index;
-    if (bit != -1)
-        *(s32 *)(state + 4) = 1 << bit;
-    else
-        *(s32 *)(state + 4) = bit;
-    *(u32 **)(state + 8) = busy;
-    sub_0800E4BC(task);
-    ScriptAddPendingTasks(1);
-    return task;
-}
-AT("0000E444") const u8 CreateFieldObjectBusyWaitTaskTail[2] = {0, 0};
+CREATE_BUSY_WAIT_TASK("0000E444", CreateFieldObjectBusyWaitTask,
+                      GameStateGetRecord610, FIELD_OBJECT_BUSY_BITS_OFFSET,
+                      gSecondaryRuntime + 64, sub_0800E4BC)
+CREATE_BUSY_WAIT_TASK("0000F898", CreateRecord1190BusyWaitTask,
+                      GameStateGetRecord1190, RECORD_1190_BUSY_BITS_OFFSET,
+                      gSecondaryRuntime + 96, sub_0800F910)
+CREATE_BUSY_WAIT_TASK("00011340", CreateRecord0B90BusyWaitTask,
+                      GameStateGetRecord0B90, RECORD_0B90_BUSY_BITS_OFFSET,
+                      gSecondaryRuntime + 64, sub_080113B8)
 CREATE_PENDING_TASK("0000E6A0", StartPendingFieldEffect,
                     gSecondaryRuntime + value * 32, sub_0800E6D8)
 CREATE_PENDING_TASK("0000FC90", StartPendingEffectA,

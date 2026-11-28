@@ -2010,84 +2010,12 @@ _08011332:
 _0801133C:
 	.4byte 0x00007FFF
 
-	.thumb_func
+@ 011340..0113B8 is decompiled as CreateRecord0B90BusyWaitTask(); see src/decompiled.json
+
+	.section .rom.000113B8, "ax"
+	.syntax unified
 	.thumb
-	.global sub_08011340
-sub_08011340:
-	push {r4, r5, r6, r7, lr}
-	sub sp, #4
-	adds r7, r0, #0
-	adds r5, r1, #0
-	adds r4, r2, #0
-	adds r6, r3, #0
-	.2byte 0xF7FF
-	.byte 0xBC
-	.byte 0xF9
-	cmp r4, #0
-	bne _08011366
-	cmp r6, #0
-	beq _08011362
-	ldrh r1, [r0, #26]
-	movs r0, #1
-	lsls r0, r5
-	ands r1, r0
-	str r1, [r6, #0]
-	.global _08011362
-_08011362:
-	movs r0, #0
-	b _080113AE
-	.global _08011366
-_08011366:
-	ldr r0, _08011394
-	ldr r0, [r0, #0]
-	adds r0, #64
-	ldr r1, _08011398
-	movs r2, #12
-	str r2, [sp, #0]
-	movs r2, #0
-	ldr r3, [sp, #24]
-	.2byte 0xF069
-	.4byte 0x1C04FA01
-	adds r1, r4, #0
-	adds r1, #32
-	str r7, [r4, #32]
-	movs r0, #1
-	negs r0, r0
-	cmp r5, r0
-	beq _0801139C
-	movs r0, #1
-	lsls r0, r5
-	str r0, [r1, #4]
-	b _0801139E
-	.byte 0x00
-	.byte 0x00
-	.global _08011394
-_08011394:
-	.4byte 0x03004020  @ IWRAM+0x4020
-	.global _08011398
-_08011398:
-	.4byte 0x080113B9  @ ROM+0x113B9
-	.global _0801139C
-_0801139C:
-	str r5, [r1, #4]
-	.global _0801139E
-_0801139E:
-	str r6, [r1, #8]
-	adds r0, r4, #0
-	bl sub_080113B8
-	movs r0, #1
-	.2byte 0xF06D
-	.byte 0x3A
-	.byte 0xF8
-	adds r0, r4, #0
-	.global _080113AE
-_080113AE:
-	add sp, #4
-	pop {r4, r5, r6, r7}
-	pop {r1}
-	bx r1
-	.byte 0x00
-	.byte 0x00
+
 
 	.thumb_func
 	.thumb

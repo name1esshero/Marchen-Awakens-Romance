@@ -30,7 +30,8 @@ extern u8 *CreateFieldObjectBusyWaitTask(s32 index, s32 bit, s32 wait, u32 *busy
                                          s32 *result);
 
 extern void sub_08010E44(s32, s32, s32, s32, s32, s32, s32);
-extern void sub_08011340(s32, s32, s32, s32 *, s32);
+extern u8 *CreateRecord0B90BusyWaitTask(s32 index, s32 bit, s32 wait, u32 *busy,
+                                        s32 *result);
 
 extern void sub_0800EB18(s32, s32, s32, s32, s32, s32, s32, s32);
 extern void CreateFieldEffectTask(s32, s32, s32, s32, s32, s32, s32);
@@ -44,7 +45,8 @@ extern char *strupr(char *);
 extern u8 *RuntimeGetActorRecord(s32, s32);
 extern void sub_0800F4C8(s32, s32, s32, s32, s32, s32, s32);
 extern void sub_0800F758(s32, s32, s32 *, s32);
-extern void sub_0800F898(s32, s32, s32, s32 *, s32);
+extern u8 *CreateRecord1190BusyWaitTask(s32 index, s32 bit, s32 wait, u32 *busy,
+                                        s32 *result);
 extern void sub_08011554(s32, s32, s32, s32, s32, s32, s32);
 extern void sub_08011174(s32, s32, s32 *, s32);
 
@@ -212,7 +214,7 @@ AT("00011F9C") s32 ScriptNativeSpriteEffect(u32 count, const s32 *args, s32 *res
  * publishing the result through the VM's result slot. @return Always 1. */
 AT("00011FC4") s32 ScriptNativeSpriteCommand(u32 count, const s32 *args, s32 *result)
 {
-    sub_08011340(args[0], args[1], args[2], result, 0);
+    CreateRecord0B90BusyWaitTask(args[0], args[1], args[2], (u32 *)result, 0);
     return 1;
 }
 
@@ -337,7 +339,7 @@ AT("0001217C") s32 ScriptNativeEffectCStartFull(u32 count, const s32 *args, s32 
  * the result through the VM's result slot. @return Always 1. */
 AT("000121A4") s32 ScriptNativeEffectCCommand(u32 count, const s32 *args, s32 *result)
 {
-    sub_0800F898(args[0], args[1], args[2], result, 0);
+    CreateRecord1190BusyWaitTask(args[0], args[1], args[2], (u32 *)result, 0);
     return 1;
 }
 

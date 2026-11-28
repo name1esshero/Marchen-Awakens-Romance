@@ -2316,6 +2316,12 @@
     "file": "src/task_constructors.c"
   },
   {
+    "addr": "0800F898",
+    "size": 120,
+    "name": "CreateRecord1190BusyWaitTask",
+    "file": "src/task_constructors.c"
+  },
+  {
     "addr": "0800F96C",
     "size": 40,
     "name": "GameStateClearBlock413C",
@@ -2398,6 +2404,12 @@
     "size": 76,
     "name": "ScriptSpriteSelect",
     "file": "src/script_sprite.c"
+  },
+  {
+    "addr": "08011340",
+    "size": 120,
+    "name": "CreateRecord0B90BusyWaitTask",
+    "file": "src/task_constructors.c"
   },
   {
     "addr": "08011414",

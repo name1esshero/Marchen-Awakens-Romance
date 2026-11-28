@@ -14555,84 +14555,12 @@ _0800F882:
 _0800F894:
 	.4byte 0x00007FFF
 
-	.thumb_func
+@ 00F898..00F910 is decompiled as CreateRecord1190BusyWaitTask(); see src/decompiled.json
+
+	.section .rom.0000F910, "ax"
+	.syntax unified
 	.thumb
-	.global sub_0800F898
-sub_0800F898:
-	push {r4, r5, r6, r7, lr}
-	sub sp, #4
-	adds r7, r0, #0
-	adds r5, r1, #0
-	adds r4, r2, #0
-	adds r6, r3, #0
-	.2byte 0xF7FF
-	.byte 0x12
-	.byte 0xFC
-	cmp r4, #0
-	bne _0800F8BE
-	cmp r6, #0
-	beq _0800F8BA
-	ldrh r1, [r0, #18]
-	movs r0, #1
-	lsls r0, r5
-	ands r1, r0
-	str r1, [r6, #0]
-	.global _0800F8BA
-_0800F8BA:
-	movs r0, #0
-	b _0800F906
-	.global _0800F8BE
-_0800F8BE:
-	ldr r0, _0800F8EC
-	ldr r0, [r0, #0]
-	adds r0, #96
-	ldr r1, _0800F8F0
-	movs r2, #12
-	str r2, [sp, #0]
-	movs r2, #0
-	ldr r3, [sp, #24]
-	.2byte 0xF06A
-	.4byte 0x1C04FF55
-	adds r1, r4, #0
-	adds r1, #32
-	str r7, [r4, #32]
-	movs r0, #1
-	negs r0, r0
-	cmp r5, r0
-	beq _0800F8F4
-	movs r0, #1
-	lsls r0, r5
-	str r0, [r1, #4]
-	b _0800F8F6
-	.byte 0x00
-	.byte 0x00
-	.global _0800F8EC
-_0800F8EC:
-	.4byte 0x03004020  @ IWRAM+0x4020
-	.global _0800F8F0
-_0800F8F0:
-	.4byte 0x0800F911  @ ROM+0xF911
-	.global _0800F8F4
-_0800F8F4:
-	str r5, [r1, #4]
-	.global _0800F8F6
-_0800F8F6:
-	str r6, [r1, #8]
-	adds r0, r4, #0
-	bl sub_0800F910
-	movs r0, #1
-	.2byte 0xF06E
-	.byte 0x8E
-	.byte 0xFD
-	adds r0, r4, #0
-	.global _0800F906
-_0800F906:
-	add sp, #4
-	pop {r4, r5, r6, r7}
-	pop {r1}
-	bx r1
-	.byte 0x00
-	.byte 0x00
+
 
 	.thumb_func
 	.thumb
