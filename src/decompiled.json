@@ -14,7 +14,7 @@
   {
     "addr": "08001630",
     "size": 12,
-    "name": "InitializeMainRuntime",
+    "name": "SerialIntr",
     "file": "src/simple_adapters.c"
   },
   {
@@ -282,6 +282,60 @@
     "file": "src/palette_tasks.c"
   },
   {
+    "addr": "080046B0",
+    "size": 168,
+    "name": "MultiSioInit",
+    "file": "src/multi_sio.c"
+  },
+  {
+    "addr": "08004758",
+    "size": 84,
+    "name": "MultiSioStop",
+    "file": "src/multi_sio.c"
+  },
+  {
+    "addr": "080047AC",
+    "size": 148,
+    "name": "MultiSioStart",
+    "file": "src/multi_sio.c"
+  },
+  {
+    "addr": "08004840",
+    "size": 128,
+    "name": "MultiSioStopTransfer",
+    "file": "src/multi_sio.c"
+  },
+  {
+    "addr": "080048C0",
+    "size": 308,
+    "name": "MultiSioMain",
+    "file": "src/multi_sio.c"
+  },
+  {
+    "addr": "080049F4",
+    "size": 88,
+    "name": "MultiSioSendDataSet",
+    "file": "src/multi_sio.c"
+  },
+  {
+    "addr": "08004A4C",
+    "size": 188,
+    "name": "MultiSioRecvDataCheck",
+    "file": "src/multi_sio.c"
+  },
+  {
+    "addr": "08004B08",
+    "size": 156,
+    "name": "MultiSioBeginFrame",
+    "file": "src/multi_sio.c"
+  },
+  {
+    "addr": "08004BA4",
+    "size": 284,
+    "name": "MultiSioIntr",
+    "file": "src/multi_sio.c"
+  },
+  {
     "addr": "08004CC0",
     "size": 16,
     "name": "SioGetPlayerId",
@@ -290,13 +344,13 @@
   {
     "addr": "08004CD0",
     "size": 12,
-    "name": "RuntimeGetByte4014",
+    "name": "MultiSioGetType",
     "file": "src/runtime_accessors.c"
   },
   {
     "addr": "08004D90",
     "size": 24,
-    "name": "RuntimeTestFlag",
+    "name": "MultiSioTestRecvSuccess",
     "file": "src/runtime_accessors.c"
   },
   {
@@ -308,7 +362,7 @@
   {
     "addr": "08004E04",
     "size": 32,
-    "name": "RuntimeGetOptionalField130",
+    "name": "MultiSioGetStatus",
     "file": "src/runtime_core.c"
   },
   {
@@ -326,7 +380,7 @@
   {
     "addr": "08004E6C",
     "size": 28,
-    "name": "RuntimeReleaseField17C",
+    "name": "RuntimeExchangeLinkData",
     "file": "src/runtime_core.c"
   },
   {
@@ -410,7 +464,7 @@
   {
     "addr": "08005064",
     "size": 16,
-    "name": "RuntimeGetByte4014U8",
+    "name": "MultiSioGetTypeU8",
     "file": "src/runtime_core.c"
   },
   {
@@ -428,7 +482,7 @@
   {
     "addr": "08005094",
     "size": 20,
-    "name": "RuntimeTestFlagU8",
+    "name": "MultiSioTestRecvSuccessU8",
     "file": "src/runtime_leaf.c"
   },
   {

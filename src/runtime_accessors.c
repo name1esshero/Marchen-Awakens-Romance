@@ -87,20 +87,20 @@ AT("00004CC0") u32 SioGetPlayerId(void)
 {
  return (*(volatile u32 *)0x04000128<<26)>>30;
 }
-/** @return The byte pointed to by the pointer stored at fixed IWRAM slot
- * gLinkRuntime. See RuntimeGetByte4014U8() for the narrowed wrapper. */
-AT("00004CD0") u32 RuntimeGetByte4014(void)
+/** @return The link role, MULTI_SIO_TYPE_PARENT or MULTI_SIO_TYPE_CHILD.
+ * See MultiSioGetTypeU8() for the narrowed wrapper. */
+AT("00004CD0") u32 MultiSioGetType(void)
 {
- return *gLinkRuntime;
+ return gMultiSioArea->type;
 }
-/** Return the selected bit mask from the primary runtime's flag byte. */
-AT("00004D90") u32 RuntimeTestFlag(u32 bit)
+/** @return Nonzero when @p player's packet passed this frame's checksum. */
+AT("00004D90") u32 MultiSioTestRecvSuccess(u32 player)
 {
- u32 index=(u8)bit;
- u8 *runtime=gLinkRuntime;
+ u32 index=(u8)player;
+ struct MultiSioArea *area=gMultiSioArea;
  u32 result=1;
  result<<=index;
- result&=runtime[3];
+ result&=area->recvSuccessFlags;
  return result;
 }
 /** Store an indexed pointer into the game state's +0x2C table. */

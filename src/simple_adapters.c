@@ -3,22 +3,23 @@
  */
 #include "gba/types.h"
 
+#include "multi_sio.h"
+
 #include "rom_section.h"
 
-extern void sub_08004BA4(void);
 extern void RuntimeSetFieldEE8(s32 value);
 extern void RuntimeSetFieldEE9(s32 value);
 extern void CpuFill(void *destination, u32 size, u32 value);
 extern void *sub_08070EA0(s32 index);
 extern s32 sub_08080BC8(s32 arg0, s32 arg1, void *handler);
 
-/** Zero-argument entry point that forwards to the shared init routine. */
+/** Serial interrupt entry in the IRQ handler table; runs the link library. */
 AT("00001630")
-void InitializeMainRuntime(void)
+void SerialIntr(void)
 {
-    sub_08004BA4();
+    MultiSioIntr();
 }
-AT("00001630") const u8 InitializeMainRuntimeTail[2] = {0};
+AT("00001630") const u8 SerialIntrTail[2] = {0};
 
 /** Clear both status bytes at runtime offsets 0xEE8 and 0xEE9. */
 AT("00007678")

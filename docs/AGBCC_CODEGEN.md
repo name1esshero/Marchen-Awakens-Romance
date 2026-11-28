@@ -946,3 +946,42 @@ the store becomes `ldrh`, `orr` with that register, `strh`, which looks like
 runtime rooms this way. Before inventing a bitfield or a volatile field to
 explain an `ldrh`/`orr`/`strh` of all-ones, check whether the store is in a
 loop and try the plain assignment.
+
+### A missing record type can be the whole register-allocation problem
+
+`LinkBuildSendPacket` (0x080049F4) was deferred because every `u16 *`
+spelling swapped its root and checksum registers. It is the SDK's
+`MultiSioSendDataSet`, and its buffers are `struct MultiSioPacket *` with a
+four-byte header before the data. Writing `packet->data` instead of
+`packet + 2` matched it and its receive-side sibling without other changes.
+When a pointer is consistently advanced by a fixed header size, try the
+record type before reordering statements.
+
+### A volatile record view adds a read before a member store
+
+agbcc emits an `ldrh` of the member before storing to a plain `u16` member
+of a `volatile struct` whose other members are bitfields. The MultiSio
+routines store SIOMLT_SEND through SIOCNT+2 with no such read, and clear the
+SIOCNT IRQ bit with a byte read-modify-write of SIOCNT+1, the bitfield store
+`ifEnable = 0`. Both match through the SDK's ordinary (non-volatile)
+`SioMultiCnt` pointer view. A separate halfword register macro for SIOMLT_SEND
+instead loads a second literal. Use the ROM's access pattern to decide whether
+the original reached a register through a volatile scalar or a record view.
+
+### `x | (c ? K : 0)` is distributed by fold, so OR-chain order matters
+
+For `a | (c ? K : 0)` agbcc's `fold` rewrites the conditional into
+`c ? a | K : a`. Where the result feeds further ORs, the arms are expanded
+separately (`MultiSioMain`, 0x080048C0, recomputes `recv | conn << 8` in both
+arms); later conditionals become a copy plus a conditional `orr`. The
+term *order* of a flat left-associative chain therefore decides which terms
+are duplicated, and parenthesized regroupings of the same order do not help.
+When an OR of flags has duplicated arms in the ROM, enumerate the term orders
+of a plain chain first; a 42-shape tree search over two fixed orders missed
+the match that a three-term permutation found.
+
+### Copy a register block the way the ROM loads it
+
+`MultiSioIntr` reads SIOMULTI0..3 with two word loads and two word stores to
+the stack, which is `*(u64 *)buffer = *(u64 *)REG_ADDR_SIOMULTI0`. An
+eight-byte structure assignment emits `ldmia`/`stmia` instead.

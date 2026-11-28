@@ -2156,6 +2156,10 @@ to 92 or 96 bytes. Because register pins and inline assembly are forbidden by
 `PRET_STANDARDS.md`, the packet builder remains named assembly until surrounding
 link-runtime types or code expose a natural source shape that matches.
 
+**Resolved (2026-11-27):** the missing type was the SDK `MultiSioPacket`;
+the routine now matches as `MultiSioSendDataSet`. See "MultiSio link library"
+below.
+
 ## Link-transfer record reset routines
 
 The raw range at 0x08004F10..0x08004F94 contains two functions, not the two
@@ -4303,3 +4307,82 @@ system calls in three existing 32-bit harnesses). The PRET audit remains
 at 0 errors, 2 pre-existing warnings, and 20 documented exceptions.
 Provenance remains 1844/1844 mapped ranges supplied by compiled C; this
 nonmatching reconstruction does not increase that count.
+
+## MultiSio link library (0x080046B0..0x08004CC0)
+
+The nine routines between the palette code and `SioGetPlayerId` are a variant
+of the AGB SDK `MultiSio` library, now matching C in `src/multi_sio.c` (1,552
+bytes). The identification rests on three ROM facts: the SDK `CpuClear`
+idiom (a volatile zero word on the stack passed to `CpuSet` with
+`0x05000000 | words`), the timer-3-paced parent with `0xFEFE` sync halfwords,
+and the 32-byte packet with a four-byte header, 24 data bytes, and two spare
+halfwords (the SDK's `MultiSioPacket`, including `OverRunCatch`). Unlike the
+SDK, every routine reaches its state through the pointer at 0x03004014, now
+`gMultiSioArea` (formerly `gLinkRuntime`; `gPrimaryRuntime` in
+`ram_layout.json`). `RuntimeInitialize` places the 0x140-byte area at
+`gRuntimeState + 8` and stores its address at +0x148; the ROM passes that
+address in r0, so the C call now names the argument.
+
+| Address | Routine | Role |
+|---|---|---|
+| 080046B0 | `MultiSioInit` | install and clear the area, multi-player mode, serial IRQ on |
+| 08004758 | `MultiSioStop` | disable both IRQs, idle SIOCNT, clear the start flag |
+| 080047AC | `MultiSioStart` | parent: timer IRQ; child: serial IRQ |
+| 08004840 | `MultiSioStopTransfer` | role-aware counterpart of `MultiSioStart` |
+| 080048C0 | `MultiSioMain` | detect/sync/running state machine, returns the status word |
+| 080049F4 | `MultiSioSendDataSet` | build and checksum the next send packet (was `LinkBuildSendPacket`) |
+| 08004A4C | `MultiSioRecvDataCheck` | rotate buffers, verify checksums, copy good packets |
+| 08004B08 | `MultiSioBeginFrame` | parent starts an exchange; child counts idle frames |
+| 08004BA4 | `MultiSioIntr` | serial IRQ: one halfword in and out per player |
+
+Callers were renamed to match: the IRQ table entry at 0x08001630 is
+`SerialIntr` (was `InitializeMainRuntime`); 0x08004E6C is
+`RuntimeExchangeLinkData` (was `RuntimeReleaseField17C`; it calls
+`MultiSioBeginFrame` and `MultiSioMain` into the receive records at +0x17C);
+and the small accessors are `MultiSioGetType`/`MultiSioGetTypeU8` (type byte),
+`MultiSioTestRecvSuccess`/`...U8` (+3), and `MultiSioGetStatus` (+0x130, the
+former `RuntimeGetOptionalField130`). `RuntimeGetLinkActivityState` now reads
+`status` through the typed area; all of these still match.
+
+Source facts that completed the matches:
+
+- **The packet type.** `LinkBuildSendPacket` had been deferred because natural
+  C swapped its root and checksum registers. Declaring the buffer pointers as
+  `struct MultiSioPacket *` and writing `packet->data` makes both the send
+  routine and `MultiSioRecvDataCheck` match exactly; with `u16 *` buffers the
+  receive check kept a 6-byte difference in where `packet + 2` was formed
+  relative to the checksum narrowing.
+- **One pointer for the swap and the loop.** The ROM keeps the receive-buffer
+  swap temporary and the per-player packet pointer in r4. A single
+  `struct MultiSioPacket *packet` used for both jobs reproduces that; a
+  separate swap local moves the IME address and zero to r4/r3 (8 bytes off).
+- **A 32-bit checksum accumulator** narrowed once at the comparison. A `u16`
+  accumulator truncates inside the loop (116 bytes off).
+- **SIOCNT as a non-volatile `SioMultiCnt` record.** The IRQ-enable clear is a
+  byte read-modify-write of SIOCNT+1 with mask `~0x40`, which is the bitfield
+  store `ifEnable = 0`. Writing SIOMLT_SEND through a *volatile* record view
+  emits an extra `ldrh` before the store (22 bytes off); a separate
+  `REG_SIOMLT_SEND` macro loads a second literal (81 off). The SDK accesses the
+  record through an ordinary pointer, and that view matches every routine.
+- **The SIOMULTI registers are copied as one `u64`** (`ldr`/`ldr`/`str`/`str`).
+  A four-halfword struct copy emits `ldmia`/`stmia`.
+- **`MultiSioMain`'s status word is one left-to-right OR chain** beginning
+  with the parent bit:
+  `(type == PARENT ? 0x80 : 0) | recvSuccess | connected << 8 | (hardError ?
+  0x1000 : 0) | (id >= 2 ? 0x2000 : 0) | (syncCounter / 8) << 15`.
+  agbcc distributes the first conditional over the two following terms (both
+  arms recompute `recv | conn`), and turns the later ones into conditional
+  ORs. Searched first: all 42 tree shapes of the six terms in the orders
+  R-C-T-H-S-I and C-R-T-H-S-I, with `?:` and `(cond) << n` spellings (best 58
+  bytes off, exact 308-byte size), an explicit `u32 *status` pointer
+  (identical), and five statement forms with `flags` locals (71-82 off). The
+  match came from also permuting the first three terms.
+- The sync counter test is `if (syncCounter < 8) syncCounter++; else state =
+  RUNNING;` (the ROM falls through to the increment).
+
+`tests/test_multi_sio.py` maps anonymous pages at 0x03000000 and 0x04000000,
+compiles the real source on the host, and checks initialization, a
+send/receive checksum round trip (including a corrupted player), child
+interrupt reception of a full exchange, the parent's frame start and
+timer-paced send, child idle wake-up, every status bit, and start/stop
+register effects.

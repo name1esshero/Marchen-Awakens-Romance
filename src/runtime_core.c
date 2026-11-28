@@ -9,6 +9,8 @@
 #define RUNTIME_RECORD_A_OFFSET 0x14C
 #define RUNTIME_RECORD_B_OFFSET 0x164
 #define RUNTIME_RECEIVE_RECORDS_OFFSET 0x17C
+#define RUNTIME_MULTI_SIO_AREA_OFFSET 0x8
+#define RUNTIME_MULTI_SIO_POINTER_OFFSET 0x148
 #define RUNTIME_RECORD_SELECTOR_OFFSET 0x1AC
 #define RUNTIME_TRANSFER_RECORD_COUNT 2
 #define RUNTIME_GROUP_STRIDE 0x100
@@ -23,17 +25,12 @@ struct RuntimeHeader
 };
 
 extern void CpuFill(void *destination, u32 size, u32 value);
-extern void sub_080046B0(void);
-extern void sub_08004758(void);
-extern void sub_08004B08(void);
-extern void sub_080048C0(void *state);
-extern void sub_080047AC(void);
-extern void sub_08004840(void);
 extern u32 sub_08004CDC(void);
 
-#define LINK_STATE_FIELD_OFFSET 0x130
-#define LINK_STATE_CONNECTION_MASK 0x180
-#define LINK_STATE_ACTIVITY_MASK 0xE
+/* MultiSioMain() status bits: parent role or player 1 connected. */
+#define LINK_STATE_CONNECTION_MASK (MULTI_SIO_PARENT | (1 << MULTI_SIO_CONNECTED_ID_SHIFT))
+/* Receive-success bits for players 1..3. */
+#define LINK_STATE_ACTIVITY_MASK (MULTI_SIO_RECV_ID_MASK & ~1)
 
 /**
  * @brief Classify the current link-play activity state.
@@ -42,24 +39,18 @@ extern u32 sub_08004CDC(void);
  */
 AT("00004DA8") s32 RuntimeGetLinkActivityState(void)
 {
-    u8 **root;
-    u8 *runtime;
-    u32 offset;
+    struct MultiSioArea **root = &gMultiSioArea;
 
-    root = &gLinkRuntime;
-    runtime = *root;
-    offset = LINK_STATE_FIELD_OFFSET;
-
-    if ((*(u32 *)(runtime + offset) & LINK_STATE_CONNECTION_MASK) == 0)
+    if (((*root)->status & LINK_STATE_CONNECTION_MASK) == 0)
     {
         if ((s8)SioGetPlayerId() == 0)
             goto inactive;
     }
 
-    if ((*(u32 *)(*root + offset) & LINK_STATE_ACTIVITY_MASK) == 0)
+    if (((*root)->status & LINK_STATE_ACTIVITY_MASK) == 0)
         goto active;
 
-    if (*(u32 *)(*root + offset) & (1 << (u8)SioGetPlayerId()))
+    if ((*root)->status & (1 << (u8)SioGetPlayerId()))
         return 2;
 
 active:
@@ -69,18 +60,19 @@ inactive:
     return 0;
 }
 
-/** A secondary allocation is optional during early startup and teardown. */
-AT("00004E04") void *RuntimeGetOptionalField130(void)
+/** @return The last MultiSioMain() status word, or 0 before the link
+ * library has been installed. */
+AT("00004E04") u32 MultiSioGetStatus(void)
 {
-    u8 *state = gLinkRuntime;
-    void *result;
-    if (state != 0)
-        result = *(void **)(state + 0x130);
+    struct MultiSioArea *area = gMultiSioArea;
+    u32 result;
+    if (area != NULL)
+        result = area->status;
     else
         result = 0;
     return result;
 }
-AT("00004E04") const u8 RuntimeGetOptionalField130Tail[2] = {0, 0};
+AT("00004E04") const u8 MultiSioGetStatusTail[2] = {0, 0};
 
 /** One of the 24-byte records based at +0x17C in the main allocation. The
  * index arrives narrowed to 16 bits by the callers' ABI. */
@@ -118,34 +110,36 @@ AT("0000500C") void *RuntimeGetSelectedGroupRecord(s32 group)
     return records + record * sizeof(struct RuntimeHistoryEntry);
 }
 
-/** Install the main runtime allocation, zero its 0x3B0-byte block, wire up
- * its +0x148 pointer, and run the shared startup routine.
- * @param state Freshly allocated runtime block to install as the root.
- * @return Nothing. */
+/** Install the main runtime allocation, zero its 0x3B0-byte block, and
+ * initialize the link library in its embedded MultiSio area (+0x8), whose
+ * address is also kept at +0x148.
+ * @param state Freshly allocated runtime block to install as the root. */
 AT("00004E24") void RuntimeInitialize(u8 *state)
 {
     u8 **root = &gRuntimeState;
     *root = state;
     CpuFill(state, 0x3B0, 0);
     state = *root;
-    *(u8 **)(state + 0x148) = state + 8;
-    sub_080046B0();
+    *(struct MultiSioArea **)(state + RUNTIME_MULTI_SIO_POINTER_OFFSET) =
+        (struct MultiSioArea *)(state + RUNTIME_MULTI_SIO_AREA_OFFSET);
+    MultiSioInit((struct MultiSioArea *)(state + RUNTIME_MULTI_SIO_AREA_OFFSET));
 }
 
-/** Run the shared teardown routine, then zero the whole 0x3B0-byte runtime
+/** Stop the link library, then zero the whole 0x3B0-byte runtime
  * block in place (the allocation itself is kept, unlike RuntimeInitialize()
  * which installs a new one). */
 AT("00004E50") void RuntimeClear(void)
 {
-    sub_08004758();
+    MultiSioStop();
     CpuFill(RUNTIME_ROOT, 0x3B0, 0);
 }
 
-/** Release the +0x17C record table's resources. */
-AT("00004E6C") void RuntimeReleaseField17C(void)
+/** Start this frame's link exchange and copy validated packets into the two
+ * 24-byte receive records at +0x17C. */
+AT("00004E6C") void RuntimeExchangeLinkData(void)
 {
-    sub_08004B08();
-    sub_080048C0(RUNTIME_ROOT + 0x17C);
+    MultiSioBeginFrame();
+    MultiSioMain(RUNTIME_ROOT + RUNTIME_RECEIVE_RECORDS_OFFSET);
 }
 
 /**
@@ -182,22 +176,22 @@ s32 RuntimeHistoryPush(const struct RuntimeHistoryEntry *entry,
 }
 AT("00004E88") const u8 RuntimeHistoryPushTail[2] = {0, 0};
 
-/** Run the shared startup routine, mark the runtime active, and reset its
- * frame counter. */
+/** Enable link transfers, mark the runtime active, and reset its frame
+ * counter. */
 AT("00004EDC") void RuntimeStart(void)
 {
     struct RuntimeHeader *state;
 
-    sub_080047AC();
+    MultiSioStart();
     state = (struct RuntimeHeader *)RUNTIME_ROOT;
     state->isRunning = TRUE;
     state->frameCounter = 0;
 }
 
-/** Run the shared stop routine and clear the runtime's running flag. */
+/** Stop link transfers and clear the runtime's running flag. */
 AT("00004EF8") void RuntimeStop(void)
 {
-    sub_08004840();
+    MultiSioStopTransfer();
     *(u16 *)RUNTIME_ROOT = 0;
 }
 
@@ -259,7 +253,7 @@ AT("00004FC4") void RuntimeBuildInactiveRecordPacket(void)
     if (selector == 0)
         entry = (struct RuntimeHistoryEntry *)(state + RUNTIME_RECORD_B_OFFSET);
 
-    LinkBuildSendPacket(entry);
+    MultiSioSendDataSet(entry);
 }
 
 /** Does nothing; kept as a callable no-op handler. */
@@ -279,12 +273,12 @@ AT("00005044") u32 RuntimeGetLinkPlayerIfActive(void)
 }
 AT("00005044") const u8 RuntimeGetLinkPlayerIfActiveTail[2] = {0, 0};
 
-/** Narrow-return wrapper around RuntimeGetByte4014(). */
-AT("00005064") u32 RuntimeGetByte4014U8(void)
+/** Narrow-return wrapper around MultiSioGetType(). */
+AT("00005064") u32 MultiSioGetTypeU8(void)
 {
-    return (u8)RuntimeGetByte4014();
+    return (u8)MultiSioGetType();
 }
-AT("00005064") const u8 RuntimeGetByte4014U8Tail[2] = {0, 0};
+AT("00005064") const u8 MultiSioGetTypeU8Tail[2] = {0, 0};
 
 /** Narrow-return wrapper around sub_08004CDC(). */
 AT("00005074") u32 RuntimeGetByte4CDCU8(void)

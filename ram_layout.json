@@ -395,7 +395,7 @@
     {
       "address": "03004014",
       "size": 4,
-      "name": "gPrimaryRuntime",
+      "name": "gMultiSioArea",
       "parent": "gRuntimeRoots"
     },
     {

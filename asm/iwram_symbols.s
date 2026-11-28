@@ -19,8 +19,8 @@
 .set gMapStateOffset, 0x000032F4
 .global gSecondaryRuntime
 .set gSecondaryRuntime, 0x03004020
-.global gLinkRuntime
-.set gLinkRuntime, 0x03004014
+.global gMultiSioArea
+.set gMultiSioArea, 0x03004014
 .global gRuntimeState
 .set gRuntimeState, 0x0300401C
 .global gRuntimeObjectTable

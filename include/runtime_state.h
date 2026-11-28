@@ -1,6 +1,7 @@
 #ifndef RUNTIME_STATE_H
 #define RUNTIME_STATE_H
 #include "gba/types.h"
+#include "multi_sio.h"
 
 /* Fixed IWRAM pointer to the secondary runtime overlay: a large state blob
  * used by battle tasks, encounter tasks, the object-command task, and the
@@ -8,9 +9,6 @@
  * ".set gSecondaryRuntime, 0x03004020", so this is a real global whose
  * address is that fixed IWRAM slot, not a macro over a raw address. */
 extern u8 *gSecondaryRuntime;
-
-/* Fixed IWRAM pointer to the multiplayer-link controller state. */
-extern u8 *gLinkRuntime;
 
 /* Fixed IWRAM pointer to the 0x3B0-byte runtime allocation that owns the
  * link-transfer record buffers. */
@@ -36,10 +34,10 @@ struct RuntimeHistory
 };
 
 s32 RuntimeGetLinkActivityState(void);
-void *RuntimeGetOptionalField130(void);
+u32 MultiSioGetStatus(void);
 void RuntimeInitialize(u8 *state);
 void RuntimeClear(void);
-void RuntimeReleaseField17C(void);
+void RuntimeExchangeLinkData(void);
 s32 RuntimeHistoryPush(const struct RuntimeHistoryEntry *entry,
                        struct RuntimeHistory *history);
 void RuntimeStart(void);
@@ -48,7 +46,6 @@ void RuntimeClearTransferRecords(void);
 void RuntimeClearSendRecords(void);
 void *RuntimeGetCurrentRecord14C(void);
 void RuntimeAdvanceWord4(void);
-void LinkBuildSendPacket(const struct RuntimeHistoryEntry *entry);
 void RuntimeBuildInactiveRecordPacket(void);
 void *RuntimeGetRecord17C(s16 index);
 void *RuntimeGetSelectedGroupRecord(s32 group);

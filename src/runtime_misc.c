@@ -166,7 +166,7 @@ AT("0006C758") u32 RuntimeAreFirstFlagsSet(s16 flagCount)
         s32 setCountFixed = indexFixed;
 
         do {
-            if ((u8)RuntimeTestFlagU8((u8)index)) {
+            if ((u8)MultiSioTestRecvSuccessU8((u8)index)) {
                 s32 previous = setCountFixed;
                 setCountFixed += FIXED_16_16_ONE;
                 setCount = previous >> 16;

@@ -52,12 +52,12 @@ AT("00005084") s32 RuntimeReadSignedByte(void)
 }
 AT("00005084") const u8 RuntimeReadSignedByteTail[2] = {0};
 
-/** Narrow-argument and narrow-result adapter for RuntimeTestFlag(). */
-AT("00005094") u32 RuntimeTestFlagU8(u32 bit)
+/** Narrow-argument and narrow-result adapter for MultiSioTestRecvSuccess(). */
+AT("00005094") u32 MultiSioTestRecvSuccessU8(u32 bit)
 {
-    return (u8)RuntimeTestFlag((u8)bit);
+    return (u8)MultiSioTestRecvSuccess((u8)bit);
 }
-AT("00005094") const u8 RuntimeTestFlagU8Tail[2] = {0};
+AT("00005094") const u8 MultiSioTestRecvSuccessU8Tail[2] = {0};
 
 /** Narrow-argument wrapper so callers with a full-width song id can still
  * reach SoundSongStart(), which only takes a u16. */
