@@ -3372,6 +3372,54 @@
     "file": "src/task_adapters.c"
   },
   {
+    "addr": "0801D930",
+    "size": 92,
+    "name": "CreateObjectPathTaskC",
+    "file": "src/object_motion.c"
+  },
+  {
+    "addr": "0801D98C",
+    "size": 128,
+    "name": "ObjectPathTaskC",
+    "file": "src/object_motion.c"
+  },
+  {
+    "addr": "0801DA0C",
+    "size": 80,
+    "name": "CreateObjectPathTaskD",
+    "file": "src/object_motion.c"
+  },
+  {
+    "addr": "0801DA5C",
+    "size": 128,
+    "name": "ObjectPathTaskD",
+    "file": "src/object_motion.c"
+  },
+  {
+    "addr": "0801DADC",
+    "size": 64,
+    "name": "CreateObjectMotionTaskC",
+    "file": "src/object_motion.c"
+  },
+  {
+    "addr": "0801DB1C",
+    "size": 112,
+    "name": "ObjectMotionTaskC",
+    "file": "src/object_motion.c"
+  },
+  {
+    "addr": "0801DB8C",
+    "size": 64,
+    "name": "CreateObjectMotionTaskD",
+    "file": "src/object_motion.c"
+  },
+  {
+    "addr": "0801DBCC",
+    "size": 112,
+    "name": "ObjectMotionTaskD",
+    "file": "src/object_motion.c"
+  },
+  {
     "addr": "080256F8",
     "size": 92,
     "name": "CreateBattleTrackingTask",

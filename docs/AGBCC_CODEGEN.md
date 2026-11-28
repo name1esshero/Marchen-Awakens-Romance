@@ -1010,3 +1010,6 @@ callbacks and both constructors of the family, while plain `s16` stores
 kept the pointer live. Compiling with `-fno-strict-aliasing` produced
 similar reloads, which is a useful diagnostic that some alias is missing
 from the source, but never a fix: find the type that expresses it.
+Remember that agbcc aligns every struct and union to four bytes: a union
+for a pair at a halfword-aligned offset such as +0x312 must start at the
+preceding word (+0x310), or the fields shift by two bytes.

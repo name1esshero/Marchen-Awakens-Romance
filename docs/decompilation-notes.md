@@ -4597,3 +4597,16 @@ constructors' chained assignment
 `start[1] = object->position1D4.axes.y = path[1]` reproduces the rest.
 `tests/test_object_motion.py` drives all eight functions with mocked task
 creation and interpolation.
+
+The same four pairs repeat at 0x0801D930..0x0801DC3C for the object's
++0x312 pair (`CreateObjectPathTaskC/D`, `ObjectPathTaskC/D`,
+`CreateObjectMotionTaskC/D`, `ObjectMotionTaskC/D`), all with 16-frame
+interpolation. `object_motion.c` now generates both families from one
+macro per shape. The +0x312 pair needs a union as well, but agbcc's ARM ABI
+aligns every aggregate to four bytes: a union placed at +0x312 lands at
++0x314 (both stores shift by two). The matching model is a union that
+starts at +0x310 with an unknown halfword before the pair. The earlier
+`u32 packed` view of the +0x1D4 union was replaced by `s16 coords[2]`; the
+evidence requires a union, not a word member. The next pair
+(0x0801DC3C/0x0801DC9C, a three-value interpolation into a sub-record at
++0x168) is a different shape and was not attempted.

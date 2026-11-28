@@ -5,7 +5,7 @@
 #include "task_manager.h"
 
 /*
- * The halfword pair at +0x1D4 is accessed through a union: the ROM reloads
+ * The halfword pairs at +0x1D4 and +0x312 are accessed through unions: the ROM reloads
  * the object pointer after each store to it, which agbcc does only when the
  * store's type may alias the pointer (see docs/AGBCC_CODEGEN.md).
  */
@@ -16,7 +16,21 @@ union MotionObjectPosition
         s16 x;
         s16 y;
     } axes;
-    u32 packed;
+    s16 coords[2];
+};
+
+/* +0x310: a halfword whose meaning is unknown, then the second position
+ * pair. The ABI aligns aggregates to four bytes, so the union starts at
+ * +0x310 rather than at the pair itself. */
+union MotionObjectPosition310
+{
+    struct
+    {
+        s16 unknown310;
+        s16 x;
+        s16 y;
+    } axes;
+    s16 halfwords[3];
 };
 
 struct MotionObject
@@ -30,6 +44,8 @@ struct MotionObject
     s16 field2E;
     u8 unknown30[0x1D4 - 0x30];
     union MotionObjectPosition position1D4;
+    u8 unknown1D8[0x310 - 0x1D8];
+    union MotionObjectPosition310 block310;
 };
 
 /* One value interpolated from value04 to value08 through current06. */
@@ -92,5 +108,15 @@ struct EngineTask *CreateObjectPathTaskB(struct MotionObject *object,
                                          const s16 *target, u32 *result);
 struct EngineTask *CreateObjectMotionTaskA(struct MotionObject *object, u32 *result);
 struct EngineTask *CreateObjectMotionTaskB(struct MotionObject *object, u32 *result);
+void ObjectPathTaskC(struct EngineTask *task);
+void ObjectPathTaskD(struct EngineTask *task);
+void ObjectMotionTaskC(struct EngineTask *task);
+void ObjectMotionTaskD(struct EngineTask *task);
+struct EngineTask *CreateObjectPathTaskC(struct MotionObject *object,
+                                         const s16 *path, u32 *result);
+struct EngineTask *CreateObjectPathTaskD(struct MotionObject *object,
+                                         const s16 *target, u32 *result);
+struct EngineTask *CreateObjectMotionTaskC(struct MotionObject *object, u32 *result);
+struct EngineTask *CreateObjectMotionTaskD(struct MotionObject *object, u32 *result);
 
 #endif /* OBJECT_MOTION_H */

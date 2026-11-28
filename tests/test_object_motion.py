@@ -106,6 +106,28 @@ int main(void)
     motion_state->current06 = 77; motion_state->done = 1;
     ObjectMotionTaskB(&storage.task);
     assert(object.field2E == 77 && finished == 3);
+
+    /* The +0x312 family: 16-frame paths into block310's pair. */
+    CreateObjectPathTaskC(&object, path, &completion);
+    path_state = (struct ObjectPathTaskState *)(&storage.task + 1);
+    assert(createdCallback == ObjectPathTaskC);
+    assert(object.block310.axes.x == 10 && object.block310.axes.y == -20);
+    ObjectPathTaskC(&storage.task);
+    assert(lastFrames == 16 && lastMode == INTERPOLATION_MODE_2 && lastCount == 2);
+    path_state->current[0] = 1; path_state->current[1] = 2;
+    ObjectPathTaskC(&storage.task);
+    assert(object.block310.axes.x == 1 && object.block310.axes.y == 2);
+    CreateObjectPathTaskD(&object, target, 0);
+    path_state = (struct ObjectPathTaskState *)(&storage.task + 1);
+    assert(path_state->start[0] == 1 && path_state->end[1] == 6);
+    ObjectPathTaskD(&storage.task);
+    assert(lastFrames == 16 && lastMode == INTERPOLATION_MODE_1);
+    CreateObjectMotionTaskC(&object, 0);
+    ObjectMotionTaskC(&storage.task);
+    assert(lastFrames == 16 && lastMode == INTERPOLATION_MODE_2 && lastCount == 1);
+    CreateObjectMotionTaskD(&object, 0);
+    ObjectMotionTaskD(&storage.task);
+    assert(lastFrames == 16 && lastMode == INTERPOLATION_MODE_0);
     return 0;
 }
 '''
