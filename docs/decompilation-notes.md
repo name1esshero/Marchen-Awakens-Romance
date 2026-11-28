@@ -4431,3 +4431,33 @@ Two findings fell out of naming the callers:
 multiply, divide, compare, int conversion, extend/truncate) against host IEEE
 arithmetic, converting doubles to the FPA's high-word-first layout, plus the
 three 64-bit helpers.
+
+## MultiSio player watchdog (0x08004CDC..0x08004D90)
+
+The three-function range after the link library uses the tail of the
+MultiSio area: halfword `missedFrames[2]` at +0x134 and byte
+`lastRecvFlag[2]` at +0x13C (`unknown134` is now split accordingly).
+
+`MultiSioGetHardError` (0x08004D74) and `MultiSioClearHardError`
+(0x08004D80) had been emitted as raw `.4byte` words after the preceding
+function's `bx`; they read and clear `hardError` and match in
+`src/multi_sio.c`.
+
+`MultiSioCheckPlayer` (0x08004CDC, 152 bytes) counts frames without a valid
+packet from one player and returns 6 after 90 such frames, otherwise 1. The
+asm label and its narrow wrapper (`MultiSioCheckPlayerU8`, formerly
+`RuntimeGetByte4CDCU8`, now taking the player argument it already
+forwarded) are renamed. It stays in assembly; the candidate in
+`src/nonmatching/multi_sio_check_player.c` has the exact size and every
+instruction except one: agbcc cross-jumps the `lastRecvFlag < bit` path's
+`return 1` into the shared exit, while the ROM keeps its own
+`movs r0, #1; b`. Source facts found on the way: the stored flag is loaded
+before the bit is formed, so the bit expression is written inline in the
+comparison; the comparison is unsigned while `flags >> player` is signed,
+so the bit is `1u << player` with `flags` a `u8` (a `u32 flags` makes the
+shift unsigned too); and the stored-flag address must be indexed directly
+(a `u8 *last` local reassociates it as `(player + 0x13C) + area`).
+Return-statement placements tried (explicit or fall-through returns in the
+counter, set, and connected paths: eight combinations), a result variable
+(moves the result through r1), and goto forms all failed to keep the
+separate `return 1`.

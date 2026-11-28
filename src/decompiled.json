@@ -348,6 +348,18 @@
     "file": "src/runtime_accessors.c"
   },
   {
+    "addr": "08004D74",
+    "size": 12,
+    "name": "MultiSioGetHardError",
+    "file": "src/multi_sio.c"
+  },
+  {
+    "addr": "08004D80",
+    "size": 16,
+    "name": "MultiSioClearHardError",
+    "file": "src/multi_sio.c"
+  },
+  {
     "addr": "08004D90",
     "size": 24,
     "name": "MultiSioTestRecvSuccess",
@@ -470,7 +482,7 @@
   {
     "addr": "08005074",
     "size": 16,
-    "name": "RuntimeGetByte4CDCU8",
+    "name": "MultiSioCheckPlayerU8",
     "file": "src/runtime_core.c"
   },
   {

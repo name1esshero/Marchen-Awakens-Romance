@@ -249,6 +249,11 @@ static void TestStartStop(void)
     assert(REG_IE == 0 && area.startFlag == FALSE);
     assert(REG_SIOCNT == (SIO_MULTI_MODE | SIO_115200_BPS));
 
+    area.hardError = TRUE;
+    assert(MultiSioGetHardError() == TRUE);
+    MultiSioClearHardError();
+    assert(area.hardError == FALSE && MultiSioGetHardError() == FALSE);
+
     REG_IE = 0xFFFF;
     area.startFlag = TRUE;
     MultiSioStop();

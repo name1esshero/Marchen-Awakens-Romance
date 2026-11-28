@@ -8332,8 +8332,9 @@ _080046AC:
 
 	.thumb_func
 	.thumb
-	.global sub_08004CDC
-sub_08004CDC:
+@ Readable C: src/nonmatching/multi_sio_check_player.c.
+	.global MultiSioCheckPlayer
+MultiSioCheckPlayer:
 	push {r4, r5, r6, lr}
 	adds r3, r0, #0
 	ldr r5, sub_08004D2C
@@ -8438,13 +8439,10 @@ _08004D6E:
 sub_08004D70:
 	pop {r1}
 	bx r1
-	.4byte 0x68004801
-	.4byte 0x477079C0
-	.4byte 0x03004014
-	.4byte 0x68014802
-	.4byte 0x71C82000
-	.4byte 0x00004770
-	.4byte 0x03004014
+
+@ 004D74..004D80 is decompiled as MultiSioGetHardError(); see src/decompiled.json
+
+@ 004D80..004D90 is decompiled as MultiSioClearHardError(); see src/decompiled.json
 
 @ 004D90..004DA8 is decompiled as MultiSioTestRecvSuccess(); see src/decompiled.json
 
@@ -8490,7 +8488,7 @@ sub_08004D70:
 
 @ 005064..005074 is decompiled as MultiSioGetTypeU8(); see src/decompiled.json
 
-@ 005074..005084 is decompiled as RuntimeGetByte4CDCU8(); see src/decompiled.json
+@ 005074..005084 is decompiled as MultiSioCheckPlayerU8(); see src/decompiled.json
 
 @ 005084..005094 is decompiled as RuntimeReadSignedByte(); see src/decompiled.json
 

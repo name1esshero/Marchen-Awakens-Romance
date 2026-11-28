@@ -41,6 +41,12 @@
 #define MULTI_SIO_ID_OVER_ERROR 0x2000
 #define MULTI_SIO_SYNC_DONE_SHIFT 15    /* set once syncCounter reaches 8 */
 
+/* MultiSioCheckPlayer() results. */
+#define MULTI_SIO_PLAYER_OK 1
+#define MULTI_SIO_PLAYER_TIMED_OUT 6    /* no packet for MULTI_SIO_TIMEOUT_FRAMES frames */
+#define MULTI_SIO_PLAYER_LOST 7
+#define MULTI_SIO_TIMEOUT_FRAMES 90
+
 /* MultiSioArea.type values; the parent records the SD-terminal bit. */
 #define MULTI_SIO_TYPE_CHILD 0
 #define MULTI_SIO_TYPE_PARENT SIO_MULTI_SD
@@ -101,7 +107,10 @@ struct MultiSioArea
     struct MultiSioPacket sendBuf[MULTI_SIO_SEND_BUF_COUNT];  /* 30 */
     struct MultiSioPacket recvBuf[MULTI_SIO_RECV_BUF_COUNT][MULTI_SIO_PLAYERS_MAX]; /* 70 */
     u32 status;             /* 130: last value returned by MultiSioMain() */
-    u8 unknown134[12];
+    u16 missedFrames[MULTI_SIO_PLAYERS_MAX];   /* 134: see MultiSioCheckPlayer() */
+    u8 unknown138[4];
+    u8 lastRecvFlag[MULTI_SIO_PLAYERS_MAX];    /* 13C */
+    u8 unknown13E[2];
 };
 
 /*
@@ -137,5 +146,8 @@ void MultiSioSendDataSet(const void *send);
 u32 MultiSioRecvDataCheck(void *recv);
 void MultiSioBeginFrame(void);
 void MultiSioIntr(void);
+u32 MultiSioCheckPlayer(u32 player);
+u32 MultiSioGetHardError(void);
+void MultiSioClearHardError(void);
 
 #endif /* MULTI_SIO_H */

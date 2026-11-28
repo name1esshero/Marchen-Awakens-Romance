@@ -25,7 +25,6 @@ struct RuntimeHeader
 };
 
 extern void CpuFill(void *destination, u32 size, u32 value);
-extern u32 sub_08004CDC(void);
 
 /* MultiSioMain() status bits: parent role or player 1 connected. */
 #define LINK_STATE_CONNECTION_MASK (MULTI_SIO_PARENT | (1 << MULTI_SIO_CONNECTED_ID_SHIFT))
@@ -280,12 +279,12 @@ AT("00005064") u32 MultiSioGetTypeU8(void)
 }
 AT("00005064") const u8 MultiSioGetTypeU8Tail[2] = {0, 0};
 
-/** Narrow-return wrapper around sub_08004CDC(). */
-AT("00005074") u32 RuntimeGetByte4CDCU8(void)
+/** Narrow-return wrapper around MultiSioCheckPlayer(). */
+AT("00005074") u32 MultiSioCheckPlayerU8(u32 player)
 {
-    return (u8)sub_08004CDC();
+    return (u8)MultiSioCheckPlayer(player);
 }
-AT("00005074") const u8 RuntimeGetByte4CDCU8Tail[2] = {0, 0};
+AT("00005074") const u8 MultiSioCheckPlayerU8Tail[2] = {0, 0};
 
 extern u32 RuntimeReturnZero(void);
 extern void CpuCopy(void *destination, const void *source, u32 size);

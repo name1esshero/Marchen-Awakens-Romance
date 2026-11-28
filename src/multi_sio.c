@@ -370,3 +370,15 @@ AT("00004BA4") void MultiSioIntr(void)
     }
     gMultiSioArea->slaveWaitCounter = 0;
 }
+
+/** @return Nonzero when the last exchange saw a serial error. */
+AT("00004D74") u32 MultiSioGetHardError(void)
+{
+    return gMultiSioArea->hardError;
+}
+
+/** Forget the last exchange's serial error. */
+AT("00004D80") void MultiSioClearHardError(void)
+{
+    gMultiSioArea->hardError = FALSE;
+}
