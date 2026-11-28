@@ -4,6 +4,7 @@
   "080010E8": "VBlankIntr",
   "08001158": "SoundIrqService",
   "08001630": "SerialIntr",
+  "08001C14": "RasterDmaUpdate",
   "08001D08": "CpuFill",
   "08001EB4": "CpuCopy",
   "080020EC": "CalculatePointDistance",

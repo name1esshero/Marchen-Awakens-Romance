@@ -3,6 +3,8 @@
 #include "runtime_state.h"
 #include "dialogue.h"
 #include "game_state.h"
+#include "gba/io_reg.h"
+#include "iwram_work.h"
 
 #include "rom_section.h"
 extern u8 gIwramBase[];
@@ -47,23 +49,11 @@ struct IwramFlags0810
     u16 value;
 };
 
-struct DialogueRuntimeConfig
-{
-    u16 flags;
-    u16 tileBase;
-    u16 tileLimit;
-    u16 mapBase;
-    u16 mapLimit;
-    u8 unknown0A[18];
-    u16 activeWindow;
-};
-
-extern struct DialogueRuntimeConfig gIwramField0810;
 
 /** Initialize the shared dialogue/window buffers and their display defaults. */
 AT("00008358") void InitializeDialogueRuntime(void)
 {
-    struct DialogueRuntimeConfig *config = &gIwramField0810;
+    struct DialogueRuntimeConfig *config = &gIwramField0810.dialogue;
     s32 zero;
 
     InitBufferTable2050((u8 *)config);
@@ -379,6 +369,44 @@ AT("00001C00") void IwramSetField2870(u32 value)
  u32 offset=IWRAM_FIELD_2870_OFFSET;
  base+=offset;
  *base=value;
+}
+
+/* DMA0 control for the raster transfer: enable, HBlank start, repeat,
+ * destination reload; the count is in halfwords. */
+#define RASTER_DMA_CONTROL 0xA2600000
+
+struct DmaRegisters
+{
+    u32 source;
+    u32 destination;
+    u32 control;
+};
+
+#define REG_DMA0 (*(volatile struct DmaRegisters *)REG_ADDR_DMA0)
+
+/**
+ * @brief Restart the HBlank DMA0 raster transfer for the next frame.
+ *
+ * DMA0 is stopped, and while the raster effect is enabled it is reprogrammed
+ * from the current source buffer.
+ *
+ * @param swap Nonzero to flip to the other source buffer afterwards.
+ */
+AT("00001C14") void RasterDmaUpdate(s32 swap)
+{
+    struct IwramWork0810 *work = &gIwramField0810;
+
+    REG_DMA0CNT_H = 0;
+    if (work->raster.enabled)
+    {
+        REG_DMA0.source = work->raster.sources[work->raster.buffer];
+        REG_DMA0.destination = work->raster.destination;
+        REG_DMA0.control = (work->raster.count >> 1) | RASTER_DMA_CONTROL;
+        /* Read back once so the write reaches the DMA unit. */
+        REG_DMA0.control;
+        if (swap)
+            work->raster.buffer = !work->raster.buffer;
+    }
 }
 /** @return A buffer 164 bytes before the map-generation root offset's own
  * address value. Relationship to the game state root pointer unresolved. */

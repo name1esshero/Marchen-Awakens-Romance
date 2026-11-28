@@ -4486,9 +4486,9 @@ which is what reading into an `int` and storing to `s16 *` means. A direct
 `*first = *(s16 *)...` copy emits `ldrh` (24 bytes off), and `s32 *`
 outputs emit word stores.
 
-Not yet matched: 0x08001B64 (76 bytes) initializes the dead IWRAM block at
-0x03002870 (no caller reaches it or the neighboring `Iwram*Field2870`
-accessors). Written in the neighbors' `gIwramBase` style it differs only in
+Not yet matched: 0x08001B64 (76 bytes) initializes the IWRAM block at
+0x03002870 (later identified as the raster DMA state; see "HBlank raster
+DMA" below). Written in the neighbors' `gIwramBase` style it differs only in
 scheduling: the ROM materializes the zero for `+0x2871` before the
 preceding `+0x2872` byte store. `u32`/`s8`/`u16` byte parameters, pointer
 casts instead of indexing, and a zero local (88 bytes) did not reproduce
@@ -4770,3 +4770,22 @@ store, which agbcc only does when the store may alias that pointer;
 forward the stored value instead (62-72 bytes off). A real game-state
 structure, rather than byte offsets from the root, is the likely missing
 type.
+
+## HBlank raster DMA (0x08001C14)
+
+The block at 0x03002870 is not dead: `VBlankIntr` calls `RasterDmaUpdate`
+(0x08001C14) every frame. It stops DMA0 and, while the block's enable
+byte is set, reprograms it from one of two source buffers (destination
+word, count/2 with control 0xA2600000: enable, HBlank start, repeat,
+destination reload), optionally flipping buffers. The ROM addresses the
+fields as members at +0x2060.. of the `gIwramField0810` work area (the
+literal is 0x03000810, not 0x03002870), so `include/iwram_work.h` now
+defines `struct IwramWork0810` with the dialogue configuration at +0 (its
+buffer table already reaches +0x205C) and `struct RasterDma` at +0x2060;
+`InitializeDialogueRuntime` uses `gIwramField0810.dialogue` and still
+matches. Holding `&gIwramField0810` in a local before the DMA0 stop puts
+its literal load first, as in the ROM. The `Iwram*Field2870` accessors and
+the 0x08001B64 initializer reach the same fields from `gIwramBase` instead;
+the initializer remains 9 bytes off (`u32` flag, offset locals, and direct
+`gIwramBase` expressions were also tried). `tests/test_raster_dma.py`
+checks the DMA programming on a mapped I/O page.

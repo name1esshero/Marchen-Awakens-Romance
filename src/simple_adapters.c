@@ -4,6 +4,7 @@
 #include "gba/types.h"
 
 #include "game_state.h"
+#include "iwram_work.h"
 #include "multi_sio.h"
 #include "runtime_state.h"
 
@@ -17,7 +18,6 @@ extern s32 sub_08080BC8(s32 arg0, s32 arg1, void *handler);
 
 extern u8 gIwramBase[];
 extern void sub_080783A0(void);
-extern void sub_08001C14(s32 mode);
 extern void sub_080011C0(void);
 extern u32 RuntimeGetLinkPlayerIfActive(void);
 extern u32 MultiSioCheckPlayerU8(u32 player);
@@ -26,9 +26,9 @@ extern void SoundIrqService(void);
 /**
  * @brief VBlank interrupt entry in the IRQ handler table.
  *
- * Exchanges the link packet while a link session is active, runs the
- * per-frame update selected by IWRAM byte 0 (and sub_080011C0() while byte 1
- * is clear), records the peer watchdog result in game-state +0x425B, and
+ * Exchanges the link packet while a link session is active, restarts the
+ * raster DMA (flipping buffers when IWRAM byte 0 is set) and runs
+ * sub_080011C0() when byte 0 is set and byte 1 is clear, records the peer watchdog result in game-state +0x425B, and
  * services sound.
  */
 AT("000010E8")
@@ -43,7 +43,7 @@ void VBlankIntr(void)
         RuntimeExchangeLinkData();
     }
     iwram = (s8 *)gIwramBase;
-    sub_08001C14(iwram[0]);
+    RasterDmaUpdate(iwram[0]);
     if (iwram[0] != 0 && iwram[1] == 0)
         sub_080011C0();
     if (GameStateGetField425A())

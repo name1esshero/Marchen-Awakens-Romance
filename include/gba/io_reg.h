@@ -9,6 +9,8 @@
 #define REG_ADDR_DISPSTAT  (REG_BASE + 0x04)
 #define REG_ADDR_VCOUNT    (REG_BASE + 0x06)
 #define REG_ADDR_BG0CNT    (REG_BASE + 0x08)
+#define REG_ADDR_DMA0      (REG_BASE + 0xB0)
+#define REG_ADDR_DMA0CNT_H (REG_BASE + 0xBA)
 #define REG_ADDR_TM3CNT    (REG_BASE + 0x10C)
 #define REG_ADDR_TM3CNT_H  (REG_BASE + 0x10E)
 #define REG_ADDR_SIOMULTI0 (REG_BASE + 0x120)
@@ -29,6 +31,7 @@
 #define REG_IF       (*(vu16 *)REG_ADDR_IF)
 #define REG_WAITCNT  (*(vu16 *)REG_ADDR_WAITCNT)
 #define REG_IME      (*(vu16 *)REG_ADDR_IME)
+#define REG_DMA0CNT_H (*(vu16 *)REG_ADDR_DMA0CNT_H)
 #define REG_TM3CNT   (*(vu32 *)REG_ADDR_TM3CNT)   /* reload value and control */
 #define REG_TM3CNT_H (*(vu16 *)REG_ADDR_TM3CNT_H)
 #define REG_SIOCNT   (*(vu16 *)REG_ADDR_SIOCNT)

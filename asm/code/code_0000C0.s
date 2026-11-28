@@ -2822,82 +2822,12 @@ _08001AD4:
 @ 001BEC..001C00 is decompiled as IwramGetField2870(); see src/decompiled.json
 @ 001C00..001C14 is decompiled as IwramSetField2870(); see src/decompiled.json
 
-	.section .rom.00001C14, "ax"
-	.syntax unified
+@ 001C14..001C88 is decompiled as RasterDmaUpdate(); see src/decompiled.json
 
-	.thumb_func
+	.section .rom.00001C88, "ax"
+	.syntax unified
 	.thumb
-	.global sub_08001C14
-sub_08001C14:
-	push {r4, r5, r6, lr}
-	adds r5, r0, #0
-	ldr r3, _08001C6C
-	ldr r1, _08001C70
-	movs r0, #0
-	strh r0, [r1, #0]
-	ldr r1, _08001C74
-	adds r0, r3, r1
-	ldrb r0, [r0, #0]
-	cmp r0, #0
-	beq _08001C66
-	ldr r2, _08001C78
-	ldr r6, _08001C7C
-	adds r4, r3, r6
-	ldrb r0, [r4, #0]
-	lsls r0, r0, #2
-	adds r6, #7
-	adds r1, r3, r6
-	adds r0, r0, r1
-	ldr r0, [r0, #0]
-	str r0, [r2, #0]
-	ldr r1, _08001C80
-	adds r0, r3, r1
-	ldr r0, [r0, #0]
-	str r0, [r2, #4]
-	subs r6, #4
-	adds r0, r3, r6
-	ldr r0, [r0, #0]
-	lsrs r0, r0, #1
-	ldr r1, _08001C84
-	orrs r0, r1
-	str r0, [r2, #8]
-	ldr r0, [r2, #8]
-	cmp r5, #0
-	beq _08001C66
-	movs r1, #0
-	ldrb r0, [r4, #0]
-	cmp r0, #0
-	bne _08001C64
-	movs r1, #1
-	.global _08001C64
-_08001C64:
-	strb r1, [r4, #0]
-	.global _08001C66
-_08001C66:
-	pop {r4, r5, r6}
-	pop {r0}
-	bx r0
-	.global _08001C6C
-_08001C6C:
-	.4byte 0x03000810  @ IWRAM+0x810
-	.global _08001C70
-_08001C70:
-	.4byte 0x040000BA  @ IO+0xBA
-	.global _08001C74
-_08001C74:
-	.4byte 0x00002060
-	.global _08001C78
-_08001C78:
-	.4byte 0x040000B0  @ REG_DMA0SAD
-	.global _08001C7C
-_08001C7C:
-	.4byte 0x00002061
-	.global _08001C80
-_08001C80:
-	.4byte 0x00002070
-	.global _08001C84
-_08001C84:
-	.4byte 0xA2600000
+
 
 	.thumb_func
 	.thumb

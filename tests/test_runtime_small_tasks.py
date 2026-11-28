@@ -43,7 +43,7 @@ void sub_080783A0(void) { Call('S'); }
 s32 GameStateGetField425A(void) { return field425A; }
 void RuntimeBuildInactiveRecordPacket(void) { Call('P'); }
 void RuntimeExchangeLinkData(void) { Call('X'); }
-void sub_08001C14(s32 mode) { lastMode = mode; Call('U'); }
+void RasterDmaUpdate(s32 mode) { lastMode = mode; Call('U'); }
 void sub_080011C0(void) { Call('B'); }
 u32 RuntimeGetLinkPlayerIfActive(void) { return linkPlayer; }
 u32 MultiSioCheckPlayerU8(u32 player) { lastPeer = player; return 0x106; }
@@ -145,7 +145,7 @@ class RuntimeSmallTaskTests(unittest.TestCase):
             'void sub_080285E4(struct Object *object, u32 value);',
             'extern u8 gIwramBase[]; void sub_080783A0(void); s32 GameStateGetField425A(void);',
             'void RuntimeBuildInactiveRecordPacket(void); void RuntimeExchangeLinkData(void);',
-            'void sub_08001C14(s32 mode); void sub_080011C0(void); u32 RuntimeGetLinkPlayerIfActive(void);',
+            'void RasterDmaUpdate(s32 mode); void sub_080011C0(void); u32 RuntimeGetLinkPlayerIfActive(void);',
             'u32 MultiSioCheckPlayerU8(u32 player); void GameStateSetField425B(s32 value); void SoundIrqService(void);',
             'u32 RuntimeReturnZero(void); u32 SioGetPlayerId(void);',
             'void *RuntimeGetBufferED0(void);',
