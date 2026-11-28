@@ -4815,3 +4815,76 @@ symbol references, and the raw `0x080010C1`/`0x080010C5` words are names.
 `include/interrupt.h` declares the handler type, the slot indexes, and the
 handlers. `tests/test_sound_irq_mode.py` checks both modes on a mapped I/O
 page and the template's handler names.
+
+## Linear interpolation tasks (0x08003438..0x080036F0)
+
+Four routines move a set of halfwords linearly over a number of frames:
+
+- 0x08003438 `CreateDelayedLinearInterpolationTask(delay, frames, count,
+  from, to, out, done)` (assembly, raw words, now labelled). With no delay
+  it calls the next constructor directly. Otherwise it copies `from` to
+  `out` and creates a 28-byte `DelayedLinearInterpolationTask` with `done`
+  as its completion pointer.
+- 0x080034C4 `DelayedLinearInterpolationTask` (C). It counts the delay
+  down, then starts the interpolation with its own `done` word and finishes
+  when that word is set.
+- 0x08003548 `CreateLinearInterpolationTask(frames, count, from, to, out,
+  done)` (assembly). With no frames it copies `to` to `out` and sets
+  `*done`. Otherwise it creates a queue-3 task of `16 + 16 * count` bytes.
+  The payload holds the 16-byte header, `count` 16.16 per-frame steps
+  computed with `__divsi3`, and `count` 16.16 current values.
+- 0x0800363C `LinearInterpolationTask` (C). Each frame it adds the steps
+  and writes the integer parts to `out`. On the last frame it writes `to`
+  exactly, then completes.
+
+Both callbacks read task byte +0x0D signed and finish when it is nonzero.
+The delayed one sets its child's byte to -1 if the child is still running.
+The field is now `s8 cancel` in `struct EngineTask`; the other three
+`movs r0, #255; strb r0, [r1, #13]` sites in `code_0000C0.s` are similar
+delay wrappers. `LinearInterpolationTask` needs the guarded do-while
+described in AGBCC_CODEGEN.md, and both loops use the documented
+`i = (s16)(i + 1)` counter. `tests/test_interpolation.py` covers stepping,
+truncation and the exact last frame, the delay, completion, and cancel
+propagation.
+
+Deferred: both constructors sign-extend their `s16` parameters into r0 and
+then copy them to saved registers (see "A sign-extended parameter copied
+out of r0" in AGBCC_CODEGEN.md). For 0x08003438, everything after the first
+seven instructions already matches. Variants tried:
+
+- every assignment of parameter versus `s32` local to the seven uses
+  (compare, call arguments, stores, loop bound): 128 combinations, best 16
+  bytes off;
+- `s16` parameters, `s16` parameters with `s32` copies, `s32` parameters
+  with `(s16)` copies, and `(s16)` casts at each use, for each of the three
+  values: 64 combinations, best 22 bytes;
+- later assignment, `int` copies, `(s16)` reassignment of `s32`
+  parameters, and K&R definitions with and without a prototype.
+
+0x08003548 has the same entry. It also zero-extends `count` from its saved
+copy for the `state->count` store, and keeps a second sign-extended copy in
+r2 live up to the task-size computation. The best attempt (an `s32` copy
+everywhere except the zero-frame loop bound) is 100 bytes off.
+
+### Color cycle (0x08003944, 0x080039E0)
+
+`CreateColorCycleTask(frames, colors, unused, arg, count, done)`
+(0x08003944) copies `count` halfwords into one heap array and the same
+values rotated left by one entry into another, then creates a 32-byte
+queue-3 task. Zero frames become one, and the third argument is never
+read. `ColorCycleTask` (0x080039E0) runs a 255-to-0
+`CreateLinearInterpolationTask` over `frames` frames. Every pass it calls
+`sub_080807A8` with the IWRAM +0x3FD0 pointer, both arrays, `arg`, the
+current weight, and `count`. When the blend ends it rotates both arrays
+and starts the next blend in the same call. A cancel value of -2 also
+writes -1 to the completion pointer, and any cancel frees both arrays.
+`sub_080807A8` passes the +0x3FD0 pointer to `HeapAlloc`, so that "render
+context" acts as a heap here. Nothing in the ROM calls or stores the
+constructor's address (nor that of 0x08003438), so both look like
+unreferenced code. Both functions matched once three things were in place:
+`goto restart` rather than `for (;;)`, a local copy of the rotation bound,
+and separate source/destination pointers set up source first (see
+AGBCC_CODEGEN.md). The halfword of the literal at 0x08003940 that had been
+disassembled as `sub_08003942: movs r0, r0` is a `.4byte` again.
+`tests/test_interpolation.py` covers construction, the blend arguments,
+rotation, and both cancel paths.

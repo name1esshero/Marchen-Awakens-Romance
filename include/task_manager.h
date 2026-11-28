@@ -26,7 +26,7 @@ struct EngineTask {
  ListNode node;
  struct TaskManager *manager;
  s8 state;
- u8 unknown0D;
+ s8 cancel; /* nonzero asks the task to finish at its next run */
  u16 stage;
  u32 unknown10;
  void (*callback)(struct EngineTask *);

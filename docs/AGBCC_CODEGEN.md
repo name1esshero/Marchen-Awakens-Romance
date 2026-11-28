@@ -1029,3 +1029,62 @@ the existing `gSoundIrqModeOffset` symbol was off by these two loads. Its
 reader, `SoundGetIrqMode`, matches with the symbol. So when an
 `ldr rX, =offset; adds` pair uses a different register from its neighbours,
 try the plain constant before reshaping the expression.
+
+### A guarded do-while keeps a field load that a `for` loop shares
+
+For `for (i = 0; i < p->count; ...)`, agbcc's first jump pass copies the
+exit test in front of the loop before CSE runs. If the code just before
+the loop already loaded `p->count` (for example to locate an array that
+follows it), CSE reuses that load for the copied test. When the ROM loads
+the same field again right before the loop's `count <= 0` branch, write
+the guard and the loop yourself:
+
+```c
+values = &state->steps[state->count];
+if (state->count > 0)
+{
+    i = 0;
+    do
+    {
+        ...
+        i = (s16)(i + 1);
+    } while (i < state->count);
+}
+```
+
+`LinearInterpolationTask` (0x0800363C) matched this way. The `for`,
+`while`, reversed-comparison, and reordered-pointer versions all shared the
+load and were 131+ bytes off, mostly because of the shift.
+
+### A sign-extended parameter copied out of r0 is still unexplained
+
+agbcc promotes every `s16`/`u16` variable as unsigned. An `s16` parameter
+used more than once is zero-extended on entry (`lsls; lsrs rT; mov rV, rT`)
+and sign-extended again at each signed use. Prototyped, K&R, and
+prototype-plus-K&R definitions all do this. `s32` locals initialized from
+`s16` parameters (the `CreateFieldEventTask` form) sign-extend once, but
+straight into the saved register (`lsls; asrs rV`). The interpolation
+constructors at 0x08003438 and 0x08003548 do neither: they sign-extend into
+r0 and then copy (`lsls r0, r0, #16; asrs r0, r0, #16; adds r7, r0, #0`).
+For frames, r0 is then reused unchanged as the direct call's first
+argument. No source form tried so far reproduces this; see the
+decompilation notes for the variants.
+
+### A backward `goto` is not a loop to agbcc's optimizer
+
+`ColorCycleTask` (0x080039E0) ends one stage by resetting `task->stage` and
+branching back to its `switch`. Written as `for (;;) { switch ... }`, the
+loop optimizer hoists the IWRAM and context-offset literals out of the
+"loop" and needs two more saved registers (r9, r10). agbcc only optimizes
+loops marked by `for`/`while`/`do`, so a `restart:` label with
+`goto restart;` keeps both literal loads inside the stage, as in the ROM.
+The function then matched once the rotation loop was right.
+
+### Load a loop bound into a local when the body stores through `u16 *`
+
+Stores through `u16 *` may alias an `s16` struct field, so
+`for (i = 0; i < state->count - 1; i++)` reloads `state->count` on every
+iteration. When the ROM loads the bound once and counts down (`subs r3, #1;
+bne`), copy it first: `count = state->count; for (i = 0; i < count - 1;
+i++)`. A down-counting source loop (`i = count - 1; i > 0; i--`) gives
+`bgt` instead of the reversed loop's `bne`.

@@ -270,6 +270,18 @@
     "file": "src/kmp_loader.c"
   },
   {
+    "addr": "080034C4",
+    "size": 132,
+    "name": "DelayedLinearInterpolationTask",
+    "file": "src/interpolation.c"
+  },
+  {
+    "addr": "0800363C",
+    "size": 180,
+    "name": "LinearInterpolationTask",
+    "file": "src/interpolation.c"
+  },
+  {
     "addr": "080036F0",
     "size": 52,
     "name": "RandomPoolInitialize",
@@ -316,6 +328,18 @@
     "size": 120,
     "name": "CreatePaletteInterpolationTask",
     "file": "src/palette_tasks.c"
+  },
+  {
+    "addr": "08003944",
+    "size": 156,
+    "name": "CreateColorCycleTask",
+    "file": "src/interpolation.c"
+  },
+  {
+    "addr": "080039E0",
+    "size": 260,
+    "name": "ColorCycleTask",
+    "file": "src/interpolation.c"
   },
   {
     "addr": "080041E0",

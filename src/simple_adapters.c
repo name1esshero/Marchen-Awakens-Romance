@@ -24,7 +24,7 @@ extern u32 RuntimeGetLinkPlayerIfActive(void);
 extern u32 MultiSioCheckPlayerU8(u32 player);
 extern void SoundIrqService(void);
 
-/* Do-nothing interrupt handlers. IntrDummy() fills the two slots after
+/** Do-nothing interrupt handler. It fills the two slots after
  * IntrDummySlot4() in the ROM interrupt handler table and replaces the sound
  * handler when SoundSetIrqMode() disables it. */
 AT("000010BC") void IntrDummy(void)
@@ -32,11 +32,13 @@ AT("000010BC") void IntrDummy(void)
 }
 AT("000010BC") const u8 IntrDummyTail[2] = {0};
 
+/** Do-nothing handler in slot 3 of the ROM interrupt handler table. */
 AT("000010C0") void IntrDummySlot3(void)
 {
 }
 AT("000010C0") const u8 IntrDummySlot3Tail[2] = {0};
 
+/** Do-nothing handler in slot 4 of the ROM interrupt handler table. */
 AT("000010C4") void IntrDummySlot4(void)
 {
 }
