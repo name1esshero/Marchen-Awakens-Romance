@@ -14102,7 +14102,7 @@ _08036156:
 	asrs r2, r2, #16
 	adds r0, r4, #0
 	adds r1, r5, #0
-	bl sub_08016878
+	bl RuntimeActorRecover
 	ldr r1, _080361B4
 	add r1, r8
 	movs r2, #0
@@ -15040,7 +15040,7 @@ _080367B8:
 	asrs r2, r2, #16
 	adds r0, r4, #0
 	ldr r1, [sp, #52]
-	bl sub_08016878
+	bl RuntimeActorRecover
 	mov r1, r10
 	ldrh r0, [r1, #0]
 	adds r3, r7, #0
@@ -16456,7 +16456,7 @@ _08037172:
 	asrs r2, r2, #16
 	adds r0, r4, #0
 	ldr r1, [sp, #68]
-	bl sub_08016878
+	bl RuntimeActorRecover
 	movs r1, #176
 	lsls r1, r1, #1
 	adds r4, r7, r1
@@ -18092,7 +18092,7 @@ _08037D3A:
 	asrs r2, r2, #16
 	adds r0, r4, #0
 	adds r1, r5, #0
-	bl sub_08016878
+	bl RuntimeActorRecover
 	movs r2, #1
 	negs r2, r2
 	movs r0, #0

@@ -3,11 +3,13 @@
  * are fully represented here. */
 #include "task_adapters.h"
 #include "ncd.h"
+#include "heap.h"
 #include "hit_region.h"
 #include "object.h"
 
 #include "runtime_accessors.h"
 #include "runtime_objects.h"
+#include "runtime_leaf.h"
 #include "runtime_state.h"
 #include "rom_section.h"
 
@@ -21,7 +23,7 @@ extern void sub_0800F11C(struct EngineTask *);
 extern void sub_08010730(struct EngineTask *);
 extern void sub_0800B1EC(struct EngineTask *);
 extern void sub_0800D9C0(struct EngineTask *);
-extern void sub_0800FD70(struct EngineTask *);
+static void EffectSlotReleaseAllTask(struct EngineTask *task);
 extern void sub_0800F9EC(struct EngineTask *);
 extern void ActorPartInitTask(struct EngineTask *);
 extern void sub_0800B49C(struct EngineTask *);
@@ -37,6 +39,7 @@ extern void sub_0805615C(void);
 extern s16 sub_080565F8(s32 first, s32 second, void *resource);
 extern void ScriptAddPendingTasks(u32 count);
 extern void ScriptCompletePendingTasks(u32 count);
+extern void CpuFill(void *destination, u32 size, u32 value);
 extern void CpuCopy(const void *source,void *destination,u32 size);
 
 enum
@@ -478,13 +481,87 @@ AT("0000D98C") struct EngineTask *CreatePendingTaskD98C(u32 *completion)
  return task;
 }
 /** Create a 4-byte actor task (queue 0 of the actor at +64) running
- * sub_0800FD70() and mark one script wait pending. */
+ * EffectSlotReleaseAllTask() and mark one script wait pending. */
 AT("0000FD3C") struct EngineTask *CreatePendingTaskFD3C(u32 *completion)
 {
- struct EngineTask *task=CreateTask((struct TaskManager *)(gSecondaryRuntime+64),sub_0800FD70,0,completion,4);
+ struct EngineTask *task=CreateTask((struct TaskManager *)(gSecondaryRuntime+64),EffectSlotReleaseAllTask,0,completion,4);
  ScriptAddPendingTasks(1);
  return task;
 }
+#define EFFECT_SLOT_SCALE_ONE 0x100
+#define EFFECT_SLOT_SPRITE_STRIDE 72
+
+/* Free a slot's sprite auxiliaries, if it has any. */
+#define RELEASE_EFFECT_SLOT_SPRITES(slot)                                          \
+    do                                                                         \
+    {                                                                          \
+        if ((slot)->sprites)                                                   \
+        {                                                                      \
+            SpriteAuxiliaryReset((slot)->sprites);                             \
+            SpriteAuxiliaryReset((slot)->sprites + EFFECT_SLOT_SPRITE_STRIDE); \
+            HeapFree(NULL, (slot)->sprites);                                   \
+        }                                                                      \
+    } while (0)
+
+/**
+ * @brief Free and reset one effect slot once no task is using it.
+ *
+ * Runs for StartPendingEffectA(); the payload's first word is the slot.
+ */
+AT("0000FCC8") void EffectSlotReleaseTask(struct EngineTask *task)
+{
+    struct EffectSlot *slot = GameStateGetEffectSlot(*(u32 *)(task + 1));
+
+    if (slot->active)
+    {
+        if (slot->activeTasks != 0)
+            return;
+        RELEASE_EFFECT_SLOT_SPRITES(slot);
+    }
+    CpuFill(slot, sizeof(*slot), 0);
+    slot->scaleX = EFFECT_SLOT_SCALE_ONE;
+    slot->scaleY = EFFECT_SLOT_SCALE_ONE;
+    slot->mode = 1;
+    ScriptCompletePendingTasks(1);
+    if (task->completion)
+        *task->completion = -1;
+    FinishTask(task);
+}
+
+/**
+ * @brief Free and reset every idle active effect slot; finish once none is
+ * still in use.
+ */
+AT("0000FD70") static void EffectSlotReleaseAllTask(struct EngineTask *task)
+{
+    struct EffectSlot *slot = GameStateGetEffectSlot(0);
+    s32 busy = 0;
+    s32 i;
+
+    for (i = 0; i < EFFECT_SLOT_COUNT; i++, slot++)
+    {
+        if (!slot->active)
+            continue;
+        if (slot->activeTasks != 0)
+        {
+            busy++;
+            continue;
+        }
+        RELEASE_EFFECT_SLOT_SPRITES(slot);
+        CpuFill(slot, sizeof(*slot), 0);
+        slot->scaleX = EFFECT_SLOT_SCALE_ONE;
+        slot->scaleY = EFFECT_SLOT_SCALE_ONE;
+        slot->mode = 1;
+    }
+    if (busy)
+        return;
+    ScriptCompletePendingTasks(1);
+    if (task->completion)
+        *task->completion = -1;
+    FinishTask(task);
+}
+AT("0000FD70") const u8 EffectSlotReleaseAllTaskTail[2] = {0};
+
 /** Create an 84-byte actor task (queue 1 of the actor at +64) running
  * sub_0800F9EC(), storing value at payload +72 and resetting the payload's
  * embedded NCD sprite container. */

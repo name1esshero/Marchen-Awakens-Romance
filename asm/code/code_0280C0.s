@@ -9002,7 +9002,7 @@ _0802C032:
 	asrs r2, r2, #16
 	adds r0, r4, #0
 	adds r1, r5, #0
-	bl sub_08016878
+	bl RuntimeActorRecover
 	ldr r0, _0802C0AC
 	ldr r1, [r7, #64]
 	lsls r1, r1, #5

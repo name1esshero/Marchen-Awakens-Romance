@@ -2019,7 +2019,7 @@ sub_08019082:
 	.global _08019092
 _08019092:
 	adds r0, r7, #0
-	bl sub_0801953C
+	bl FieldActorResetBattleState
 	movs r0, #1
 	b _0801952A
 	.global _0801909C
@@ -2113,7 +2113,7 @@ _08019122:
 	.global _08019132
 _08019132:
 	adds r0, r7, #0
-	bl sub_0801953C
+	bl FieldActorResetBattleState
 	b _08019512
 	.global _0801913A
 _0801913A:
@@ -2600,7 +2600,7 @@ _0801949C:
 	asrs r1, r1, #24
 	bl sub_0800AF10
 	adds r0, r7, #0
-	bl sub_0801953C
+	bl FieldActorResetBattleState
 	movs r0, #0
 	ldrsb r0, [r4, r0]
 	.2byte 0xF7F0
@@ -2674,66 +2674,12 @@ _0801952A:
 	.byte 0x00
 	.byte 0x00
 
-	.thumb_func
+@ 01953C..0195B0 is decompiled as FieldActorResetBattleState(); see src/decompiled.json
+
+	.section .rom.000195B0, "ax"
+	.syntax unified
 	.thumb
-	.global sub_0801953C
-sub_0801953C:
-	push {r4, r5, r6, lr}
-	adds r4, r0, #0
-	movs r0, #180
-	lsls r0, r0, #1
-	adds r5, r4, r0
-	movs r0, #0
-	ldrsb r0, [r5, r0]
-	ldr r2, _080195AC
-	adds r1, r4, r2
-	ldrb r1, [r1, #0]
-	lsls r1, r1, #24
-	asrs r1, r1, #24
-	.2byte 0xF7F0
-	.byte 0x36
-	.byte 0xFE
-	movs r2, #199
-	lsls r2, r2, #1
-	adds r1, r4, r2
-	movs r6, #0
-	strb r6, [r1, #0]
-	movs r1, #1
-	strb r1, [r0, #3]
-	adds r0, #55
-	movs r1, #2
-	strb r1, [r0, #0]
-	movs r0, #0
-	ldrsb r0, [r5, r0]
-	bl sub_08009F44
-	movs r0, #0
-	ldrsb r0, [r5, r0]
-	movs r1, #0
-	.2byte 0xF7F0
-	.4byte 0x1C20F875
-	movs r1, #0
-	movs r2, #0
-	bl FieldActorResetSlot
-	adds r0, r4, #0
-	movs r1, #1
-	movs r2, #0
-	bl FieldActorResetSlot
-	adds r0, r4, #0
-	movs r1, #2
-	movs r2, #0
-	bl FieldActorResetSlot
-	movs r0, #147
-	lsls r0, r0, #2
-	adds r4, r4, r0
-	strh r6, [r4, #0]
-	pop {r4, r5, r6}
-	pop {r0}
-	bx r0
-	.byte 0x00
-	.byte 0x00
-	.global _080195AC
-_080195AC:
-	.4byte 0x00000169
+
 
 	.thumb_func
 	.thumb

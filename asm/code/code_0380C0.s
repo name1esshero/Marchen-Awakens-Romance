@@ -836,7 +836,7 @@ sub_080385AA:
 	asrs r2, r2, #16
 	adds r0, r4, #0
 	adds r1, r6, #0
-	bl sub_08016878
+	bl RuntimeActorRecover
 	movs r2, #1
 	negs r2, r2
 	movs r0, #0
@@ -2355,7 +2355,7 @@ _08039032:
 	asrs r2, r2, #16
 	adds r0, r4, #0
 	adds r1, r5, #0
-	bl sub_08016878
+	bl RuntimeActorRecover
 	movs r2, #1
 	negs r2, r2
 	movs r0, #0
@@ -10872,7 +10872,7 @@ sub_0803CACE:
 	asrs r2, r2, #16
 	adds r0, r4, #0
 	adds r1, r5, #0
-	bl sub_08016878
+	bl RuntimeActorRecover
 	.global _0803CAE6
 _0803CAE6:
 	movs r0, #112

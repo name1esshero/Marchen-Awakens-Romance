@@ -2012,75 +2012,7 @@ _0801133C:
 
 @ 011340..0113B8 is decompiled as CreateRecord0B90BusyWaitTask(); see src/decompiled.json
 
-	.section .rom.000113B8, "ax"
-	.syntax unified
-	.thumb
-
-
-	.thumb_func
-	.thumb
-	.global sub_080113B8
-sub_080113B8:
-	push {r4, r5, lr}
-	adds r5, r0, #0
-	adds r4, r5, #0
-	adds r4, #32
-	ldr r0, [r5, #32]
-	.2byte 0xF7FF
-	.4byte 0x1C02F981
-	ldr r1, [r4, #4]
-	movs r0, #1
-	negs r0, r0
-	cmp r1, r0
-	bne _080113D6
-	ldrh r0, [r2, #26]
-	b _080113DA
-	.global _080113D6
-_080113D6:
-	ldrh r0, [r2, #26]
-	ands r0, r1
-	.global _080113DA
-_080113DA:
-	cmp r0, #0
-	beq _080113EA
-	ldr r1, [r4, #8]
-	cmp r1, #0
-	beq _0801140C
-	movs r0, #1
-	str r0, [r1, #0]
-	b _0801140C
-	.global _080113EA
-_080113EA:
-	movs r0, #1
-	.2byte 0xF06D
-	.byte 0x2C
-	.byte 0xF8
-	ldr r1, [r4, #8]
-	cmp r1, #0
-	beq _080113FA
-	movs r0, #0
-	str r0, [r1, #0]
-	.global _080113FA
-_080113FA:
-	ldr r1, [r5, #24]
-	cmp r1, #0
-	beq _08011406
-	movs r0, #1
-	negs r0, r0
-	str r0, [r1, #0]
-	.global _08011406
-_08011406:
-	adds r0, r5, #0
-	.2byte 0xF069
-	.byte 0xD0
-	.byte 0xF9
-	.global _0801140C
-_0801140C:
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.byte 0x00
-	.byte 0x00
+@ 0113B8..011414 is decompiled as Record0B90BusyWaitTask(); see src/decompiled.json
 
 	@ 011414..011438 is decompiled as ScriptSpriteSetHitBounds();
 	@ see src/decompiled.json.
@@ -10837,174 +10769,14 @@ sub_08016422:
 	bx r0
 	.global _0801645C
 _0801645C:
-	.2byte 0x4020
+	.4byte gSecondaryRuntime
 
-	.thumb_func
-	.thumb
-	.global sub_0801645E
-sub_0801645E:
-	lsls r0, r0, #12
-	push {r4, r5, lr}
-	sub sp, #4
-	adds r4, r0, #0
-	adds r5, r1, #0
-	ldr r0, _0801648C
-	lsls r1, r4, #5
+@ 016460..016554 is decompiled as CreateObjectMoveToTargetTask() and ObjectMoveToTargetTask(); see src/decompiled.json
 
-	.thumb_func
+	.section .rom.00016554, "ax"
+	.syntax unified
 	.thumb
-	.global sub_0801646C
-sub_0801646C:
-	ldr r0, [r0, #0]
-	adds r0, r0, r1
-	ldr r1, _08016490
-	movs r2, #20
-	str r2, [sp, #0]
-	movs r2, #0
-	.2byte 0xF064
-	.byte 0x80
-	.byte 0xF9
-	adds r1, r0, #0
-	adds r1, #32
-	strb r4, [r1, #0]
-	strb r5, [r1, #1]
-	add sp, #4
-	pop {r4, r5}
-	pop {r1}
-	bx r1
-	.global _0801648C
-_0801648C:
-	.4byte 0x03004020  @ IWRAM+0x4020
-	.global _08016490
-_08016490:
-	.4byte 0x08016495  @ ROM+0x16495
 
-	.thumb_func
-	.thumb
-	.global sub_08016494
-sub_08016494:
-	push {r4, r5, r6, lr}
-	sub sp, #28
-	adds r5, r0, #0
-	adds r4, r5, #0
-	adds r4, #32
-	ldrh r6, [r5, #14]
-	cmp r6, #0
-	beq _080164AA
-	cmp r6, #16
-	beq _0801650E
-	b _08016546
-	.global _080164AA
-_080164AA:
-	movs r0, #0
-	ldrsb r0, [r4, r0]
-	movs r1, #1
-	ldrsb r1, [r4, r1]
-	.2byte 0xF7F3
-	.4byte 0x8060FFC3
-	movs r0, #0
-
-	.thumb_func
-	.thumb
-	.global sub_080164BA
-sub_080164BA:
-	ldrsb r0, [r4, r0]
-	movs r1, #1
-	ldrsb r1, [r4, r1]
-	.2byte 0xF7F3
-	.byte 0xD4
-	.byte 0xFF
-	strh r0, [r4, #4]
-	.2byte 0xF7F0
-	.4byte 0x1400FCC3
-	strh r0, [r4, #10]
-	.2byte 0xF7F0
-	.4byte 0x1400FCCD
-	strh r0, [r4, #12]
-	ldr r0, _08016550
-	movs r1, #0
-	ldrsb r1, [r4, r1]
-	lsls r1, r1, #5
-	ldr r0, [r0, #0]
-	adds r0, r0, r1
-	movs r1, #2
-	str r1, [sp, #0]
-	adds r1, r5, #0
-	adds r1, #34
-	str r1, [sp, #4]
-	adds r1, #8
-
-	.thumb_func
-	.thumb
-	.global sub_080164EE
-sub_080164EE:
-	str r1, [sp, #8]
-	subs r1, #4
-	str r1, [sp, #12]
-	ldr r1, [r5, #28]
-	str r1, [sp, #16]
-	str r6, [sp, #20]
-	adds r1, r5, #0
-	adds r1, #48
-	str r1, [sp, #24]
-	movs r1, #0
-	movs r2, #64
-	movs r3, #0
-	bl CreateInterpolationTask
-
-	.thumb_func
-	.thumb
-	.global sub_0801650A
-sub_0801650A:
-	movs r0, #16
-	strh r0, [r5, #14]
-	.global _0801650E
-_0801650E:
-	movs r0, #0
-	ldrsb r0, [r4, r0]
-	movs r1, #1
-	ldrsb r1, [r4, r1]
-	movs r3, #6
-	ldrsh r2, [r4, r3]
-	.2byte 0xF7F3
-	.4byte 0x2000FF83
-	ldrsb r0, [r4, r0]
-	movs r1, #1
-	ldrsb r1, [r4, r1]
-	movs r3, #8
-	ldrsh r2, [r4, r3]
-	.2byte 0xF7F3
-	.4byte 0x6920FF93
-	cmp r0, #0
-	beq _08016546
-	ldr r1, [r5, #24]
-	cmp r1, #0
-	beq _08016540
-	movs r0, #1
-
-	.thumb_func
-	.thumb
-	.global sub_0801653C
-sub_0801653C:
-	negs r0, r0
-	str r0, [r1, #0]
-	.global _08016540
-_08016540:
-	adds r0, r5, #0
-	.2byte 0xF064
-	.byte 0x33
-	.byte 0xF9
-	.global _08016546
-_08016546:
-	add sp, #28
-	pop {r4, r5, r6}
-	pop {r0}
-	bx r0
-	.byte 0x00
-	.byte 0x00
-	.global _08016550
-_08016550:
-	.4byte 0x03004020  @ IWRAM+0x4020
 
 	.thumb_func
 	.thumb
@@ -11400,82 +11172,12 @@ _08016868:
 	.byte 0x00
 	.byte 0x00
 
-	.thumb_func
+@ 016878..0168FC is decompiled as RuntimeActorRecover(); see src/decompiled.json
+
+	.section .rom.000168FC, "ax"
+	.syntax unified
 	.thumb
-	.global sub_08016878
-sub_08016878:
-	push {r4, r5, r6, r7, lr}
-	sub sp, #8
-	adds r6, r0, #0
-	adds r4, r1, #0
-	adds r7, r2, #0
-	.2byte 0xF7F0
-	.4byte 0x2800FB57
-	beq _08016896
-	.2byte 0xF7EE
-	.4byte 0x0600FA19
-	lsrs r0, r0, #24
-	cmp r0, r6
-	bne _080168F2
-	.global _08016896
-_08016896:
-	adds r0, r6, #0
-	adds r1, r4, #0
-	.2byte 0xF7F3
-	.4byte 0x1C04FC93
-	adds r3, r4, #0
-	adds r3, #74
-	movs r0, #0
-	ldrsh r5, [r3, r0]
-	ldrh r0, [r3, #0]
-	adds r0, r0, r7
-	strh r0, [r3, #0]
-	adds r1, r4, #0
-	adds r1, #76
-	lsls r0, r0, #16
-	asrs r0, r0, #16
-	ldrh r2, [r1, #0]
-	movs r7, #0
-	ldrsh r1, [r1, r7]
-	cmp r0, r1
-	ble _080168C2
-	strh r2, [r3, #0]
-	.global _080168C2
-_080168C2:
-	movs r1, #0
-	ldrsh r0, [r3, r1]
-	subs r5, r0, r5
-	.2byte 0xF7F0
-	.byte 0x34
-	.byte 0xFB
-	cmp r0, #0
-	beq _080168DC
-	cmp r5, #0
-	bne _080168DC
-	adds r1, r4, #0
-	adds r1, #66
-	movs r0, #2
-	strb r0, [r1, #0]
-	.global _080168DC
-_080168DC:
-	movs r7, #26
-	ldrsh r2, [r4, r7]
-	movs r0, #30
-	ldrsh r3, [r4, r0]
-	str r5, [sp, #0]
-	movs r0, #0
-	str r0, [sp, #4]
-	adds r0, r6, #0
-	movs r1, #0
-	bl sub_080238CC
-	.global _080168F2
-_080168F2:
-	add sp, #8
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.byte 0x00
-	.byte 0x00
+
 
 	.thumb_func
 	.thumb

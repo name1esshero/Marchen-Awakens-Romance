@@ -47,6 +47,16 @@ struct EngineTask *CreateInterpolationTask(struct TaskManager *manager, s32 dela
 
 void FinishTask(struct EngineTask *task) { assert(task == &storage.task); finished++; }
 
+/* Callees of the object move task, which this test covers in
+ * test_wait_and_slot_tasks.py; linked here only because the whole file is. */
+u8 *gSecondaryRuntime;
+s32 RuntimeObjectGetField1A(u32 group, u32 slot) { return 0; }
+s32 RuntimeObjectGetField1E(u32 group, u32 slot) { return 0; }
+void RuntimeObjectSetFixed18(u32 group, u32 slot, s32 value) {}
+void RuntimeObjectSetFixed1C(u32 group, u32 slot, s32 value) {}
+u32 GameStateGetField424C(void) { return 0; }
+u32 GameStateGetField4250(void) { return 0; }
+
 int main(void)
 {
     static struct MotionObject object;

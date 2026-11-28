@@ -12,7 +12,10 @@
 #include "input.h"
 #include "map_events.h"
 #include "rom_section.h"
+#include "runtime_buffers.h"
 #include "runtime_misc.h"
+#include "runtime_objects.h"
+extern void sub_08009F44(s32 value);
 extern const char gMapArchiveKmpExtension[];
 extern char *strcpy(char *,const char *);
 extern char *strcat(char *,const char *);
@@ -145,8 +148,14 @@ struct FieldActorSlot
 struct FieldActorSlots
 {
     struct FieldActorSlot slots[FIELD_ACTOR_SLOT_COUNT];
-    u8 unknown168[0x194 - 0x168];
+    s8 actor;            /* RuntimeGetActorRecord() actor and part */
+    s8 part;
+    u8 unknown16A[0x18E - 0x16A];
+    u8 value18E;
+    u8 unknown18F[0x194 - 0x18F];
     u16 slotTimers[FIELD_ACTOR_SLOT_COUNT];
+    u8 unknown19E[0x24C - 0x19E];
+    u16 value24C;
 };
 
 /**
@@ -162,6 +171,26 @@ void FieldActorResetSlot(struct FieldActorSlots *actor, s32 slot, s32 enabled)
     actor->slotTimers[slot] = 0;
     actor->slots[slot].pending = 0;
     actor->slots[slot].enabled = enabled;
+}
+
+/**
+ * @brief Reset a field actor's battle state: clear +0x18E and +0x24C, set
+ * actor-record bytes +0x03 and +0x37 to 1 and 2, and reset its first three
+ * slots to disabled.
+ */
+AT("0001953C") void FieldActorResetBattleState(struct FieldActorSlots *actor)
+{
+    struct ActorRecord *record = RuntimeGetActorRecord(actor->actor, actor->part);
+
+    actor->value18E = 0;
+    record->value03 = 1;
+    record->value37 = 2;
+    sub_08009F44(actor->actor);
+    RuntimeActorSetField340(actor->actor, 0);
+    FieldActorResetSlot(actor, 0, 0);
+    FieldActorResetSlot(actor, 1, 0);
+    FieldActorResetSlot(actor, 2, 0);
+    actor->value24C = 0;
 }
 
 /* Byte +9 of a field actor: two 2-bit fields whose meaning is not yet

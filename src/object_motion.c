@@ -7,7 +7,10 @@
  * +0x312 pair with 16-frame paths.
  */
 #include "gba/types.h"
+#include "game_state.h"
 #include "object_motion.h"
+#include "runtime_objects.h"
+#include "runtime_state.h"
 #include "task_manager.h"
 
 #include "rom_section.h"
@@ -169,3 +172,69 @@ CREATE_OBJECT_MOTION_TASK_A("0001DADC", CreateObjectMotionTaskC, ObjectMotionTas
 OBJECT_MOTION_TASK("0001DB1C", ObjectMotionTaskC, 16, INTERPOLATION_MODE_2, field1A)
 CREATE_OBJECT_MOTION_TASK_B("0001DB8C", CreateObjectMotionTaskD, ObjectMotionTaskD)
 OBJECT_MOTION_TASK("0001DBCC", ObjectMotionTaskD, 16, INTERPOLATION_MODE_0, field2E)
+
+/* Each object group's task manager sits at gSecondaryRuntime + group * 32. */
+#define GROUP_TASK_MANAGER(group) \
+    ((struct TaskManager *)(gSecondaryRuntime + (group) * 32))
+#define OBJECT_MOVE_TO_TARGET_FRAMES 64
+
+/* Payload of an ObjectMoveToTargetTask(). */
+struct ObjectMoveTaskState
+{
+    s8 group;
+    s8 slot;
+    s16 from[2];
+    s16 current[2];
+    s16 to[2];
+    u32 done;
+};
+
+/** Create an ObjectMoveToTargetTask() on the object group's task manager.
+ * Nothing in the ROM calls it. @p unused is never read. */
+AT("00016460")
+struct EngineTask *CreateObjectMoveToTargetTask(u32 group, u32 slot, u32 unused, u32 *completion)
+{
+    struct EngineTask *task = CreateTask(GROUP_TASK_MANAGER(group), ObjectMoveToTargetTask, 0,
+                                         completion, sizeof(struct ObjectMoveTaskState));
+    struct ObjectMoveTaskState *state = (struct ObjectMoveTaskState *)(task + 1);
+
+    state->group = group;
+    state->slot = slot;
+    return task;
+}
+
+/**
+ * @brief Move an object's coordinates to the game-state target point.
+ *
+ * Interpolates from the object's current integer coordinates to the integer
+ * halves of game state +0x424C/+0x4250 over 64 frames.
+ */
+AT("00016494")
+void ObjectMoveToTargetTask(struct EngineTask *task)
+{
+    struct ObjectMoveTaskState *state = (struct ObjectMoveTaskState *)(task + 1);
+
+    switch (task->stage)
+    {
+    case 0:
+        state->from[0] = RuntimeObjectGetField1A(state->group, state->slot);
+        state->from[1] = RuntimeObjectGetField1E(state->group, state->slot);
+        state->to[0] = (s32)GameStateGetField424C() >> 16;
+        state->to[1] = (s32)GameStateGetField4250() >> 16;
+        CreateInterpolationTask(GROUP_TASK_MANAGER(state->group), 0, OBJECT_MOVE_TO_TARGET_FRAMES,
+                                INTERPOLATION_MODE_0, ARRAY_COUNT(state->from), state->from,
+                                state->to, state->current, task->priority, 0, &state->done);
+        task->stage = OBJECT_MOTION_STAGE_RUN;
+        /* fallthrough */
+    case OBJECT_MOTION_STAGE_RUN:
+        RuntimeObjectSetFixed18(state->group, state->slot, state->current[0]);
+        RuntimeObjectSetFixed1C(state->group, state->slot, state->current[1]);
+        if (state->done)
+        {
+            if (task->completion)
+                *task->completion = -1;
+            FinishTask(task);
+        }
+        break;
+    }
+}

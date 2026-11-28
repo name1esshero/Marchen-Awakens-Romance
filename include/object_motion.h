@@ -119,4 +119,7 @@ struct EngineTask *CreateObjectPathTaskD(struct MotionObject *object,
 struct EngineTask *CreateObjectMotionTaskC(struct MotionObject *object, u32 *result);
 struct EngineTask *CreateObjectMotionTaskD(struct MotionObject *object, u32 *result);
 
+struct EngineTask *CreateObjectMoveToTargetTask(u32 group, u32 slot, u32 unused, u32 *completion);
+void ObjectMoveToTargetTask(struct EngineTask *task);
+
 #endif /* OBJECT_MOTION_H */

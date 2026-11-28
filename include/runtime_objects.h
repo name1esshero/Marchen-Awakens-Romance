@@ -88,7 +88,9 @@ s32 RuntimeObjectGetField4C(u32 group,u32 slot);
  */
 struct ActorRecord
 {
-    u8 unknown00[0x14];
+    u8 unknown00[3];
+    u8 value03;
+    u8 unknown04[0x14 - 0x04];
     s16 value14;     /* flag bits waited on by ActorFlagWaitTask() */
     u8 unknown16[2];
     s32 fixed18;     /* first coordinate pair, 16.16 fixed point */
@@ -99,7 +101,8 @@ struct ActorRecord
     u8 value36;
     u8 value37;
     u8 value38;
-    u8 unknown39[0x43 - 0x39];
+    u8 unknown39[0x42 - 0x39];
+    u8 value42;
     char name43[2];
     char name45[2];
     u8 unknown47[3];
@@ -139,5 +142,6 @@ void RuntimeActorLoadPartRecord(u32 actor, u32 part);
 void RuntimeActorLoadPartyMember(s32 actor, s32 part, s32 id);
 void RuntimeActorLoadDefinition(u32 actor, u32 part, s32 index);
 void StartBattle(void);
+void RuntimeActorRecover(u32 actor, u32 part, s32 amount);
 
 #endif

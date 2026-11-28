@@ -11859,75 +11859,12 @@ _0800E440:
 
 @ 00E444..00E4BC is decompiled as CreateFieldObjectBusyWaitTask(); see src/decompiled.json
 
-	.section .rom.0000E4BC, "ax"
+@ 00E4BC..00E518 is decompiled as FieldObjectBusyWaitTask(); see src/decompiled.json
+
+	.section .rom.0000E518, "ax"
 	.syntax unified
 	.thumb
 
-
-	.thumb_func
-	.thumb
-	.global sub_0800E4BC
-sub_0800E4BC:
-	push {r4, r5, lr}
-	adds r5, r0, #0
-	adds r4, r5, #0
-	adds r4, #32
-	ldr r0, [r5, #32]
-	.2byte 0xF7FF
-	.4byte 0x1C02F8AF
-	ldr r1, [r4, #4]
-	movs r0, #1
-	negs r0, r0
-	cmp r1, r0
-	bne _0800E4DA
-	ldrh r0, [r2, #26]
-	b _0800E4DE
-	.global _0800E4DA
-_0800E4DA:
-	ldrh r0, [r2, #26]
-	ands r0, r1
-	.global _0800E4DE
-_0800E4DE:
-	cmp r0, #0
-	beq _0800E4EE
-	ldr r1, [r4, #8]
-	cmp r1, #0
-	beq _0800E510
-	movs r0, #1
-	str r0, [r1, #0]
-	b _0800E510
-	.global _0800E4EE
-_0800E4EE:
-	movs r0, #1
-	.2byte 0xF06F
-	.byte 0xAA
-	.byte 0xFF
-	ldr r1, [r4, #8]
-	cmp r1, #0
-	beq _0800E4FE
-	movs r0, #0
-	str r0, [r1, #0]
-	.global _0800E4FE
-_0800E4FE:
-	ldr r1, [r5, #24]
-	cmp r1, #0
-	beq _0800E50A
-	movs r0, #1
-	negs r0, r0
-	str r0, [r1, #0]
-	.global _0800E50A
-_0800E50A:
-	adds r0, r5, #0
-	.2byte 0xF06C
-	.byte 0x4E
-	.byte 0xF9
-	.global _0800E510
-_0800E510:
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.byte 0x00
-	.byte 0x00
 
 	.thumb_func
 	.thumb
@@ -13871,75 +13808,7 @@ _0800F894:
 
 @ 00F898..00F910 is decompiled as CreateRecord1190BusyWaitTask(); see src/decompiled.json
 
-	.section .rom.0000F910, "ax"
-	.syntax unified
-	.thumb
-
-
-	.thumb_func
-	.thumb
-	.global sub_0800F910
-sub_0800F910:
-	push {r4, r5, lr}
-	adds r5, r0, #0
-	adds r4, r5, #0
-	adds r4, #32
-	ldr r0, [r5, #32]
-	.2byte 0xF7FF
-	.4byte 0x1C02FBD7
-	ldr r1, [r4, #4]
-	movs r0, #1
-	negs r0, r0
-	cmp r1, r0
-	bne _0800F92E
-	ldrh r0, [r2, #18]
-	b _0800F932
-	.global _0800F92E
-_0800F92E:
-	ldrh r0, [r2, #18]
-	ands r0, r1
-	.global _0800F932
-_0800F932:
-	cmp r0, #0
-	beq _0800F942
-	ldr r1, [r4, #8]
-	cmp r1, #0
-	beq _0800F964
-	movs r0, #1
-	str r0, [r1, #0]
-	b _0800F964
-	.global _0800F942
-_0800F942:
-	movs r0, #1
-	.2byte 0xF06E
-	.byte 0x80
-	.byte 0xFD
-	ldr r1, [r4, #8]
-	cmp r1, #0
-	beq _0800F952
-	movs r0, #0
-	str r0, [r1, #0]
-	.global _0800F952
-_0800F952:
-	ldr r1, [r5, #24]
-	cmp r1, #0
-	beq _0800F95E
-	movs r0, #1
-	negs r0, r0
-	str r0, [r1, #0]
-	.global _0800F95E
-_0800F95E:
-	adds r0, r5, #0
-	.2byte 0xF06A
-	.byte 0x24
-	.byte 0xFF
-	.global _0800F964
-_0800F964:
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.byte 0x00
-	.byte 0x00
+@ 00F910..00F96C is decompiled as Record1190BusyWaitTask(); see src/decompiled.json
 
 @ 00F96C..00F994 is decompiled as GameStateClearBlock413C(); see src/decompiled.json
 
@@ -14335,167 +14204,16 @@ _0800FC80:
 
 @ 00FC90..00FCC8 is decompiled as StartPendingEffectA(); see src/decompiled.json
 
-	.section .rom.0000FCC8, "ax"
-	.syntax unified
-
-	.thumb_func
-	.thumb
-	.global sub_0800FCC8
-sub_0800FCC8:
-	push {r4, r5, lr}
-	adds r5, r0, #0
-	ldr r0, [r5, #32]
-	bl GameStateGetEffectSlot
-	adds r4, r0, #0
-	ldrb r1, [r4, #0]
-	movs r0, #1
-	ands r0, r1
-	cmp r0, #0
-	beq _0800FCFE
-	ldrh r0, [r4, #24]
-	cmp r0, #0
-	bne _0800FD36
-	ldr r0, [r4, #28]
-	cmp r0, #0
-	beq _0800FCFE
-
-	.thumb_func
-	.thumb
-	.global sub_0800FCEA
-sub_0800FCEA:
-	.2byte 0xF7F8
-	.4byte 0x69E0FF75
-	adds r0, #72
-	.2byte 0xF7F8
-	.4byte 0x69E1FF71
-	movs r0, #0
-	bl HeapFree
-	.global _0800FCFE
-_0800FCFE:
-	adds r0, r4, #0
-	movs r1, #32
-	movs r2, #0
-	bl CpuFill
-	movs r0, #128
-	lsls r0, r0, #1
-	strh r0, [r4, #20]
-	strh r0, [r4, #22]
-	ldrb r1, [r4, #0]
-	movs r0, #49
-	negs r0, r0
-	ands r0, r1
-	movs r1, #16
-	orrs r0, r1
-	strb r0, [r4, #0]
-	movs r0, #1
-	.2byte 0xF06E
-	.byte 0x92
-	.byte 0xFB
-	ldr r1, [r5, #24]
-	cmp r1, #0
-	beq _0800FD30
-	movs r0, #1
-	negs r0, r0
-	str r0, [r1, #0]
-	.global _0800FD30
-_0800FD30:
-	adds r0, r5, #0
-	.2byte 0xF06A
-	.byte 0x3B
-	.byte 0xFD
-	.global _0800FD36
-_0800FD36:
-	pop {r4, r5}
-	pop {r0}
-	bx r0
+@ 00FCC8..00FD3C is decompiled as EffectSlotReleaseTask(); see src/decompiled.json
 
 @ 00FD3C..00FD70 is decompiled as CreatePendingTaskFD3C(); see src/decompiled.json
 
-	.section .rom.0000FD70, "ax"
-	.syntax unified
+@ 00FD70..00FDFC is decompiled as EffectSlotReleaseAllTask(); see src/decompiled.json
 
-	.thumb_func
+	.section .rom.0000FDFC, "ax"
+	.syntax unified
 	.thumb
-	.global sub_0800FD70
-sub_0800FD70:
-	push {r4, r5, r6, r7, lr}
-	adds r7, r0, #0
-	movs r0, #0
-	bl GameStateGetEffectSlot
-	adds r4, r0, #0
-	movs r6, #0
-	movs r5, #7
-	.global _0800FD80
-_0800FD80:
-	ldrb r1, [r4, #0]
-	movs r0, #1
-	ands r0, r1
-	cmp r0, #0
-	beq _0800FDD0
-	ldrh r0, [r4, #24]
-	cmp r0, #0
-	beq _0800FD94
-	adds r6, #1
-	b _0800FDD0
-	.global _0800FD94
-_0800FD94:
-	ldr r0, [r4, #28]
-	cmp r0, #0
-	beq _0800FDAE
-	.2byte 0xF7F8
-	.4byte 0x69E0FF1D
-	adds r0, #72
-	.2byte 0xF7F8
-	.4byte 0x69E1FF19
-	movs r0, #0
-	bl HeapFree
-	.global _0800FDAE
-_0800FDAE:
-	adds r0, r4, #0
-	movs r1, #32
-	movs r2, #0
-	bl CpuFill
-	movs r0, #128
-	lsls r0, r0, #1
-	strh r0, [r4, #20]
-	strh r0, [r4, #22]
-	ldrb r1, [r4, #0]
-	movs r2, #49
-	negs r2, r2
-	adds r0, r2, #0
-	ands r1, r0
-	movs r0, #16
-	orrs r1, r0
-	strb r1, [r4, #0]
-	.global _0800FDD0
-_0800FDD0:
-	subs r5, #1
-	adds r4, #32
-	cmp r5, #0
-	bge _0800FD80
-	cmp r6, #0
-	bne _0800FDF4
-	movs r0, #1
-	.2byte 0xF06E
-	.4byte 0x69B9FB33
-	cmp r1, #0
-	beq _0800FDEE
-	movs r0, #1
-	negs r0, r0
-	str r0, [r1, #0]
-	.global _0800FDEE
-_0800FDEE:
-	adds r0, r7, #0
-	.2byte 0xF06A
-	.byte 0xDC
-	.byte 0xFC
-	.global _0800FDF4
-_0800FDF4:
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.byte 0x00
-	.byte 0x00
+
 
 	.thumb_func
 	.thumb

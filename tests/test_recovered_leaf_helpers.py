@@ -193,7 +193,7 @@ int main(void)
         pending = 0;
         busyWaitRuns = 0;
         assert(CreateFieldObjectBusyWaitTask(2, -1, 1, &busy, &completion) == taskStorage.bytes);
-        assert(busyWaitRuns == 1 && pending == 1 && lastCallback == (void *)sub_0800E4BC);
+        assert(busyWaitRuns == 1 && pending == 1 && lastCallback == (void *)FieldObjectBusyWaitTask);
         assert(*(s32 *)(taskStorage.bytes + 32) == 2 && *(s32 *)(taskStorage.bytes + 36) == -1);
         CreateFieldObjectBusyWaitTask(2, 4, 1, &busy, &completion);
         assert(*(s32 *)(taskStorage.bytes + 36) == 16);
@@ -346,9 +346,9 @@ class RecoveredLeafHelperTests(unittest.TestCase):
             'static struct FieldObjectRecord fieldObjects[4];',
             'static int busyWaitRuns, spriteResetCount, heapFreeCount;',
             'void *GameStateGetRecord610(u32 index) { return &fieldObjects[index]; }',
-            'void sub_0800E4BC(void *task) { (void)task; busyWaitRuns++; }',
-            'void sub_0800F910(void *task) { (void)task; busyWaitRuns += 10; }',
-            'void sub_080113B8(void *task) { (void)task; busyWaitRuns += 100; }',
+            'void FieldObjectBusyWaitTask(void *task) { (void)task; busyWaitRuns++; }',
+            'void Record1190BusyWaitTask(void *task) { (void)task; busyWaitRuns += 10; }',
+            'void Record0B90BusyWaitTask(void *task) { (void)task; busyWaitRuns += 100; }',
             'static u8 records1190[4][20], records0B90[4][28];',
             'u8 *GameStateGetRecord1190(u32 index) { return records1190[index]; }',
             'void *GameStateGetRecord0B90(u32 index) { return records0B90[index]; }',

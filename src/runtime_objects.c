@@ -34,6 +34,7 @@ extern char *strcpy(char *, const char *);
 extern void CpuCopy(void *destination, const void *source, u32 size);
 extern void CpuFill(void *destination, u32 size, u32 value);
 extern void sub_08009F44(s32 value);
+extern void sub_080238CC(s32 actor, s32 a, s32 x, s32 y, s32 value, s32 b);
 extern void sub_080069B0(s32 id);
 extern void sub_08056D4C(s32, s32, s32);
 extern u8 *sub_08056E3C(s32 a, s32 b, s32 c);
@@ -428,6 +429,35 @@ AT("00008968") void StartBattle(void)
     sub_08009F44(1);
     RuntimeActorSetField340(1, 0);
 }
+
+/**
+ * @brief Raise an actor's +0x4A value by @p amount, capped at its +0x4C
+ * limit, and show the change.
+ *
+ * The pair is the record's first current/limit pair, loaded from
+ * BattleCharacterDefinition.baseStats[0] (listed first among the "HP and
+ * combat parameters"). In a link session only the local player's actor is
+ * changed; there, a change of zero also sets +0x42 to 2.
+ */
+AT("00016878") void RuntimeActorRecover(u32 actor, u32 part, s32 amount)
+{
+    struct ActorRecord *record;
+    s32 old;
+    s32 gained;
+
+    if (GameStateGetField425A() && (u8)SioGetPlayerId() != actor)
+        return;
+    record = RuntimeGetActorRecord(actor, part);
+    old = record->value4A;
+    record->value4A += amount;
+    if (record->value4A > record->value4C)
+        record->value4A = record->value4C;
+    gained = record->value4A - old;
+    if (GameStateGetField425A() && gained == 0)
+        record->value42 = 2;
+    sub_080238CC(actor, 0, record->fixed18 >> 16, record->fixed1C >> 16, gained, 0);
+}
+AT("00016878") const u8 RuntimeActorRecoverTail[2] = {0};
 
 #define GET_S8(address,name,field) \
  AT(address) s32 name(u32 group,u32 slot) { u8 **table=OBJECT_TABLE; return *(s8 *)(table[group*4+slot]+(field)); }

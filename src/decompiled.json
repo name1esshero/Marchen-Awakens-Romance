@@ -2370,6 +2370,12 @@
     "file": "src/task_constructors.c"
   },
   {
+    "addr": "0800E4BC",
+    "size": 92,
+    "name": "FieldObjectBusyWaitTask",
+    "file": "src/task_constructors.c"
+  },
+  {
     "addr": "0800E610",
     "size": 60,
     "name": "CreateIndexedPendingTask",
@@ -2448,6 +2454,12 @@
     "file": "src/task_constructors.c"
   },
   {
+    "addr": "0800F910",
+    "size": 92,
+    "name": "Record1190BusyWaitTask",
+    "file": "src/task_constructors.c"
+  },
+  {
     "addr": "0800F96C",
     "size": 40,
     "name": "GameStateClearBlock413C",
@@ -2472,9 +2484,21 @@
     "file": "src/task_constructors.c"
   },
   {
+    "addr": "0800FCC8",
+    "size": 116,
+    "name": "EffectSlotReleaseTask",
+    "file": "src/task_adapters.c"
+  },
+  {
     "addr": "0800FD3C",
     "size": 52,
     "name": "CreatePendingTaskFD3C",
+    "file": "src/task_adapters.c"
+  },
+  {
+    "addr": "0800FD70",
+    "size": 140,
+    "name": "EffectSlotReleaseAllTask",
     "file": "src/task_adapters.c"
   },
   {
@@ -2535,6 +2559,12 @@
     "addr": "08011340",
     "size": 120,
     "name": "CreateRecord0B90BusyWaitTask",
+    "file": "src/task_constructors.c"
+  },
+  {
+    "addr": "080113B8",
+    "size": 92,
+    "name": "Record0B90BusyWaitTask",
     "file": "src/task_constructors.c"
   },
   {
@@ -3420,6 +3450,24 @@
     "file": "src/battle_task_adapters.c"
   },
   {
+    "addr": "08016460",
+    "size": 52,
+    "name": "CreateObjectMoveToTargetTask",
+    "file": "src/object_motion.c"
+  },
+  {
+    "addr": "08016494",
+    "size": 192,
+    "name": "ObjectMoveToTargetTask",
+    "file": "src/object_motion.c"
+  },
+  {
+    "addr": "08016878",
+    "size": 132,
+    "name": "RuntimeActorRecover",
+    "file": "src/runtime_objects.c"
+  },
+  {
     "addr": "08016B44",
     "size": 40,
     "name": "ApplyBattleCharacterRuntimeSettings",
@@ -3478,6 +3526,12 @@
     "size": 20,
     "name": "SoundStopPlayers4And5",
     "file": "src/runtime_leaf.c"
+  },
+  {
+    "addr": "0801953C",
+    "size": 116,
+    "name": "FieldActorResetBattleState",
+    "file": "src/map_field.c"
   },
   {
     "addr": "08019818",

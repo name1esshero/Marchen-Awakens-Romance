@@ -63,9 +63,6 @@ extern void sub_08007410(void *task);
 extern void sub_08076C5C(void *task);
 extern void sub_08077584(void *task);
 static void FieldObjectReleaseTask(void *rawTask);
-extern void sub_0800E4BC(void *task);
-extern void sub_0800F910(void *task);
-extern void sub_080113B8(void *task);
 extern void sub_0800E6D8(void *task);
 extern void sub_0800ED5C(void *task);
 extern void sub_0800DD6C(void *task);
@@ -74,7 +71,7 @@ extern void sub_0800EA10(void *task);
 extern void sub_0800F350(void *task);
 extern void sub_0800F6AC(void *task);
 extern void sub_0801001C(void *task);
-extern void sub_0800FCC8(void *task);
+extern void EffectSlotReleaseTask(void *task);
 extern void sub_08065EB4(void *task);
 extern void sub_08069E00(void *task);
 extern void sub_0806F018(void *task);
@@ -142,6 +139,25 @@ struct TimedInputWaitTask
     u8 unknown1C[4];
     struct TimedInputWaitData data;
 };
+
+/* Payload of a busy-wait task: the watched record, the bits of its busy
+ * halfword to wait on (or BUSY_WAIT_ANY_BIT), and an optional busy flag. */
+struct BusyWaitState
+{
+    u32 index;
+    s32 mask;
+    u32 *busy;
+};
+
+struct BusyWaitTask
+{
+    u8 unknown00[24];
+    s32 *completion;
+    u8 unknown1C[4];
+    struct BusyWaitState state;
+};
+
+#define BUSY_WAIT_ANY_BIT (-1)
 
 struct BitWaitTask
 {
@@ -294,6 +310,9 @@ union RuntimeTask69DB4State
 };
 
 static void SceneTask(void *rawTask);
+static void FieldObjectBusyWaitTask(void *rawTask);
+static void Record1190BusyWaitTask(void *rawTask);
+static void Record0B90BusyWaitTask(void *rawTask);
 static void MapCoordinateTask(void *rawTask);
 static void InputWaitTask(void *rawTask);
 static void TimedInputWaitTask(void *rawTask);
@@ -1049,17 +1068,59 @@ AT(address) const u8 name##Tail[2] = {0, 0};
 
 CREATE_BUSY_WAIT_TASK("0000E444", CreateFieldObjectBusyWaitTask,
                       GameStateGetRecord610, FIELD_OBJECT_BUSY_BITS_OFFSET,
-                      gSecondaryRuntime + 64, sub_0800E4BC)
+                      gSecondaryRuntime + 64, FieldObjectBusyWaitTask)
 CREATE_BUSY_WAIT_TASK("0000F898", CreateRecord1190BusyWaitTask,
                       GameStateGetRecord1190, RECORD_1190_BUSY_BITS_OFFSET,
-                      gSecondaryRuntime + 96, sub_0800F910)
+                      gSecondaryRuntime + 96, Record1190BusyWaitTask)
 CREATE_BUSY_WAIT_TASK("00011340", CreateRecord0B90BusyWaitTask,
                       GameStateGetRecord0B90, RECORD_0B90_BUSY_BITS_OFFSET,
-                      gSecondaryRuntime + 64, sub_080113B8)
+                      gSecondaryRuntime + 64, Record0B90BusyWaitTask)
+/* Busy-wait callbacks for the constructors above: report busy while the
+ * watched bits are set, then release the pending script task and finish.
+ * Both tests jump to one shared label; with a single tested variable agbcc
+ * would store that known-zero register as the busy flag (see
+ * AGBCC_CODEGEN.md, "A known-zero test value can replace a later = 0
+ * store"). */
+#define BUSY_WAIT_TASK(address, name, getRecord, busyBits)                     \
+AT(address) static void name(void *rawTask)                                    \
+{                                                                               \
+    struct BusyWaitTask *task = rawTask;                                        \
+    struct BusyWaitState *state = &task->state;                                 \
+    u8 *record = getRecord(state->index);                                       \
+                                                                                \
+    if (state->mask == BUSY_WAIT_ANY_BIT)                                  \
+    {                                                                           \
+        if (*(u16 *)(record + (busyBits)) == 0)                                 \
+            goto done;                                                          \
+    }                                                                           \
+    else if ((*(u16 *)(record + (busyBits)) & state->mask) == 0)           \
+    {                                                                           \
+        goto done;                                                              \
+    }                                                                           \
+    if (state->busy)                                                       \
+        *state->busy = 1;                                                  \
+    return;                                                                     \
+done:                                                                           \
+    ScriptCompletePendingTasks(1);                                              \
+    if (state->busy)                                                       \
+        *state->busy = 0;                                                  \
+    if (task->completion)                                                       \
+        *task->completion = -1;                                                 \
+    FinishTask(task);                                                           \
+}                                                                               \
+AT(address) const u8 name##Tail[2] = {0, 0};
+
+BUSY_WAIT_TASK("0000E4BC", FieldObjectBusyWaitTask,
+               GameStateGetRecord610, FIELD_OBJECT_BUSY_BITS_OFFSET)
+BUSY_WAIT_TASK("0000F910", Record1190BusyWaitTask,
+               GameStateGetRecord1190, RECORD_1190_BUSY_BITS_OFFSET)
+BUSY_WAIT_TASK("000113B8", Record0B90BusyWaitTask,
+               GameStateGetRecord0B90, RECORD_0B90_BUSY_BITS_OFFSET)
+
 CREATE_PENDING_TASK("0000E6A0", StartPendingFieldEffect,
                     gSecondaryRuntime + value * 32, sub_0800E6D8)
 CREATE_PENDING_TASK("0000FC90", StartPendingEffectA,
-                    gSecondaryRuntime + 64, sub_0800FCC8)
+                    gSecondaryRuntime + 64, EffectSlotReleaseTask)
 
 /** Create a runtime task carrying a copied name string and two values.
  * @param name Copied into the task's inline name buffer at state +12.

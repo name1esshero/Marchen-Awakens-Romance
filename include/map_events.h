@@ -27,6 +27,7 @@ u32 FieldActorUpdateDirectionFromInput(s8 *facing, u8 *movementDirection,
 struct FieldActorPairFlags;
 struct FieldActorSlots;
 void FieldActorResetSlot(struct FieldActorSlots *actor, s32 slot, s32 enabled);
+void FieldActorResetBattleState(struct FieldActorSlots *actor);
 s32 FieldActorClearFlagPair(struct FieldActorPairFlags *actor,
                             const struct FieldActorPairFlags *other,
                             s32 useSecondPair);
