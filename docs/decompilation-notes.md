@@ -4562,3 +4562,38 @@ asm is newlib's own, like `syscalls.c`; the PRET hint scan covers
 top-level `src/*.c` and headers. The absolute `isatty` alias in
 `asm/iwram_symbols.s` was removed. The `bx pc` stubs that follow
 (0x080869A8..0x080869F4) are linker interworking veneers and stay assembly.
+
+## Object motion tasks (0x0801B654..0x0801B95C)
+
+The range around the already-matched `CreateObjectMotionTaskA/B` is one
+family: four task callbacks that start `CreateInterpolationTask`
+(0x08003AE4, still assembly; formerly `sub_08003AE4`) on their first pass
+and copy its output into the object every pass, plus their constructors.
+All eight now live in `src/object_motion.c` (`include/object_motion.h`);
+the A/B constructors moved there from `task_constructors.c`, whose
+untyped `CreateTask` declaration cannot express the callbacks.
+
+| Address | Function | Moves |
+|---|---|---|
+| 0801B654 / 0801B6AC | `CreateObjectPathTaskA` / `ObjectPathTaskA` | +0x1D4 pair, jumps to the path start, mode 2 |
+| 0801B72C / 0801B77C | `CreateObjectPathTaskB` / `ObjectPathTaskB` | +0x1D4 pair from where it is, mode 1 |
+| 0801B7FC / 0801B83C | `CreateObjectMotionTaskA` / `ObjectMotionTaskA` | +0x1A, 32 frames, mode 2 |
+| 0801B8AC / 0801B8EC | `CreateObjectMotionTaskB` / `ObjectMotionTaskB` | +0x2E, 16 frames, mode 0 |
+
+`CreateInterpolationTask`'s eleven-argument prototype comes from these
+call sites and its prologue: manager, delay, frames, mode, count, from, to,
+out, queue, an unused word, and a done flag.
+
+The key source fact is that the object's +0x1D4 pair is a union member. The
+ROM reloads the object pointer from the task state after each store to the
+pair (and, in the constructors, reloads the path pointer only after the
+state stores). Plain `*(s16 *)(owner + 0x1D4)` stores let agbcc keep the
+pointer in a register (19 bytes off in the callback, 23-51 in the
+constructors). Compiling the plain form without strict aliasing also
+reloads, which was used only as a diagnostic, not as a fix. Declaring
+`union MotionObjectPosition { struct { s16 x, y; } axes; u32 packed; }` at
++0x1D4 gives exactly the ROM's reloads in all six functions, and the
+constructors' chained assignment
+`start[1] = object->position1D4.axes.y = path[1]` reproduces the rest.
+`tests/test_object_motion.py` drives all eight functions with mocked task
+creation and interpolation.

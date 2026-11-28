@@ -2900,7 +2900,7 @@ _08019670:
 	movs r1, #0
 	movs r2, #48
 	movs r3, #2
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #16
 	strh r0, [r5, #14]
 	.global _080196BE
@@ -4238,7 +4238,7 @@ _0801A012:
 	movs r1, #0
 	movs r2, #16
 	movs r3, #2
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r3, #147
 	lsls r3, r3, #2
 	adds r1, r6, r3
@@ -4458,7 +4458,7 @@ _0801A19C:
 	movs r1, #0
 	movs r2, #32
 	movs r3, #2
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r3, #195
 	lsls r3, r3, #1
 	adds r0, r6, r3
@@ -5170,7 +5170,7 @@ _0801A67C:
 	movs r1, #0
 	movs r2, #96
 	movs r3, #2
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	.global _0801A6C4
 _0801A6C4:
 	movs r0, #184
@@ -5221,7 +5221,7 @@ _0801A6C4:
 	movs r1, #0
 	movs r2, #24
 	movs r3, #4
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r4, #147
 	lsls r4, r4, #2
 	adds r1, r6, r4
@@ -6428,7 +6428,7 @@ _0801AF0A:
 	adds r1, r1, r2
 	mov r0, r8
 	ldr r2, [sp, #32]
-	bl sub_0801B654
+	bl CreateObjectPathTaskA
 	.global _0801AF56
 _0801AF56:
 	ldr r2, [sp, #32]
@@ -6482,7 +6482,7 @@ _0801AF70:
 	movs r1, #0
 	movs r2, #16
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #32
 	ldr r3, [sp, #28]
 	strh r0, [r3, #14]
@@ -6920,7 +6920,7 @@ _0801B288:
 	adds r1, r1, r0
 	mov r0, r8
 	adds r2, r4, #0
-	bl sub_0801B72C
+	bl CreateObjectPathTaskB
 	.global _0801B298
 _0801B298:
 	adds r4, #4
@@ -6971,7 +6971,7 @@ _0801B298:
 	movs r1, #0
 	movs r2, #16
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #162
 	lsls r0, r0, #3
 	ldr r3, [sp, #28]
@@ -7474,408 +7474,22 @@ _0801B64C:
 _0801B650:
 	.4byte 0x00003DD0
 
-	.thumb_func
-	.thumb
-	.global sub_0801B654
-sub_0801B654:
-	push {r4, r5, lr}
-	sub sp, #4
-	adds r4, r0, #0
-	adds r5, r1, #0
-	adds r3, r2, #0
-	ldr r0, _0801B6A4
-	ldr r1, _0801B6A8
-	movs r2, #24
-	str r2, [sp, #0]
-	movs r2, #0
-	.2byte 0xF05F
-	.byte 0x88
-	.byte 0xF8
-	adds r2, r0, #0
-	adds r2, #32
-	str r4, [r0, #32]
-	str r5, [r2, #4]
-	ldrh r1, [r5, #0]
-	movs r3, #234
-	lsls r3, r3, #1
-	adds r4, r4, r3
-	strh r1, [r4, #0]
-	strh r1, [r2, #8]
-	ldr r4, [r0, #32]
-	ldr r3, [r2, #4]
-	ldrh r1, [r3, #2]
-	movs r5, #235
-	lsls r5, r5, #1
-	adds r4, r4, r5
-	strh r1, [r4, #0]
-	ldrh r1, [r3, #2]
-	strh r1, [r2, #10]
-	ldr r3, [r2, #4]
-	ldrh r1, [r3, #4]
-	strh r1, [r2, #16]
-	ldrh r1, [r3, #6]
-	strh r1, [r2, #18]
-	add sp, #4
-	pop {r4, r5}
-	pop {r1}
-	bx r1
-	.global _0801B6A4
-_0801B6A4:
-	.4byte 0x030032C4  @ IWRAM+0x32C4
-	.global _0801B6A8
-_0801B6A8:
-	.4byte 0x0801B6AD  @ ROM+0x1B6AD
+@ 01B654..01B6AC is decompiled as CreateObjectPathTaskA(); see src/decompiled.json
 
-	.thumb_func
-	.thumb
-	.global sub_0801B6AC
-sub_0801B6AC:
-	push {r4, r5, lr}
-	sub sp, #28
-	adds r4, r0, #0
-	adds r5, r4, #0
-	adds r5, #32
-	ldrh r2, [r4, #14]
-	cmp r2, #0
-	beq _0801B6C2
-	cmp r2, #16
-	beq _0801B6F0
-	b _0801B71E
-	.global _0801B6C2
-_0801B6C2:
-	ldr r0, _0801B728
-	movs r1, #2
-	str r1, [sp, #0]
-	adds r1, r4, #0
-	adds r1, #40
-	str r1, [sp, #4]
-	adds r1, #8
-	str r1, [sp, #8]
-	subs r1, #4
-	str r1, [sp, #12]
-	ldr r1, [r4, #28]
-	str r1, [sp, #16]
-	str r2, [sp, #20]
-	adds r1, r4, #0
-	adds r1, #52
-	str r1, [sp, #24]
-	movs r1, #0
-	movs r2, #32
-	movs r3, #2
-	bl sub_08003AE4
-	movs r0, #16
-	strh r0, [r4, #14]
-	.global _0801B6F0
-_0801B6F0:
-	ldr r0, [r5, #0]
-	ldrh r1, [r5, #12]
-	movs r2, #234
-	lsls r2, r2, #1
-	adds r0, r0, r2
-	strh r1, [r0, #0]
-	ldr r0, [r5, #0]
-	ldrh r1, [r5, #14]
-	adds r2, #2
-	adds r0, r0, r2
-	strh r1, [r0, #0]
-	ldr r0, [r5, #20]
-	cmp r0, #0
-	beq _0801B71E
-	ldr r1, [r4, #24]
-	cmp r1, #0
-	beq _0801B718
-	movs r0, #1
-	negs r0, r0
-	str r0, [r1, #0]
-	.global _0801B718
-_0801B718:
-	adds r0, r4, #0
-	.2byte 0xF05F
-	.byte 0x47
-	.byte 0xF8
-	.global _0801B71E
-_0801B71E:
-	add sp, #28
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.byte 0x00
-	.byte 0x00
-	.global _0801B728
-_0801B728:
-	.4byte 0x030032C4  @ IWRAM+0x32C4
+@ 01B6AC..01B72C is decompiled as ObjectPathTaskA(); see src/decompiled.json
 
-	.thumb_func
-	.thumb
-	.global sub_0801B72C
-sub_0801B72C:
-	push {r4, r5, lr}
-	sub sp, #4
-	adds r4, r0, #0
-	adds r5, r1, #0
-	adds r3, r2, #0
-	ldr r0, _0801B774
-	ldr r1, _0801B778
-	movs r2, #24
-	str r2, [sp, #0]
-	movs r2, #0
-	.2byte 0xF05F
-	.byte 0x1C
-	.byte 0xF8
-	adds r2, r0, #0
-	adds r2, #32
-	str r4, [r0, #32]
-	str r5, [r2, #4]
-	movs r1, #234
-	lsls r1, r1, #1
-	adds r4, r4, r1
-	ldrh r1, [r4, #0]
-	strh r1, [r2, #8]
-	ldr r1, [r0, #32]
-	movs r3, #235
-	lsls r3, r3, #1
-	adds r1, r1, r3
-	ldrh r1, [r1, #0]
-	strh r1, [r2, #10]
-	ldrh r1, [r5, #0]
-	strh r1, [r2, #16]
-	ldrh r1, [r5, #2]
-	strh r1, [r2, #18]
-	add sp, #4
-	pop {r4, r5}
-	pop {r1}
-	bx r1
-	.byte 0x00
-	.byte 0x00
-	.global _0801B774
-_0801B774:
-	.4byte 0x030032C4  @ IWRAM+0x32C4
-	.global _0801B778
-_0801B778:
-	.4byte 0x0801B77D  @ ROM+0x1B77D
+@ 01B72C..01B77C is decompiled as CreateObjectPathTaskB(); see src/decompiled.json
 
-	.thumb_func
-	.thumb
-	.global sub_0801B77C
-sub_0801B77C:
-	push {r4, r5, lr}
-	sub sp, #28
-	adds r4, r0, #0
-	adds r5, r4, #0
-	adds r5, #32
-	ldrh r2, [r4, #14]
-	cmp r2, #0
-	beq _0801B792
-	cmp r2, #16
-	beq _0801B7C0
-	b _0801B7EE
-	.global _0801B792
-_0801B792:
-	ldr r0, _0801B7F8
-	movs r1, #2
-	str r1, [sp, #0]
-	adds r1, r4, #0
-	adds r1, #40
-	str r1, [sp, #4]
-	adds r1, #8
-	str r1, [sp, #8]
-	subs r1, #4
-	str r1, [sp, #12]
-	ldr r1, [r4, #28]
-	str r1, [sp, #16]
-	str r2, [sp, #20]
-	adds r1, r4, #0
-	adds r1, #52
-	str r1, [sp, #24]
-	movs r1, #0
-	movs r2, #32
-	movs r3, #1
-	bl sub_08003AE4
-	movs r0, #16
-	strh r0, [r4, #14]
-	.global _0801B7C0
-_0801B7C0:
-	ldr r0, [r5, #0]
-	ldrh r1, [r5, #12]
-	movs r2, #234
-	lsls r2, r2, #1
-	adds r0, r0, r2
-	strh r1, [r0, #0]
-	ldr r0, [r5, #0]
-	ldrh r1, [r5, #14]
-	adds r2, #2
-	adds r0, r0, r2
-	strh r1, [r0, #0]
-	ldr r0, [r5, #20]
-	cmp r0, #0
-	beq _0801B7EE
-	ldr r1, [r4, #24]
-	cmp r1, #0
-	beq _0801B7E8
-	movs r0, #1
-	negs r0, r0
-	str r0, [r1, #0]
-	.global _0801B7E8
-_0801B7E8:
-	adds r0, r4, #0
-	.2byte 0xF05E
-	.byte 0xDF
-	.byte 0xFF
-	.global _0801B7EE
-_0801B7EE:
-	add sp, #28
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.byte 0x00
-	.byte 0x00
-	.global _0801B7F8
-_0801B7F8:
-	.4byte 0x030032C4  @ IWRAM+0x32C4
+@ 01B77C..01B7FC is decompiled as ObjectPathTaskB(); see src/decompiled.json
 
-	.section .rom.0001B83C, "ax", %progbits
-	.thumb_func
-	.thumb
-	.global sub_0801B83C
-sub_0801B83C:
-	push {r4, r5, lr}
-	sub sp, #28
-	adds r4, r0, #0
-	adds r5, r4, #0
-	adds r5, #32
-	ldrh r2, [r4, #14]
-	cmp r2, #0
-	beq _0801B852
-	cmp r2, #16
-	beq _0801B880
-	b _0801B89E
-	.global _0801B852
-_0801B852:
-	ldr r0, _0801B8A8
-	movs r1, #1
-	str r1, [sp, #0]
-	adds r1, r4, #0
-	adds r1, #36
-	str r1, [sp, #4]
-	adds r1, #4
-	str r1, [sp, #8]
-	subs r1, #2
-	str r1, [sp, #12]
-	ldr r1, [r4, #28]
-	str r1, [sp, #16]
-	str r2, [sp, #20]
-	adds r1, r4, #0
-	adds r1, #44
-	str r1, [sp, #24]
-	movs r1, #0
-	movs r2, #32
-	movs r3, #2
-	bl sub_08003AE4
-	movs r0, #16
-	strh r0, [r4, #14]
-	.global _0801B880
-_0801B880:
-	ldr r0, [r5, #0]
-	ldrh r1, [r5, #6]
-	strh r1, [r0, #26]
-	ldr r0, [r5, #12]
-	cmp r0, #0
-	beq _0801B89E
-	ldr r1, [r4, #24]
-	cmp r1, #0
-	beq _0801B898
-	movs r0, #1
-	negs r0, r0
-	str r0, [r1, #0]
-	.global _0801B898
-_0801B898:
-	adds r0, r4, #0
-	.2byte 0xF05E
-	.byte 0x87
-	.byte 0xFF
-	.global _0801B89E
-_0801B89E:
-	add sp, #28
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.byte 0x00
-	.byte 0x00
-	.global _0801B8A8
-_0801B8A8:
-	.4byte 0x030032C4  @ IWRAM+0x32C4
+@ 01B83C..01B8AC is decompiled as ObjectMotionTaskA(); see src/decompiled.json
 
-	.section .rom.0001B8EC, "ax", %progbits
-	.thumb_func
+@ 01B8EC..01B95C is decompiled as ObjectMotionTaskB(); see src/decompiled.json
+
+	.section .rom.0001B95C, "ax"
+	.syntax unified
 	.thumb
-	.global sub_0801B8EC
-sub_0801B8EC:
-	push {r4, r5, lr}
-	sub sp, #28
-	adds r4, r0, #0
-	adds r5, r4, #0
-	adds r5, #32
-	ldrh r2, [r4, #14]
-	cmp r2, #0
-	beq _0801B902
-	cmp r2, #16
-	beq _0801B930
-	b _0801B94E
-	.global _0801B902
-_0801B902:
-	ldr r0, _0801B958
-	movs r1, #1
-	str r1, [sp, #0]
-	adds r1, r4, #0
-	adds r1, #36
-	str r1, [sp, #4]
-	adds r1, #4
-	str r1, [sp, #8]
-	subs r1, #2
-	str r1, [sp, #12]
-	ldr r1, [r4, #28]
-	str r1, [sp, #16]
-	str r2, [sp, #20]
-	adds r1, r4, #0
-	adds r1, #44
-	str r1, [sp, #24]
-	movs r1, #0
-	movs r2, #16
-	movs r3, #0
-	bl sub_08003AE4
-	movs r0, #16
-	strh r0, [r4, #14]
-	.global _0801B930
-_0801B930:
-	ldr r0, [r5, #0]
-	ldrh r1, [r5, #6]
-	strh r1, [r0, #46]
-	ldr r0, [r5, #12]
-	cmp r0, #0
-	beq _0801B94E
-	ldr r1, [r4, #24]
-	cmp r1, #0
-	beq _0801B948
-	movs r0, #1
-	negs r0, r0
-	str r0, [r1, #0]
-	.global _0801B948
-_0801B948:
-	adds r0, r4, #0
-	.2byte 0xF05E
-	.byte 0x2F
-	.byte 0xFF
-	.global _0801B94E
-_0801B94E:
-	add sp, #28
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.byte 0x00
-	.byte 0x00
-	.global _0801B958
-_0801B958:
-	.4byte 0x030032C4  @ IWRAM+0x32C4
+
 
 	.thumb_func
 	.thumb
@@ -11340,7 +10954,7 @@ sub_0801D042:
 	movs r1, #0
 	movs r2, #16
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #18
 	strh r0, [r6, #14]
 	.global _0801D064
@@ -11971,7 +11585,7 @@ sub_0801D40C:
 	movs r1, #0
 	movs r2, #16
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #162
 	lsls r0, r0, #3
 	ldr r5, [sp, #28]
@@ -12809,7 +12423,7 @@ _0801D9A2:
 	movs r1, #0
 	movs r2, #16
 	movs r3, #2
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #16
 	strh r0, [r4, #14]
 	.global _0801D9D0
@@ -12942,7 +12556,7 @@ sub_0801DA7E:
 	movs r1, #0
 	movs r2, #16
 	movs r3, #1
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #16
 	strh r0, [r4, #14]
 	.global _0801DAA0
@@ -13071,7 +12685,7 @@ sub_0801DB44:
 	movs r1, #0
 	movs r2, #16
 	movs r3, #2
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #16
 	strh r0, [r4, #14]
 	.global _0801DB60
@@ -13180,7 +12794,7 @@ _0801DBE2:
 	movs r1, #0
 	movs r2, #16
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #16
 	strh r0, [r4, #14]
 	.global _0801DC10
@@ -13316,7 +12930,7 @@ sub_0801DCD0:
 	movs r1, #0
 	movs r2, #32
 	movs r3, #2
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #16
 	strh r0, [r4, #14]
 	.global _0801DCE8
@@ -15544,7 +15158,7 @@ _0801EAC6:
 	movs r1, #0
 	movs r2, #8
 	movs r3, #2
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r3, #147
 	lsls r3, r3, #2
 	adds r1, r7, r3
@@ -15790,7 +15404,7 @@ _0801ECD8:
 	movs r1, #4
 	movs r2, #16
 	movs r3, #1
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	adds r5, #228
 	adds r1, r7, r5
 	movs r0, #64
@@ -16532,7 +16146,7 @@ _0801F230:
 	movs r1, #0
 	movs r2, #12
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #246
 	lsls r0, r0, #1
 	adds r3, r7, r0
@@ -16569,7 +16183,7 @@ _0801F230:
 	movs r1, #0
 	movs r2, #6
 	movs r3, #2
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #247
 	lsls r0, r0, #1
 	adds r3, r7, r0
@@ -16603,7 +16217,7 @@ _0801F230:
 	movs r1, #6
 	movs r2, #6
 	movs r3, #1
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	mov r5, r8
 	movs r4, #0
 	ldrsb r4, [r5, r4]
@@ -17288,7 +16902,7 @@ _0801F740:
 	movs r1, #0
 	movs r2, #16
 	movs r3, #1
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	.global _0801F7A6
 _0801F7A6:
 	movs r0, #147
@@ -17477,7 +17091,7 @@ _0801F898:
 	movs r1, #0
 	movs r2, #16
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #246
 	lsls r0, r0, #1
 	adds r3, r7, r0
@@ -17514,7 +17128,7 @@ _0801F898:
 	movs r1, #0
 	movs r2, #8
 	movs r3, #2
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #247
 	lsls r0, r0, #1
 	adds r3, r7, r0
@@ -17549,7 +17163,7 @@ _0801F898:
 	movs r1, #8
 	movs r2, #8
 	movs r3, #1
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	ldr r0, [sp, #68]
 	strb r5, [r0, #4]
 	mov r1, r10

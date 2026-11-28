@@ -64,8 +64,6 @@ extern void sub_0800F350(void *task);
 extern void sub_0800F6AC(void *task);
 extern void sub_0801001C(void *task);
 extern void sub_0800FCC8(void *task);
-extern void sub_0801B83C(void *task);
-extern void sub_0801B8EC(void *task);
 extern void sub_08065EB4(void *task);
 extern void sub_08069E00(void *task);
 extern void sub_0806F018(void *task);
@@ -160,28 +158,6 @@ struct BattleNamedTaskB
     u16 resourceGroup;
 };
 
-struct MotionObject
-{
-    u8 unknown00[24];
-    s16 field18;
-    s16 field1A;
-    u8 unknown1C[11];
-    u8 flags27;
-};
-
-struct ObjectMotionTaskState
-{
-    struct MotionObject *object;
-    s16 value04;
-    u16 unknown06;
-    s16 value08;
-};
-
-enum
-{
-    MOTION_OBJECT_FLAGS_OFFSET = 39,
-    MOTION_OBJECT_FLAG_2 = 1 << 2
-};
 
 enum
 {
@@ -840,38 +816,6 @@ AT("0006EFCC") u8 *CreateEncounterResetTask(s32 *result)
     for (i = 0; i <= 3; i = (s16)(i + 1))
         RuntimeSetFlagC0(i, 0);
     ScriptAddPendingTasks(1);
-    return task;
-}
-
-/** Create the first object-motion task and initialize its vertical movement. */
-AT("0001B7FC") u8 *CreateObjectMotionTaskA(u8 *object, s32 *result)
-{
-    u8 *task = CreateTask(&gMainTaskManager, sub_0801B83C,
-                          0, result, 16);
-    struct ObjectMotionTaskState *state =
-        (struct ObjectMotionTaskState *)(task + 32);
-    struct MotionObject *motionObject = (struct MotionObject *)object;
-
-    state->object = motionObject;
-    motionObject->field18 = 120;
-    motionObject->field1A = -32;
-    state->value04 = -32;
-    state->value08 = 24;
-    return task;
-}
-
-/** Create the second object-motion task and enable motion flag 2. */
-AT("0001B8AC") u8 *CreateObjectMotionTaskB(u8 *object, s32 *result)
-{
-    u8 *task = CreateTask(&gMainTaskManager, sub_0801B8EC,
-                          0, result, 16);
-    struct ObjectMotionTaskState *state =
-        (struct ObjectMotionTaskState *)(task + 32);
-
-    state->object = (struct MotionObject *)object;
-    object[MOTION_OBJECT_FLAGS_OFFSET] |= MOTION_OBJECT_FLAG_2;
-    state->value04 = 256;
-    state->value08 = 0;
     return task;
 }
 

@@ -925,7 +925,7 @@ sub_08070860:
 	movs r1, #0
 	movs r2, #40
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #16
 	strh r0, [r6, #14]
 	b _08070980
@@ -4254,7 +4254,7 @@ _0807249E:
 	movs r1, #0
 	movs r2, #20
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #16
 	strh r0, [r7, #14]
 	.global _080724D0
@@ -4556,7 +4556,7 @@ _08072682:
 	movs r1, #0
 	movs r2, #20
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #16
 	strh r0, [r5, #14]
 	.global _080726C0
@@ -5481,7 +5481,7 @@ _08072EF4:
 	movs r1, #0
 	movs r2, #20
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #16
 	ldr r4, [sp, #28]
 	strh r0, [r4, #14]
@@ -5864,7 +5864,7 @@ _080731F8:
 	movs r1, #0
 	movs r2, #32
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r4, #168
 	lsls r4, r4, #3
 	adds r5, r7, r4
@@ -6724,7 +6724,7 @@ _08073742:
 	movs r1, #0
 	movs r2, #30
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #48
 	mov r3, r9
 	strh r0, [r3, #14]
@@ -7955,7 +7955,7 @@ _0807400A:
 	movs r1, #0
 	movs r2, #20
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #0
 	.2byte 0xF796
 	.byte 0x54
@@ -8817,7 +8817,7 @@ _0807463E:
 	movs r1, #0
 	movs r2, #20
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	adds r0, r7, #0
 	adds r0, #92
 	.2byte 0xF794
@@ -9780,7 +9780,7 @@ _08074D3A:
 	movs r1, #0
 	movs r2, #20
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #32
 	strh r0, [r6, #14]
 	.global _08074D7E
@@ -10376,7 +10376,7 @@ _0807514A:
 	movs r1, #0
 	movs r2, #20
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #32
 	strh r0, [r7, #14]
 	.global _08075192
@@ -11429,7 +11429,7 @@ sub_08075888:
 	movs r1, #0
 	movs r2, #20
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #16
 	strh r0, [r5, #14]
 	.global _080758BC
@@ -11467,7 +11467,7 @@ _080758BC:
 	movs r1, #30
 	movs r2, #20
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #80
 	strh r0, [r5, #14]
 	.global _08075906
@@ -11796,7 +11796,7 @@ _08075AEC:
 	str r5, [sp, #24]
 	movs r1, #4
 	movs r3, #1
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #16
 	strh r0, [r7, #14]
 	.global _08075B30
@@ -11886,7 +11886,7 @@ _08075B94:
 	str r5, [sp, #24]
 	movs r1, #0
 	movs r3, #2
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #32
 	strh r0, [r7, #14]
 	.global _08075BD2
@@ -11938,7 +11938,7 @@ _08075BEC:
 	movs r1, #60
 	movs r2, #20
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #80
 	strh r0, [r7, #14]
 	.global _08075C32
@@ -12204,7 +12204,7 @@ _08075DAA:
 	str r1, [sp, #24]
 	movs r1, #0
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #16
 	strh r0, [r5, #14]
 	.global _08075DE8
@@ -13007,7 +13007,7 @@ sub_080766A4:
 	movs r1, #20
 	movs r2, #10
 	movs r3, #1
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r1, #165
 	lsls r1, r1, #2
 	add r1, r9
@@ -13951,7 +13951,7 @@ _08076E3E:
 	str r1, [sp, #24]
 	movs r1, #0
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #1
 	str r0, [r7, #112]
 	movs r0, #32
@@ -14468,7 +14468,7 @@ _080771E8:
 	movs r1, #0
 	movs r2, #6
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #200
 	lsls r0, r0, #2
 	mov r4, r9
@@ -14978,7 +14978,7 @@ _08077696:
 	movs r1, #0
 	movs r2, #30
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r3, #205
 	lsls r3, r3, #2
 	adds r1, r7, r3
@@ -15231,7 +15231,7 @@ _08077878:
 	movs r1, #0
 	movs r2, #10
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #2
 	str r0, [r7, #112]
 	movs r0, #211

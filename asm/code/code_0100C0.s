@@ -35,7 +35,7 @@ _080100C4:
 	adds r1, #4
 	str r1, [sp, #24]
 	movs r1, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	.global _080100F6
 _080100F6:
 	movs r0, #16
@@ -1341,7 +1341,7 @@ _08010D74:
 	adds r1, #4
 	str r1, [sp, #24]
 	movs r1, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	.global _08010DA6
 _08010DA6:
 	movs r0, #16
@@ -11107,7 +11107,7 @@ sub_080164EE:
 	movs r1, #0
 	movs r2, #64
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 
 	.thumb_func
 	.thumb

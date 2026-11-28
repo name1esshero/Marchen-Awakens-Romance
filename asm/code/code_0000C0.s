@@ -6674,8 +6674,8 @@ _08003AD8:
 
 	.thumb_func
 	.thumb
-	.global sub_08003AE4
-sub_08003AE4:
+	.global CreateInterpolationTask
+CreateInterpolationTask:
 	push {r4, r5, r6, r7, lr}
 	mov r7, r10
 	mov r6, r9
@@ -9276,7 +9276,7 @@ sub_0800562C:
 	str r1, [sp, #24]
 	movs r1, #0
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	mov r2, r8
 	strh r2, [r6, #14]
 	.global _08005642

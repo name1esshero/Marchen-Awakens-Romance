@@ -3318,16 +3318,52 @@
     "file": "src/runtime_buffers.c"
   },
   {
+    "addr": "0801B654",
+    "size": 88,
+    "name": "CreateObjectPathTaskA",
+    "file": "src/object_motion.c"
+  },
+  {
+    "addr": "0801B6AC",
+    "size": 128,
+    "name": "ObjectPathTaskA",
+    "file": "src/object_motion.c"
+  },
+  {
+    "addr": "0801B72C",
+    "size": 80,
+    "name": "CreateObjectPathTaskB",
+    "file": "src/object_motion.c"
+  },
+  {
+    "addr": "0801B77C",
+    "size": 128,
+    "name": "ObjectPathTaskB",
+    "file": "src/object_motion.c"
+  },
+  {
     "addr": "0801B7FC",
     "size": 64,
     "name": "CreateObjectMotionTaskA",
-    "file": "src/task_constructors.c"
+    "file": "src/object_motion.c"
+  },
+  {
+    "addr": "0801B83C",
+    "size": 112,
+    "name": "ObjectMotionTaskA",
+    "file": "src/object_motion.c"
   },
   {
     "addr": "0801B8AC",
     "size": 64,
     "name": "CreateObjectMotionTaskB",
-    "file": "src/task_constructors.c"
+    "file": "src/object_motion.c"
+  },
+  {
+    "addr": "0801B8EC",
+    "size": 112,
+    "name": "ObjectMotionTaskB",
+    "file": "src/object_motion.c"
   },
   {
     "addr": "0801BAD8",

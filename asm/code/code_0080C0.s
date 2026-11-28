@@ -5504,7 +5504,7 @@ sub_0800B340:
 	movs r1, #0
 	movs r2, #16
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #128
 	lsls r0, r0, #1
 	mov r3, r9
@@ -11988,7 +11988,7 @@ _0800DE14:
 	adds r1, #4
 	str r1, [sp, #24]
 	movs r1, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	.global _0800DE46
 _0800DE46:
 	movs r0, #16
@@ -13309,7 +13309,7 @@ _0800EA84:
 	adds r1, #4
 	str r1, [sp, #24]
 	movs r1, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	.global _0800EAB6
 _0800EAB6:
 	movs r0, #16
@@ -14348,7 +14348,7 @@ _0800F3F8:
 	adds r1, #4
 	str r1, [sp, #24]
 	movs r1, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	.global _0800F42A
 _0800F42A:
 	movs r0, #16

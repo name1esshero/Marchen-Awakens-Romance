@@ -3184,7 +3184,7 @@ sub_08059568:
 sub_0805956C:
 	movs r2, #8
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #101
 	.2byte 0xF7AC
 	.4byte 0x480EFC8F
@@ -3984,7 +3984,7 @@ sub_08059904:
 	.thumb
 	.global sub_0805990E
 sub_0805990E:
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #6
 	strh r0, [r5, #14]
 	ldr r0, _08059938
@@ -4127,7 +4127,7 @@ sub_08059986:
 	.thumb
 	.global sub_0805998C
 sub_0805998C:
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #6
 	ldr r3, [sp, #44]
 	strh r0, [r3, #14]
@@ -9743,7 +9743,7 @@ sub_0805BC22:
 	movs r1, #0
 	movs r2, #8
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #101
 	.2byte 0xF7AA
 	.byte 0x22
@@ -10875,7 +10875,7 @@ sub_0805C16A:
 	movs r1, #0
 	movs r2, #8
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #10
 
 	.thumb_func

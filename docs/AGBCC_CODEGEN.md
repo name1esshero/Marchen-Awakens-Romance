@@ -996,3 +996,17 @@ math-looking routine as game code, link the members of
 `tools/agbcc/lib/libgcc.a` at the candidate address and compare (see
 `src/libgcc/README.md`): the soft-float and 64-bit helpers are C compiled by
 `old_agbcc`, and only the `lib1thumb.asm` division helpers are hand-written.
+
+### A store through a union member can explain a pointer reload
+
+agbcc keeps a pointer loaded from memory in a register across stores whose
+type cannot alias it. When the ROM reloads such a pointer right after a
+halfword store, test whether the stored field is a union member: a union
+access gets an alias set that conflicts with the pointer load, so agbcc
+reloads it. `ObjectPathTaskA` (0x0801B6AC) reloads `state->object` after
+writing the object's +0x1D4 x and y; modeling that pair as
+`union { struct { s16 x, y; } axes; u32 packed; }` matched all four
+callbacks and both constructors of the family, while plain `s16` stores
+kept the pointer live. Compiling with `-fno-strict-aliasing` produced
+similar reloads, which is a useful diagnostic that some alias is missing
+from the source, but never a fix: find the type that expresses it.

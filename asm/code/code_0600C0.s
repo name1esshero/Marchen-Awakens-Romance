@@ -5290,7 +5290,7 @@ sub_08062C6E:
 	movs r1, #0
 	movs r2, #8
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	ldr r0, _08062CA8
 	add r0, r8
 	strh r4, [r0, #0]
@@ -13944,7 +13944,7 @@ sub_08067338:
 	movs r1, #0
 	movs r2, #8
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #101
 	.2byte 0xF79E
 	.byte 0xA4
@@ -14101,7 +14101,7 @@ sub_0806749C:
 	movs r1, #0
 	movs r2, #8
 	movs r3, #0
-	bl sub_08003AE4
+	bl CreateInterpolationTask
 	movs r0, #6
 	ldr r3, [sp, #28]
 	strh r0, [r3, #14]
