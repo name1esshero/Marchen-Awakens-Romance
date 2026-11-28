@@ -7,6 +7,9 @@
 #include "dialogue.h"
 #include "bitset.h"
 #include "input.h"
+#include "heap.h"
+#include "runtime_accessors.h"
+#include "runtime_leaf.h"
 #include "runtime_misc.h"
 #include "runtime_state.h"
 #include "rom_section.h"
@@ -36,6 +39,7 @@ extern u8 *CreateTask(void *manager, void *callback, u32 priority,
 extern u8 gMainTaskManager;
 extern u8 gAuxTaskManager;
 extern void ScriptAddPendingTasks(s32 count);
+extern void CpuFill(void *destination, u32 size, u32 value);
 extern char *strcpy(char *, const char *);
 extern void sub_0805615C(void);
 extern void RuntimeSetFlagC0(u32, s32);
@@ -56,7 +60,8 @@ extern void sub_08007178(void *task);
 extern void sub_08007410(void *task);
 extern void sub_08076C5C(void *task);
 extern void sub_08077584(void *task);
-extern void sub_0800D924(void *task);
+static void FieldObjectReleaseTask(void *rawTask);
+extern void sub_0800E4BC(void *task);
 extern void sub_0800E6D8(void *task);
 extern void sub_0800ED5C(void *task);
 extern void sub_0800DD6C(void *task);
@@ -95,6 +100,26 @@ struct InputWaitTask
     s16 inputSlot;
     u16 keyMask;
 };
+
+/* One of the 44-byte field-object records at game state +0x610. */
+struct FieldObjectRecord
+{
+    u8 active:1;
+    u8 flags1:4;
+    u8 visibility:2;
+    u8 flags7:1;
+    u8 unknown01[19];
+    u16 scaleX;             /* 8.8 fixed point */
+    u16 scaleY;
+    u8 unknown18[2];
+    u16 busyBits;           /* tasks still animating the object */
+    u8 unknown1C[12];
+    void *sprite;           /* released with SpriteAuxiliaryReset() */
+};
+
+#define FIELD_OBJECT_SCALE_ONE 0x100
+#define FIELD_OBJECT_VISIBILITY_DEFAULT 3
+#define FIELD_OBJECT_BUSY_WAIT_STATE_SIZE 12
 
 struct TimedInputWaitData
 {
@@ -872,7 +897,74 @@ AT(address) u8 *name(s32 value, s32 *result)                               \
 }
 
 CREATE_PENDING_TASK("0000D8EC", StartPendingEffectB,
-                    gSecondaryRuntime + 64, sub_0800D924)
+                    gSecondaryRuntime + 64, FieldObjectReleaseTask)
+
+/** Wait until a field object is idle, then clear its 44-byte record (the
+ * object's sprite is released first if it has one), reset its scales and
+ * visibility, and complete the script wait. */
+AT("0000D924") static void FieldObjectReleaseTask(void *rawTask)
+{
+    u8 *task = rawTask;
+    struct FieldObjectRecord *record = GameStateGetRecord610(*(u32 *)(task + 32));
+
+    if (record->active)
+    {
+        if (record->busyBits != 0)
+            return;
+        if (record->sprite != NULL)
+        {
+            SpriteAuxiliaryReset(record->sprite);
+            HeapFree(NULL, record->sprite);
+        }
+    }
+    CpuFill(record, sizeof(struct FieldObjectRecord), 0);
+    record->scaleX = FIELD_OBJECT_SCALE_ONE;
+    record->scaleY = FIELD_OBJECT_SCALE_ONE;
+    record->visibility = FIELD_OBJECT_VISIBILITY_DEFAULT;
+    ScriptCompletePendingTasks(1);
+    if (*(s32 **)(task + 24) != 0)
+        **(s32 **)(task + 24) = -1;
+    FinishTask(task);
+}
+AT("0000D924") const u8 FieldObjectReleaseTaskTail[2] = {0, 0};
+
+/**
+ * @brief Report or wait on a field object's busy bits.
+ * @param index Field object record.
+ * @param bit Busy bit to test, or -1 for any.
+ * @param wait Zero to report immediately; otherwise create a task
+ *             (sub_0800E4BC) that holds the script until the bits clear.
+ * @param busy Optional output: the tested bit(s), or 1/0 while waiting.
+ * @param result Optional task completion word.
+ * @return The task, or NULL when reporting immediately.
+ */
+AT("0000E444") u8 *CreateFieldObjectBusyWaitTask(s32 index, s32 bit, s32 wait,
+                                                  u32 *busy, s32 *result)
+{
+    struct FieldObjectRecord *record = GameStateGetRecord610(index);
+    u8 *task;
+    u8 *state;
+
+    if (wait == 0)
+    {
+        if (busy != 0)
+            *busy = record->busyBits & (1 << bit);
+        return 0;
+    }
+    task = CreateTask(gSecondaryRuntime + 64, sub_0800E4BC, 0, result,
+                      FIELD_OBJECT_BUSY_WAIT_STATE_SIZE);
+    state = task + 32;
+    *(s32 *)(task + 32) = index;
+    if (bit != -1)
+        *(s32 *)(state + 4) = 1 << bit;
+    else
+        *(s32 *)(state + 4) = bit;
+    *(u32 **)(state + 8) = busy;
+    sub_0800E4BC(task);
+    ScriptAddPendingTasks(1);
+    return task;
+}
+AT("0000E444") const u8 CreateFieldObjectBusyWaitTaskTail[2] = {0, 0};
 CREATE_PENDING_TASK("0000E6A0", StartPendingFieldEffect,
                     gSecondaryRuntime + value * 32, sub_0800E6D8)
 CREATE_PENDING_TASK("0000FC90", StartPendingEffectA,

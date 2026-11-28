@@ -180,6 +180,39 @@ int main(void)
         assert(lastDefinition == 9);
         assert(out.left == 96 && out.right == 106 && out.top == -30 && out.bottom == -18);
     }
+
+    {
+        static int spriteResets, heapFrees;
+        u32 busy = 7;
+        s32 completion = 0;
+        struct FieldObjectRecord *record = &fieldObjects[2];
+        memset(fieldObjects, 0, sizeof(fieldObjects));
+        record->active = 1;
+        record->busyBits = 0x14;
+        assert(CreateFieldObjectBusyWaitTask(2, 2, 0, &busy, 0) == 0 && busy == 4);
+        assert(CreateFieldObjectBusyWaitTask(2, 3, 0, &busy, 0) == 0 && busy == 0);
+        pending = 0;
+        busyWaitRuns = 0;
+        assert(CreateFieldObjectBusyWaitTask(2, -1, 1, &busy, &completion) == taskStorage.bytes);
+        assert(busyWaitRuns == 1 && pending == 1 && lastCallback == (void *)sub_0800E4BC);
+        assert(*(s32 *)(taskStorage.bytes + 32) == 2 && *(s32 *)(taskStorage.bytes + 36) == -1);
+        CreateFieldObjectBusyWaitTask(2, 4, 1, &busy, &completion);
+        assert(*(s32 *)(taskStorage.bytes + 36) == 16);
+
+        /* The release task waits while busy, then clears the record. */
+        *(s32 *)(taskStorage.bytes + 32) = 2;
+        finishes = 0;
+        FieldObjectReleaseTask(taskStorage.bytes);
+        assert(finishes == 0 && record->busyBits == 0x14);
+        record->busyBits = 0;
+        record->sprite = &busy;
+        record->scaleX = 7;
+        FieldObjectReleaseTask(taskStorage.bytes);
+        assert(finishes == 1 && spriteResetCount == 1 && heapFreeCount == 1);
+        assert(record->active == 0 && record->sprite == 0 && record->scaleX == 0x100 && record->scaleY == 0x100);
+        assert(record->visibility == 3 && record->busyBits == 0);
+        (void)spriteResets; (void)heapFrees;
+    }
     return 0;
 }
 '''
@@ -237,6 +270,20 @@ class RecoveredLeafHelperTests(unittest.TestCase):
             'const struct BattleCharacterDefinition *RuntimeGetBattleCharacterDefinition(u32 index)'
             ' { lastDefinition = index; return &definition; }',
             extract_function('src/hit_region.c', 'BattleCharacterGetTranslatedBounds'),
+            extract_struct('src/task_constructors.c', 'FieldObjectRecord'),
+            '#define FIELD_OBJECT_SCALE_ONE 0x100',
+            '#define FIELD_OBJECT_VISIBILITY_DEFAULT 3',
+            '#define FIELD_OBJECT_BUSY_WAIT_STATE_SIZE 12',
+            'static struct FieldObjectRecord fieldObjects[4];',
+            'static int busyWaitRuns, spriteResetCount, heapFreeCount;',
+            'void *GameStateGetRecord610(u32 index) { return &fieldObjects[index]; }',
+            'void sub_0800E4BC(void *task) { (void)task; busyWaitRuns++; }',
+            'void SpriteAuxiliaryReset(void *state) { (void)state; spriteResetCount++; }',
+            'void HeapFree(void *heap, void *p) { assert(heap == 0 && p != 0); heapFreeCount++; }',
+            'void CpuFill(void *d, u32 size, u32 value) { memset(d, value, size); }',
+            'static void FieldObjectReleaseTask(void *rawTask);',
+            extract_function('src/task_constructors.c', 'FieldObjectReleaseTask'),
+            extract_function('src/task_constructors.c', 'CreateFieldObjectBusyWaitTask'),
             extract_defines('src/runtime_objects.c', [
                 'ACTOR_RECORD_SIZE', 'ACTOR_RECORD_HEADER_OFFSET',
                 'ACTOR_PART_RECORD_SIZE', 'ACTOR_PART_RECORDS_OFFSET',

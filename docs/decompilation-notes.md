@@ -4679,3 +4679,27 @@ retried: separate `if` statements are required (an `||` pair folds into one
 unsigned range compare), but no combination of `s16` parameters, shared
 `iwram + offset` locals, and Y as `offset + 4` beat the existing candidate's
 32-byte difference.
+
+## Field-object record tasks (0x0800D924, 0x0800E444)
+
+The 44-byte records at game state +0x610 (`GameStateGetRecord610`) are
+field objects: `struct FieldObjectRecord` in `task_constructors.c` names a
+1-bit active flag, a 2-bit visibility field (bits 5-6), 8.8 scales at
++0x14/+0x16, task busy bits at +0x1A, and a sprite pointer at +0x28.
+
+- `FieldObjectReleaseTask` (0x0800D924, the callback of
+  `StartPendingEffectB`) waits until an active object is idle, releases its
+  sprite, clears the record, resets both scales to 1.0, and sets visibility
+  to 3. The ROM's `ldrb r0; movs r1, #0x60; orrs r0, r1` is the bitfield
+  store `visibility = 3`; a plain `flags |= 0x60` swaps the OR operands.
+- `CreateFieldObjectBusyWaitTask` (0x0800E444, formerly `sub_0800E444`,
+  called by `script_effect_native.c`) either reports one busy bit or
+  creates a task that holds the script while the bit (or any bit, for -1)
+  stays set. The `bit != -1` test comes first in the ROM's layout.
+
+Its callback, `sub_0800E4BC`, stays in assembly: when the masked busy bits
+are zero, agbcc keeps that zero in a saved register and reuses it for the
+later `*busy = 0` store, while the ROM materializes a fresh zero (one more
+saved register and 45 bytes off). A conditional expression in the `if`
+avoids the reuse but changes the branch layout (216 bytes); `s32`/`u16`
+locals and declaration order did not change it.

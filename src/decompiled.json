@@ -2226,6 +2226,12 @@
     "file": "src/task_constructors.c"
   },
   {
+    "addr": "0800D924",
+    "size": 104,
+    "name": "FieldObjectReleaseTask",
+    "file": "src/task_constructors.c"
+  },
+  {
     "addr": "0800D98C",
     "size": 52,
     "name": "CreatePendingTaskD98C",
@@ -2241,6 +2247,12 @@
     "addr": "0800E164",
     "size": 88,
     "name": "CreateTaskE164",
+    "file": "src/task_constructors.c"
+  },
+  {
+    "addr": "0800E444",
+    "size": 120,
+    "name": "CreateFieldObjectBusyWaitTask",
     "file": "src/task_constructors.c"
   },
   {

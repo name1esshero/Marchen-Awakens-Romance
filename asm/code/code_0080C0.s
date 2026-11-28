@@ -11216,68 +11216,7 @@ _0800D8DA:
 
 @ 00D8EC..00D924 is decompiled as StartPendingEffectB(); see src/decompiled.json
 
-	.section .rom.0000D924, "ax"
-	.syntax unified
-
-	.thumb_func
-	.thumb
-	.global sub_0800D924
-sub_0800D924:
-	push {r4, r5, lr}
-	adds r5, r0, #0
-	ldr r0, [r5, #32]
-	.2byte 0xF7FF
-	.4byte 0x1C04FE7D
-	ldrb r1, [r4, #0]
-	movs r0, #1
-	ands r0, r1
-	cmp r0, #0
-	beq _0800D952
-	ldrh r0, [r4, #26]
-	cmp r0, #0
-	bne _0800D984
-	ldr r0, [r4, #40]
-	cmp r0, #0
-	beq _0800D952
-	.2byte 0xF7FB
-	.4byte 0x6AA1F947
-	movs r0, #0
-	bl HeapFree
-	.global _0800D952
-_0800D952:
-	adds r0, r4, #0
-	movs r1, #44
-	movs r2, #0
-	bl CpuFill
-	movs r0, #128
-	lsls r0, r0, #1
-	strh r0, [r4, #20]
-	strh r0, [r4, #22]
-	ldrb r0, [r4, #0]
-	movs r1, #96
-	orrs r0, r1
-	strb r0, [r4, #0]
-	movs r0, #1
-	.2byte 0xF070
-	.4byte 0x69A9FD6B
-	cmp r1, #0
-	beq _0800D97E
-	movs r0, #1
-	negs r0, r0
-	str r0, [r1, #0]
-	.global _0800D97E
-_0800D97E:
-	adds r0, r5, #0
-	.2byte 0xF06C
-	.byte 0x14
-	.byte 0xFF
-	.global _0800D984
-_0800D984:
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.byte 0x00
-	.byte 0x00
+@ 00D924..00D98C is decompiled as FieldObjectReleaseTask(); see src/decompiled.json
 
 @ 00D98C..00D9C0 is decompiled as CreatePendingTaskD98C(); see src/decompiled.json
 
@@ -12452,84 +12391,12 @@ sub_0800E43E:
 _0800E440:
 	.4byte 0x00007FFF
 
-	.thumb_func
+@ 00E444..00E4BC is decompiled as CreateFieldObjectBusyWaitTask(); see src/decompiled.json
+
+	.section .rom.0000E4BC, "ax"
+	.syntax unified
 	.thumb
-	.global sub_0800E444
-sub_0800E444:
-	push {r4, r5, r6, r7, lr}
-	sub sp, #4
-	adds r7, r0, #0
-	adds r5, r1, #0
-	adds r4, r2, #0
-	adds r6, r3, #0
-	.2byte 0xF7FF
-	.byte 0xEA
-	.byte 0xF8
-	cmp r4, #0
-	bne _0800E46A
-	cmp r6, #0
-	beq _0800E466
-	ldrh r1, [r0, #26]
-	movs r0, #1
-	lsls r0, r5
-	ands r1, r0
-	str r1, [r6, #0]
-	.global _0800E466
-_0800E466:
-	movs r0, #0
-	b _0800E4B2
-	.global _0800E46A
-_0800E46A:
-	ldr r0, _0800E498
-	ldr r0, [r0, #0]
-	adds r0, #64
-	ldr r1, _0800E49C
-	movs r2, #12
-	str r2, [sp, #0]
-	movs r2, #0
-	ldr r3, [sp, #24]
-	.2byte 0xF06C
-	.4byte 0x1C04F97F
-	adds r1, r4, #0
-	adds r1, #32
-	str r7, [r4, #32]
-	movs r0, #1
-	negs r0, r0
-	cmp r5, r0
-	beq _0800E4A0
-	movs r0, #1
-	lsls r0, r5
-	str r0, [r1, #4]
-	b _0800E4A2
-	.byte 0x00
-	.byte 0x00
-	.global _0800E498
-_0800E498:
-	.4byte 0x03004020  @ IWRAM+0x4020
-	.global _0800E49C
-_0800E49C:
-	.4byte 0x0800E4BD  @ ROM+0xE4BD
-	.global _0800E4A0
-_0800E4A0:
-	str r5, [r1, #4]
-	.global _0800E4A2
-_0800E4A2:
-	str r6, [r1, #8]
-	adds r0, r4, #0
-	bl sub_0800E4BC
-	movs r0, #1
-	.2byte 0xF06F
-	.byte 0xB8
-	.byte 0xFF
-	adds r0, r4, #0
-	.global _0800E4B2
-_0800E4B2:
-	add sp, #4
-	pop {r4, r5, r6, r7}
-	pop {r1}
-	bx r1
-	.byte 0x00
-	.byte 0x00
+
 
 	.thumb_func
 	.thumb

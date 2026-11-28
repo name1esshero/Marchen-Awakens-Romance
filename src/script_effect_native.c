@@ -26,7 +26,8 @@ extern void StartPendingEffectB(s32, s32);
 extern void CreatePendingTaskD98C(s32);
 extern void sub_0800DEE4(s32, s32, s32, s32, s32, s32, s32);
 extern void sub_0800E268(s32, s32, s32 *, s32);
-extern void sub_0800E444(s32, s32, s32, s32 *, s32);
+extern u8 *CreateFieldObjectBusyWaitTask(s32 index, s32 bit, s32 wait, u32 *busy,
+                                         s32 *result);
 
 extern void sub_08010E44(s32, s32, s32, s32, s32, s32, s32);
 extern void sub_08011340(s32, s32, s32, s32 *, s32);
@@ -171,7 +172,7 @@ AT("00011E84") s32 ScriptNativeEffectBStartExtended(u32 count, const s32 *args, 
  * the result through the VM's result slot. @return Always 1. */
 AT("00011EAC") s32 ScriptNativeEffectBCommand(u32 count, const s32 *args, s32 *result)
 {
-    sub_0800E444(args[0], args[1], args[2], result, 0);
+    CreateFieldObjectBusyWaitTask(args[0], args[1], args[2], (u32 *)result, 0);
     return 1;
 }
 
