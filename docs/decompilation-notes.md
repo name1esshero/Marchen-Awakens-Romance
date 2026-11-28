@@ -4516,3 +4516,37 @@ Second batch from the same scan, all matching:
 - `SpriteUiSetupForItem` (0x08019AA0): the only caller of
   `SpriteUiInitialize`, and it passes six arguments, so that prototype now
   has a trailing unused parameter (the callee's code is unchanged).
+
+## newlib sprintf.c (0x08082748..0x080827C4)
+
+The raw range between `memset` and `strcat` is newlib's `sprintf.c`:
+`_sprintf_r` (0x08082748) and `sprintf` (0x08082784, formerly named
+`siprintf`; it calls `vfprintf`, not the integer-only `vfiprintf`). The
+unmodified file from pret/agbcc's `libc/stdio/` compiles with the existing
+libc rule to all 124 bytes and is now `src/libc/sprintf.c`
+(`LIBC_ADDR_sprintf`). `ScriptNativeFormatInteger`'s caller-side
+declaration and its host-test mock were updated to the real name.
+
+## Hidden-function attempts deferred (2026-11-27)
+
+- 0x0805685C (88 bytes) counts the nonzero s16 entries at game-state
+  +0x2E58 (at most 443 after the first) and 0x08056F04 (100 bytes) lists
+  ids 1..443 whose `GameStateGetEntry2AE0` value is nonzero. Both use the
+  `(s16)(i + 1)` strength-reduced counters, but the ROM enters each loop at
+  its top-tested increment, while every `for`/`while`/`do` spelling tried
+  (with the root pointer held in a local, as the ROM's per-pass
+  dereference shows) either rotates the loop and duplicates the first test
+  (108 bytes for the counter) or loses the 16.16 counter (68 bytes).
+- 0x08056DA0 (92 bytes) adds a signed delta to the actor-part halfword at
+  +0x64C (the field `GameStateGetPartField64C` reads) and wraps values above
+  19 to 0. Local s32 copies of all three s16 parameters fix the entry
+  narrowing; the remaining 8 bytes are which operand of
+  `part * 104 + record` stays live (the ROM keeps the part offset). Five
+  address spellings (incremental, indexed, array-of-s16) did not swap it
+  without an integer cast of the pointer.
+- 0x08002188 and 0x080021F0 copy the ARM routines at 0x08000204..0x08000228
+  and 0x08000228..0x08000254 into a heap buffer, call them through
+  `_call_via_r5`, and free the buffer. They need linker symbols at those
+  ARM routine boundaries; the 0x08000190..0x080002CC region is currently
+  mis-disassembled Thumb with no labels there, so it has to be re-split
+  first.

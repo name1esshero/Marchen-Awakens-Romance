@@ -41,9 +41,6 @@ void *HeapAlloc(void *heap,u32 size) {
  if(failAllocation || size>sizeof(buffer))return 0;
  return buffer;
 }
-s32 siprintf(char *text,const char *format,...) {
- int count;va_list args;va_start(args,format);count=vsprintf(text,format,args);va_end(args);return count;
-}
 u32 Random(void) { return randomValues[randomCallCount++]; }
 void RandomSeed(u32 seed) { seedValue=seed; }
 u32 __umodsi3(u32 dividend,u32 divisor) { return dividend%divisor; }

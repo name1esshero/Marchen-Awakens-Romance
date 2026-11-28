@@ -8064,6 +8064,12 @@
     "file": "src/libc/memset.c"
   },
   {
+    "addr": "08082748",
+    "size": 124,
+    "name": "_sprintf_r",
+    "file": "src/libc/sprintf.c"
+  },
+  {
     "addr": "080827C4",
     "size": 72,
     "name": "strcat",

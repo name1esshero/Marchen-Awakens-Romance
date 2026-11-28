@@ -98,7 +98,7 @@ AT("00080204") s32 ScriptNativeSeedRandom(u32 count,const u32 *args,u32 *result)
  return 1;
 }
 AT("00080204") const u8 ScriptNativeSeedRandomTail[2]={0,0};
-extern s32 siprintf(char *,const char *,...);
+extern s32 sprintf(char *,const char *,...);
 /** Native script command: format an integer as a heap-allocated decimal
  * string.
  * @return 1 on success, -1 if the allocation fails. */
@@ -106,7 +106,7 @@ AT("00080214") s32 ScriptNativeIntegerString(u32 count,const s32 *args,char **re
 {
  char *text=HeapAlloc(VM->state->heap,16);
  s32 status;
- if(text){s32 value=args[0];siprintf(text,sText_PercentD,value);*result=text;status=1;}
+ if(text){s32 value=args[0];sprintf(text,sText_PercentD,value);*result=text;status=1;}
  else status=-1;
  return status;
 }
