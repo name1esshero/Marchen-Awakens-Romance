@@ -100,7 +100,46 @@ struct GeneratedFieldMap {
     u32 *cellRecords;              /* 650: one 32-bit generation record per cell */
     u16 *cellRoomIndices;          /* 654 */
     struct GeneratedMapRoomRecord *rooms; /* 658: arena room templates */
+    s32 transitionX;               /* 65C: pending destination, 16.16 pixels */
+    s32 transitionY;               /* 660: pending destination, 16.16 pixels */
+    u32 transitionDirection;       /* 664: GENERATED_MAP_TRANSITION_* */
 };
+
+/* Packed cell kinds and the first of sixteen directional connection bits. */
+#define GENERATED_MAP_CELL_ROOM (1 << 8)
+#define GENERATED_MAP_CELL_CORRIDOR (1 << 9)
+#define GENERATED_MAP_CONNECTION_BIT (1u << 16)
+
+/* KMP attributes accepted by the generated-room transition handler. */
+enum
+{
+    GENERATED_MAP_EXIT_EAST = 301,
+    GENERATED_MAP_EXIT_SOUTH,
+    GENERATED_MAP_EXIT_WEST,
+    GENERATED_MAP_EXIT_NORTH,
+};
+
+/* Stored transition directions differ from the corridor-carving order below. */
+enum
+{
+    GENERATED_MAP_TRANSITION_NORTH,
+    GENERATED_MAP_TRANSITION_SOUTH,
+    GENERATED_MAP_TRANSITION_EAST,
+    GENERATED_MAP_TRANSITION_WEST,
+};
+
+#define GENERATED_MAP_EXIT_BAND_TILES 16
+#define GENERATED_MAP_NORTH_CONNECTION_FIRST 0
+#define GENERATED_MAP_EAST_CONNECTION_FIRST 4
+#define GENERATED_MAP_SOUTH_CONNECTION_FIRST 11
+#define GENERATED_MAP_WEST_CONNECTION_FIRST 15
+#define GENERATED_MAP_FIXED_TILE_SHIFT 19 /* 16 fractional bits, eight-pixel tiles */
+#define GENERATED_MAP_ROOM_ENTRY_MIN 32
+#define GENERATED_MAP_CORRIDOR_ENTRY_MIN 44
+#define GENERATED_MAP_ROOM_WEST_ENTRY_X 210
+#define GENERATED_MAP_CORRIDOR_WEST_ENTRY_X 468
+#define GENERATED_MAP_ROOM_NORTH_Y_ORIGIN 184
+#define GENERATED_MAP_CORRIDOR_NORTH_Y_ORIGIN 500
 
 /* Corridor-carving directions, in the order the generator tries them. */
 enum
@@ -191,5 +230,7 @@ bool8 GeneratedMapCanCarveTwoCellStep(const struct GeneratedFieldMap *map,
 u32 GeneratedMapGetPathNeighborShape(const struct GeneratedFieldMap *map,
                                      const u8 *cells, u16 index,
                                      u8 returnNeighborMask);
+u32 GeneratedMapTryTransition(struct GeneratedFieldMap *map, s32 x, s32 y,
+                              u16 attribute);
 
 #endif

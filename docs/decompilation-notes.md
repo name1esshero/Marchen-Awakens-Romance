@@ -2811,7 +2811,7 @@ yet, so the ROM implementations remain assembled. The candidates make the
 confirmed memory behavior available to later caller and layout analysis
 without claiming a completed C match.
 
-## Field actor direction selection (2026-09-24)
+## Field actor direction selection (discovered 2026-09-24; matched 2026-09-29)
 
 `sub_08017D48`, called from the field actor update routine at `0x080130A0`,
 translates held GBA direction keys into movement state. Cross-reference its
@@ -2825,11 +2825,24 @@ facing when applicable; otherwise it changes facing to the vertical direction.
 The helper's return is one for any direction and zero for none.
 
 This recovers the input-to-movement state mapping but not the full movement
-system. Its auxiliary code values (3 and 7), the next-stage velocity or motion
-selection, and the movement routine's interpretation of KMP attributes remain
-open. The readable candidate is kept outside the build in
-`src/nonmatching/actor_direction_update.c`; more caller analysis is required
-before it can replace the ROM routine.
+system. The helper's value mapping is recovered (3 for rightward movement, 7
+for leftward movement), while the meaning of the auxiliary byte, the next-stage
+velocity or motion selection, and the movement routine's interpretation of
+KMP attributes remain open. The helper now matches byte for byte as
+`FieldActorUpdateDirectionFromInput` in `src/map_field.c` (260 bytes), and both
+assembly callers use its typed prototype in `include/map_events.h`.
+
+The matching candidate exposed one behavioral error in the old reference:
+left-only input writes auxiliary value 7, the same as diagonal-left input;
+value 3 belongs to rightward movement. The ROM does not need a separate code
+temporary: it keeps a shared result initialized to one, clears it only on the
+no-direction path, and returns it from a common epilogue. Replacing constant
+early returns with branches to that shared return produced the saved r9
+lifetime and the ROM's block layout. A separate code temporary instead moved
+the auxiliary pointer and result into r9/r8 opposite the ROM. The final two
+bytes are zero alignment and are represented by the local `AT()` tail object,
+not the assembler's default Thumb `nop`. Full `make compare` reports the
+original 16 MB ROM SHA-1.
 
 ## Field actor overlap selection (2026-09-24)
 
@@ -4213,3 +4226,80 @@ orders in all three grid loops (no effect); `u16`/`s32` `cell` (worse or no
 change). All 17 call targets are direct `bl`s, with no `_call_via_rX` veneer
 and no callback lifetime, so the reused-callback explanation from
 AGBCC_CODEGEN.md cannot account for the saved-register choice here.
+
+## Generated-room transitions (0x08071538): tested nonmatching reconstruction
+
+`src/nonmatching/generated_map_transition.c` reconstructs the complete
+692-byte routine at `0x08071538..0x080717EC` as
+`GeneratedMapTryTransition`. Its assembly definition, actor call site, and
+`symbols.json` now use that name. It remains assembly in the matching ROM;
+no compiled-C range is added to `src/decompiled.json`. The recovered
+`GeneratedFieldMap` tail now names the 16.16 pending X/Y at `+0x65C/+0x660`
+and transition direction at `+0x664`.
+
+The actor dispatcher at `0x08013BA4` supplies coordinates and a KMP
+attribute; the transition task reads the direction through the `+0x664`
+literal at `0x08070A74` and the pending X/Y later in its room-placement
+branches. The helper itself
+proves the four directional cell displacements and connection-slot order.
+See [generated-room transitions](map-and-script-runtime.md#generated-room-transitions)
+for the full behavior, including writes that survive a failed connection.
+
+The ordinary C candidate compiles to 656 bytes under the normal unchanged
+agbcc flags. The first mismatch is already at `0x0807153C`: the candidate
+keeps X in `ip`, Y in `r7`, and the connection index in `r6`; the ROM keeps
+X/Y in `r7/r6` and the index in `ip`. This makes each index assignment one
+instruction instead of the ROM's low-register move followed by a high-register
+move. agbcc also removes the north band's explicit zero-index assignment
+after the initial zero. Shorter branches change literal-pool placement as
+well, so this is not a padding-only mismatch.
+
+The isolated search checked the following genuine source alternatives
+against assembled bytes from `baserom.gba`:
+
+- A shared final mask selection versus separate room/corridor checks,
+  reusing the connection variable for that mask, and caching the current
+  cell in a 16-bit or 32-bit local did not recover the ROM's live ranges.
+- Explicit signed lower/upper band bounds compiled like the unsigned
+  subtract-and-range form. Byte/halfword slot-index types shortened the
+  routine further; they did not reproduce its high-register assignments.
+- Assigning destination coordinates back through X/Y locals, splitting
+  assignments, reordering the three initial values, and moving the
+  direction write before the cell-step assignment did not fix allocation.
+- All 24 switch-case orders were checked; they produced 648–660-byte
+  routines, with different branch layouts but no match. A shared failure
+  label and explicit success labels around the band checks also failed.
+- A block-local selected slot copied to the final index improved some byte
+  differences while retaining the 656-byte size, but did not restore the
+  missing high-register moves. GNU case ranges expanded into a much larger
+  switch and were rejected. The retained candidate uses ordinary range
+  checks, clear types, and no register hints or inline assembly.
+
+Behavioral validation is deliberately separate from byte matching.
+`tests/test_generated_map_transition.py` runs 262,656 host-side cases with
+an independent table-driven expectation. Its optional ROM test compiles the
+candidate with the real agbcc flags and runs both that Thumb and the original
+ROM function in Unicorn over 6,144 cases, checking return values, all
+`0x668` bytes of map state, and the selected cell record. Both tests passed
+locally. The emulator sample includes all sixteen one-bit connections,
+band boundaries, room/corridor precedence, random records, and 16-bit cell
+wrap; it is behavioral evidence, not a claim of equivalence for arbitrary
+aliased or invalid pointers.
+
+The related 796-byte cell-record builder at `0x08071A20` was also revisited
+without changing its checked-in candidate or assembly. Sharing the chosen
+pattern with its existing `value` local, spelling both low-byte extractions
+as masks, and inlining the initial record tests improved the isolated byte
+comparison, but the final outer-loop test still duplicated at entry and
+hoisted the record-pointer address differently from the ROM. Changing to
+explicit loop labels affected that layout at the cost of other live ranges;
+declaration permutations, signed-index variants, and retry-loop forms did
+not yield a complete match. The earlier deferral remains in force.
+
+Final verification: `make -j4` and `make compare` reproduce SHA-1
+`5ed178bfbdf459867d64e5b91a9d9c72654e4051`; `make check-modern` passes.
+All 204 host tests pass outside the sandbox (the sandbox blocks the Linux
+system calls in three existing 32-bit harnesses). The PRET audit remains
+at 0 errors, 2 pre-existing warnings, and 20 documented exceptions.
+Provenance remains 1844/1844 mapped ranges supplied by compiled C; this
+nonmatching reconstruction does not increase that count.

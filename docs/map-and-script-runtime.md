@@ -105,14 +105,14 @@ proven.
 The large field actor update routine beginning at `0x080130A0` probes
 `MapAttributeProbeDirection` using the actor's position and hit bounds. Its
 direction-selection helper at `0x08017D48` reads the held GBA direction keys
-through `KeyInputAnyHeld`. The readable candidate in
-`src/nonmatching/actor_direction_update.c` records its confirmed behavior:
+through `KeyInputAnyHeld`. `FieldActorUpdateDirectionFromInput` in
+`src/map_field.c` matches the ROM:
 up/down take precedence over left/right, combined keys produce eight-way move
 codes 1 through 8, facing is a separate four-way value, and some paths also
-write an auxiliary byte with 3 or 7. No-key input clears the movement code and
-returns zero. The meaning of that auxiliary byte and the map attribute classes
-tested by the parent movement routine still need confirmation from more of
-that caller's control flow.
+write an auxiliary byte with 3 or 7 (leftward uses 7; rightward uses 3).
+No-key input clears the movement code and returns zero. The meaning of that
+auxiliary byte and the map attribute classes tested by the parent movement
+routine still need confirmation from more of that caller's control flow.
 
 The actor update routine also tests the sampled KMP attribute against
 `500..599` and `5400..5499` as distinct branches. The latter range is already
@@ -129,16 +129,58 @@ attribute names:
 | Attribute condition | Observed result in the actor update |
 | --- | --- |
 | `100..199` | At `0x08013B92`, writes task mode `0x1000` at task offset `+0x14` and redispatches the actor state machine. |
-| `300..350` | At `0x08013BA4`, calls `sub_08071538` with the attribute and two actor/runtime coordinates; a nonzero return selects task mode `0x2000`. |
+| `300..350` | At `0x08013BA4`, calls `GeneratedMapTryTransition` with the attribute and two actor/runtime coordinates; a nonzero return selects task mode `0x2000`. |
 | `400..499` or `5400..5499` | At `0x08013AC2` and `0x08013C10`, stores the current directional hit-bound probe through `MapGenerationSetProbeDirection`. |
 | `500..599` | At `0x0801394A`, when the preceding actor-mode byte allows this path, selects task mode `0x7000` and clears task payload byte `+3`. A later check at `0x08013C48` uses the same range under additional actor-state conditions before calling two unresolved map-generation routines and selecting mode `0x3000`. |
 
 The task-mode values above are copied from the halfword writes and call
 arguments. They identify branches for future tracing; they do not by
 themselves prove concepts such as doors, stairs, blockers, or map exits. The
-`300..350` helper is only partially understood: its exact-value dispatch
-includes attributes `301..304`, but its neighboring generated-grid inputs
-and the resulting map-state updates still need to be decoded together.
+`300..350` helper now has a tested C reconstruction,
+`GeneratedMapTryTransition`, in `src/nonmatching/generated_map_transition.c`.
+The original routine remains as named assembly in the matching build pending a byte match.
+Its exact-value dispatch and generated-grid updates are described below.
+
+### Generated-room transitions
+
+`GeneratedMapTryTransition` (`0x08071538`) takes the generated map, signed 16.16 actor X/Y coordinates,
+and a 16-bit KMP attribute. Only four attributes are accepted:
+
+| Attribute | Exit | Cell displacement | Stored direction | Room connection slots |
+| --- | --- | --- | --- | --- |
+| `304` | North | `-width` | `0` | `0, 1, 2, 3`, selected by X |
+| `302` | South | `+width` | `1` | `11, 10, 9, 8`, selected by X |
+| `301` | East | `+1` | `2` | `4, 5, 6, 7`, selected by Y |
+| `303` | West | `-1` | `3` | `15, 14, 13, 12`, selected by Y |
+
+A room record has bit `0x100` set. Its relevant coordinate must be in one
+of four 128-pixel bands, covering `[0, 512)` pixels. The selected slot tests
+bit `16 + slot` in that cell's record. Negative coordinates, including a
+negative fractional pixel, fail the band check. Non-room records bypass
+the band check and succeed only when corridor bit `0x200` is present.
+When both kind bits are set, the room test takes precedence.
+
+The recovered pending destination fields are `transitionX` at `+0x65C`,
+`transitionY` at `+0x660`, and `transitionDirection` at `+0x664`. Coordinates
+are still 16.16 pixels. North preserves X and writes `184 - y` for a room
+or `500 - y` otherwise; south preserves X and writes Y=`32` or `44`;
+east preserves Y and writes X=`32` or `44`; west preserves Y and writes
+X=`210` or `468`. These constants describe the existing transition placement,
+without implying that every room template has the same dimensions.
+
+The destination and direction are written **before** the connection test.
+A closed connection therefore returns zero with those pending fields
+changed and the current cell unchanged. An unsupported attribute or an
+out-of-band room coordinate returns zero without those writes. On success,
+the current cell advances by the displacement above, narrowing to 16 bits;
+the helper does not perform a separate grid-boundary check.
+
+`tests/test_generated_map_transition.py` checks all bands, individual
+connection bits, invalid attributes, negative/subpixel boundaries, kind-bit
+precedence, failure side effects, and current-cell wrap. When a local
+baserom, agbcc, ARM binutils, and optional Unicorn are available, it also
+compares the compiled candidate's return value and entire map state against
+the original Thumb routine over 6,144 deterministic cases.
 
 ### Procedural map carving grid
 

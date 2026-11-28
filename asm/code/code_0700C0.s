@@ -2765,10 +2765,12 @@ _080714BC:
 	.section .rom.00071538, "ax"
 	.syntax unified
 
+@ Readable C: src/nonmatching/generated_map_transition.c.
+@ Keep the original instructions until that reconstruction is byte-identical.
 	.thumb_func
 	.thumb
-	.global sub_08071538
-sub_08071538:
+	.global GeneratedMapTryTransition
+GeneratedMapTryTransition:
 	push {r4, r5, r6, r7, lr}
 	adds r4, r0, #0
 	adds r7, r1, #0

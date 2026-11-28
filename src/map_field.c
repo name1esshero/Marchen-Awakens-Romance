@@ -9,6 +9,7 @@
 #include "kmp.h"
 #include "gba/io_reg.h"
 #include "game_state.h"
+#include "input.h"
 #include "map_events.h"
 #include "rom_section.h"
 #include "runtime_misc.h"
@@ -25,6 +26,107 @@ extern void sub_08017BD8(void *actorState, void *actionState);
 
 #define FIELD_ACTOR_ACTION_LOCK_OFFSET 0x27A
 #define FIELD_ACTION_ACTIVE_OFFSET 10
+
+enum
+{
+    ACTOR_FACING_UP = 0,
+    ACTOR_FACING_DOWN = 1,
+    ACTOR_FACING_RIGHT = 2,
+    ACTOR_FACING_LEFT = 3,
+    ACTOR_MOVE_NONE = 0,
+    ACTOR_MOVE_UP = 1,
+    ACTOR_MOVE_UP_RIGHT = 2,
+    ACTOR_MOVE_RIGHT = 3,
+    ACTOR_MOVE_DOWN_RIGHT = 4,
+    ACTOR_MOVE_DOWN = 5,
+    ACTOR_MOVE_DOWN_LEFT = 6,
+    ACTOR_MOVE_LEFT = 7,
+    ACTOR_MOVE_UP_LEFT = 8,
+    ACTOR_AUXILIARY_CODE_PRIMARY = 3,
+    ACTOR_AUXILIARY_CODE_SECONDARY = 7
+};
+
+/**
+ * @brief Update facing and movement state from held directional keys.
+ * @param facing Signed four-way facing value.
+ * @param movementDirection Receives an eight-way direction, or zero.
+ * @param auxiliaryCode Receives the code used for diagonal and horizontal
+ *                      movement; vertical-only movement leaves it unchanged.
+ * @param keySlot Input-state slot passed to KeyInputAnyHeld.
+ * @return One when a direction is held, otherwise zero.
+ */
+AT("00017D48") u32 FieldActorUpdateDirectionFromInput(
+    s8 *facing, u8 *movementDirection, u8 *auxiliaryCode, u32 keySlot)
+{
+    u32 result = 1;
+
+    if (KeyInputAnyHeld(KEY_UP, keySlot))
+    {
+        if (KeyInputAnyHeld(KEY_LEFT, keySlot))
+        {
+            if (*facing != ACTOR_FACING_LEFT)
+                *facing = ACTOR_FACING_UP;
+            *movementDirection = ACTOR_MOVE_UP_LEFT;
+            *auxiliaryCode = ACTOR_AUXILIARY_CODE_SECONDARY;
+            goto done;
+        }
+        if (KeyInputAnyHeld(KEY_RIGHT, keySlot))
+        {
+            if (*facing != ACTOR_FACING_RIGHT)
+                *facing = ACTOR_FACING_UP;
+            *movementDirection = ACTOR_MOVE_UP_RIGHT;
+            *auxiliaryCode = ACTOR_AUXILIARY_CODE_PRIMARY;
+            goto done;
+        }
+        *facing = ACTOR_FACING_UP;
+        *movementDirection = ACTOR_MOVE_UP;
+        goto done;
+    }
+
+    if (KeyInputAnyHeld(KEY_DOWN, keySlot))
+    {
+        if (KeyInputAnyHeld(KEY_LEFT, keySlot))
+        {
+            if (*facing != ACTOR_FACING_LEFT)
+                *facing = ACTOR_FACING_DOWN;
+            *movementDirection = ACTOR_MOVE_DOWN_LEFT;
+            *auxiliaryCode = ACTOR_AUXILIARY_CODE_SECONDARY;
+            goto done;
+        }
+        if (KeyInputAnyHeld(KEY_RIGHT, keySlot))
+        {
+            if (*facing != ACTOR_FACING_RIGHT)
+                *facing = ACTOR_FACING_DOWN;
+            *movementDirection = ACTOR_MOVE_DOWN_RIGHT;
+            *auxiliaryCode = ACTOR_AUXILIARY_CODE_PRIMARY;
+            goto done;
+        }
+        *facing = ACTOR_FACING_DOWN;
+        *movementDirection = ACTOR_MOVE_DOWN;
+        goto done;
+    }
+
+    if (KeyInputAnyHeld(KEY_LEFT, keySlot))
+    {
+        *facing = ACTOR_FACING_LEFT;
+        *movementDirection = ACTOR_MOVE_LEFT;
+        *auxiliaryCode = ACTOR_AUXILIARY_CODE_SECONDARY;
+        goto done;
+    }
+    if (KeyInputAnyHeld(KEY_RIGHT, keySlot))
+    {
+        *facing = ACTOR_FACING_RIGHT;
+        *movementDirection = ACTOR_MOVE_RIGHT;
+        *auxiliaryCode = ACTOR_AUXILIARY_CODE_PRIMARY;
+        goto done;
+    }
+
+    result = 0;
+    *movementDirection = ACTOR_MOVE_NONE;
+done:
+    return result;
+}
+AT("00017D48") const u8 FieldActorUpdateDirectionFromInputTail[2] = {0, 0};
 
 /**
  * Run the field actor's state update when neither side blocks the action.

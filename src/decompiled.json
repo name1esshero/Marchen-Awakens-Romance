@@ -3114,6 +3114,12 @@
     "file": "src/map_field.c"
   },
   {
+    "addr": "08017D48",
+    "size": 260,
+    "name": "FieldActorUpdateDirectionFromInput",
+    "file": "src/map_field.c"
+  },
+  {
     "addr": "08017E4C",
     "size": 36,
     "name": "FieldActorUpdateForMode",

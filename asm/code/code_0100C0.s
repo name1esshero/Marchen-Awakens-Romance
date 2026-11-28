@@ -4443,7 +4443,7 @@ _080138D0:
 	movs r3, #0
 	ldrsb r3, [r1, r3]
 	adds r1, r4, #0
-	bl sub_08017D48
+	bl FieldActorUpdateDirectionFromInput
 	ldr r1, [sp, #52]
 	adds r1, #55
 	strb r0, [r1, #0]
@@ -4617,7 +4617,7 @@ _08013A24:
 	movs r3, #0
 	ldrsb r3, [r4, r3]
 	adds r1, r5, #0
-	bl sub_08017D48
+	bl FieldActorUpdateDirectionFromInput
 	ldr r1, [sp, #52]
 	adds r1, #55
 	strb r0, [r1, #0]
@@ -4880,7 +4880,7 @@ _08013BA4:
 	adds r0, r4, #0
 	adds r1, r5, #0
 	adds r2, r6, #0
-	bl sub_08071538
+	bl GeneratedMapTryTransition
 	cmp r0, #0
 	beq _08013BE0
 	movs r0, #128
@@ -14187,174 +14187,7 @@ _08017D40:
 _08017D44:
 	.4byte 0x0000027A
 
-	.thumb_func
-	.thumb
-	.global sub_08017D48
-sub_08017D48:
-	push {r4, r5, r6, r7, lr}
-	mov r7, r9
-	mov r6, r8
-	push {r6, r7}
-	adds r5, r0, #0
-	adds r6, r1, #0
-	mov r8, r2
-	adds r4, r3, #0
-	movs r0, #1
-	mov r9, r0
-	movs r0, #64
-	adds r1, r4, #0
-	.2byte 0xF062
-	.byte 0xFE
-	.byte 0xF9
-	cmp r0, #0
-	beq _08017DB0
-	movs r0, #32
-	adds r1, r4, #0
-	.2byte 0xF062
-	.byte 0xF8
-	.byte 0xF9
-	adds r7, r0, #0
-	cmp r7, #0
-	beq _08017D8A
-	movs r0, #0
-	ldrsb r0, [r5, r0]
-	cmp r0, #3
-	beq _08017D82
-	movs r0, #0
-	strb r0, [r5, #0]
-	.global _08017D82
-_08017D82:
-	movs r0, #8
-	strb r0, [r6, #0]
-	movs r0, #7
-	b _08017E2E
-	.global _08017D8A
-_08017D8A:
-	movs r0, #16
-	adds r1, r4, #0
-	.2byte 0xF062
-	.4byte 0x2800F9E7
-	beq _08017DA8
-	movs r0, #0
-	ldrsb r0, [r5, r0]
-	cmp r0, #2
-	beq _08017DA0
-	strb r7, [r5, #0]
-	.global _08017DA0
-_08017DA0:
-	movs r0, #2
-	strb r0, [r6, #0]
-	movs r0, #3
-	b _08017E2E
-	.global _08017DA8
-_08017DA8:
-	strb r0, [r5, #0]
-	mov r0, r9
-	strb r0, [r6, #0]
-	b _08017E3C
-	.global _08017DB0
-_08017DB0:
-	movs r0, #128
-	adds r1, r4, #0
-	.2byte 0xF062
-	.byte 0xD4
-	.byte 0xF9
-	cmp r0, #0
-	beq _08017E06
-	movs r0, #32
-	adds r1, r4, #0
-	.2byte 0xF062
-	.byte 0xCE
-	.byte 0xF9
-	cmp r0, #0
-	beq _08017DDC
-	movs r0, #0
-	ldrsb r0, [r5, r0]
-	cmp r0, #3
-	beq _08017DD4
-	mov r1, r9
-	strb r1, [r5, #0]
-	.global _08017DD4
-_08017DD4:
-	movs r0, #6
-	strb r0, [r6, #0]
-	movs r0, #7
-	b _08017E2E
-	.global _08017DDC
-_08017DDC:
-	movs r0, #16
-	adds r1, r4, #0
-	.2byte 0xF062
-	.byte 0xBE
-	.byte 0xF9
-	cmp r0, #0
-	beq _08017DFC
-	movs r0, #0
-	ldrsb r0, [r5, r0]
-	cmp r0, #2
-	beq _08017DF4
-	mov r0, r9
-	strb r0, [r5, #0]
-	.global _08017DF4
-_08017DF4:
-	movs r0, #4
-	strb r0, [r6, #0]
-	movs r0, #3
-	b _08017E2E
-	.global _08017DFC
-_08017DFC:
-	mov r0, r9
-	strb r0, [r5, #0]
-	movs r0, #5
-	strb r0, [r6, #0]
-	b _08017E3C
-	.global _08017E06
-_08017E06:
-	movs r0, #32
-	adds r1, r4, #0
-	.2byte 0xF062
-	.4byte 0x2800F9A9
-	beq _08017E1A
-	movs r0, #3
-	strb r0, [r5, #0]
-	movs r0, #7
-	b _08017E2C
-	.global _08017E1A
-_08017E1A:
-	movs r0, #16
-	adds r1, r4, #0
-	.2byte 0xF062
-	.4byte 0x2800F99F
-	beq _08017E34
-	movs r0, #2
-	strb r0, [r5, #0]
-	movs r0, #3
-	.global _08017E2C
-_08017E2C:
-	strb r0, [r6, #0]
-	.global _08017E2E
-_08017E2E:
-	mov r1, r8
-	strb r0, [r1, #0]
-	b _08017E3C
-	.global _08017E34
-_08017E34:
-	movs r0, #0
-	mov r9, r0
-	mov r1, r9
-	strb r1, [r6, #0]
-	.global _08017E3C
-_08017E3C:
-	mov r0, r9
-	pop {r3, r4}
-	mov r8, r3
-	mov r9, r4
-	pop {r4, r5, r6, r7}
-	pop {r1}
-	bx r1
-	.byte 0x00
-	.byte 0x00
-
+@ 017D48..017E4C is decompiled as FieldActorUpdateDirectionFromInput(); see src/decompiled.json
 @ 017E4C..017E70 is decompiled as FieldActorUpdateForMode(); see src/decompiled.json
 
 	.section .rom.00017E70, "ax"

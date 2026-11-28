@@ -829,6 +829,7 @@
   "0807107C": "GeneratedMapGetParameter10",
   "08071088": "GeneratedMapSetCurrentRoomFlag",
   "080710A4": "GeneratedMapGetCurrentRoomFlag",
+  "08071538": "GeneratedMapTryTransition",
   "08071DD4": "MapGenerationSeedRandom",
   "08071DE0": "MapGenerationRandom",
   "08071E00": "MapGenerationGetState",

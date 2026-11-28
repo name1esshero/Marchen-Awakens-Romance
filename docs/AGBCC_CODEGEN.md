@@ -102,6 +102,51 @@ When narrowing differs, check the actual field offsets and pointer bases as
 well as the local types. A register-allocation mismatch can conceal an
 incorrect reconstruction of the structure.
 
+## Aggregate return types can reveal a hidden result pointer
+
+Do not infer a function's prototype from its first visible register use
+without checking whether its return type uses the structure-return ABI. In
+this agbcc snapshot, the historical [`arm_return_in_memory`](https://github.com/pret/agbcc/blob/master/gcc_arm/config/arm/arm.c)
+rule returns aggregates larger than one word through caller-provided memory.
+A record of at most one word can still use memory when it has more than one
+non-bit-field member; a one-field record can return in r0. The target header
+[`arm.h`'s APCS argument rules](https://github.com/pret/agbcc/blob/master/gcc_arm/config/arm/arm.h)
+place the hidden result address in r0, so explicit arguments shift by one word
+for such functions. This makes a four-byte result buffer in r0, followed by
+the first explicit argument in r1, a useful prototype clue.
+
+**Probe confirmation:** `OneWord { u32 x; }` returned in r0 with no result
+store. `TwoHalf { u16 x; u16 y; }`, despite also being four bytes, received a
+result pointer in r0, combined the members, and stored through it; its two
+explicit arguments arrived in r1 and r2. A two-word record likewise used the
+hidden pointer. Both `agbcc` and `old_agbcc` emitted the same instructions for
+these examples. These cases were checked with `tools/agbcc_probe.py` against
+the bundled compilers; they are not a claim about modern GCC or another ARM
+ABI. For an unfamiliar aggregate shape, inspect its fields and probe it before
+reconstructing the caller's argument list.
+
+## Recognize `_call_via_rX` as an indirect-call veneer
+
+An instruction such as `bl _call_via_r2` is the compiler's normal Thumb
+indirect-call sequence under this project's `-mthumb-interwork` flags; it is
+not evidence of a game routine at that symbol. The historical
+[`thumb.md` call pattern](https://github.com/pret/agbcc/blob/master/gcc/thumb.md)
+emits `bl _call_via_%0` for an indirect target. The interworking note explains
+why ([`README-interworking`](https://github.com/pret/agbcc/blob/master/gcc_arm/config/arm/README-interworking)):
+Thumb `bl` establishes a Thumb return address in `lr`, then the
+[`_call_via_rX` helper in `lib1funcs.asm`](https://github.com/pret/agbcc/blob/master/gcc_arm/config/arm/lib1funcs.asm)
+uses `bx rX` to branch through the function pointer. `bx` reads the pointer's
+low bit to select Thumb or ARM state; linker-marked Thumb function addresses
+carry that bit. When the caller saved `lr`, the return often pops it into a
+low register and returns with `bx` through that register.
+
+**Probe confirmation:** a typed `int (*fn)(int)` parameter compiled to
+`bl _call_via_r2`, followed by `pop {r1}; bx r1`, under both bundled
+compilers. The register varies with allocation, so read the suffix as the
+actual target register rather than expecting r0. If a raw disassembly has a
+BL to one of these helper names, classify it as a runtime veneer and continue
+following the function pointer value to recover the real callee.
+
 ## Addition: which operand becomes `rn`
 
 `addsi3` declares operand 1 commutative (the `%` in its constraint string
@@ -386,6 +431,27 @@ difference is register pressure rather than scheduling.
   transfers instead. When the ROM has a short unrolled copy, recover the
   element type and cursor lifetime before assuming the source used `memcpy`
   or whole-struct assignment; keep the fixed count named in the record layout.
+- **A shared return value can keep a real register live across the branches.**
+  `FieldActorUpdateDirectionFromInput` (0x08017D48) starts its result at one,
+  clears it only when no direction is held, and reaches one common return. The
+  ROM uses r9 for the one-valued facing update as well as the eventual return.
+  Returning separately from each branch lets agbcc substitute branch-local
+  constants and changes the block layout; an ordinary `goto done` shape keeps
+  the value live through the common epilogue. A separate direction-code
+  temporary instead swaps the result and auxiliary pointer allocations. Model
+  the observed value lifetime before adding locals that merely name a constant.
+- **A fixed structure assignment only stays inline within the Thumb block-move
+  limit.** The historical [`movstrqi` expansion in `gcc/thumb.md`](https://github.com/pret/agbcc/blob/master/gcc/thumb.md)
+  accepts a constant byte count divisible by four, up to 48 bytes, before
+  handing the move to `thumb_expand_movstrqi`. The `movmem8b` and `movmem12b`
+  patterns provide the eight- and twelve-byte word-transfer chunks. In probe
+  assignments of 8, 12, 24, and 48 bytes, the compilers emitted inline loads
+  and stores; the 12-byte and larger cases used repeated `ldmia`/`stmia`
+  chunks. A 52-byte assignment called `memcpy`. `agbcc` and `old_agbcc`
+  agreed on those tested sizes. Treat this as a code-shape bound, not proof
+  that a ROM's inline copy came from aggregate assignment: the cursor-based
+  source form described above can select a different transfer shape. Probe
+  the exact size and alignment when a copy boundary matters.
 - **Distinguish an accumulator's initial value from its signed delta.** In
   `CreatePaletteInterpolationTask` (0x0800382C), the 8.24 accumulator starts
   at `+1.0`, while the step is `-1.0 / frameCount`. Reusing the positive

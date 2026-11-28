@@ -22,6 +22,8 @@ struct FieldEventTaskData
 
 struct EngineTask *CreateFieldEventTask(s16 first, s16 second, s16 third,
     s16 fourth, s16 value, void *objectData, u32 *completion);
+u32 FieldActorUpdateDirectionFromInput(s8 *facing, u8 *movementDirection,
+    u8 *auxiliaryCode, u32 keySlot);
 void FieldActorUpdateForMode(void *actorState);
 s32 FieldActorTryRunStateUpdate(void *actorState, void *actionState);
 
